@@ -5,10 +5,14 @@
     tail  = cloth.Chain(nodes, free)                                   hair: nodes from the root to the tip
     res   = cloth.simulate({"coat": coat, "tail": tail}, frames, root, wind, sewn=[("left", ids, "right", ids)])
     res["coat"][frame] = movement of every point, add it to the resting points. root(t) = (turn in radians, (x, y, z)), wind(t) = (x, y, z) in units per second, t in seconds
+For walking give long cloth its weight: dict(cloth.FABRIC["wool coat"], hang=30.). Before it, ask swings_up(fabric, steps per second).
 Units: a figure of about 48 units. Other sizes: pass size=<height of the figure>, wind and movement stay in your units."""
 import math
 import numpy as np
-FABRIC = {"wool coat": dict(w=7.0, z=.32, bend=.7, big=.6, air=.5), "knit scarf": dict(w=13., z=.38, bend=.35, air=.5), "light sash": dict(w=4.6, z=.17, bend=.12, air=1.35), "thin skirt": dict(w=5.5, z=.20, bend=.2, air=1.1), "leather": dict(w=11., z=.45, bend=.95, big=.8, air=.25), "hair": dict(w=5.6, z=.26, bend=0, air=.8)}
+FABRIC = {"wool coat": dict(w=7.0, z=.32, bend=.7, big=.6, air=.5), "knit scarf": dict(w=13., z=.38, bend=.35, air=.5), "wound scarf": dict(w=34., z=.95, bend=.35, air=.10), "light sash": dict(w=4.6, z=.17, bend=.12, air=1.35), "thin skirt": dict(w=5.5, z=.20, bend=.2, air=1.1), "leather": dict(w=11., z=.45, bend=.95, big=.8, air=.25), "hair": dict(w=5.6, z=.26, bend=0, air=.8)}
+def swings_up(fabric, pushes):
+    """movement of the cloth against the body, as a share of the body's own up and down, when the body pushes it `pushes` times a second (one push for each step). Above 1.0 it bounces: change w, away from 6.28 * pushes"""
+    f = FABRIC[fabric] if isinstance(fabric, str) else fabric; r = 6.283 * pushes / f["w"]; return r * r / math.sqrt((1 - r * r) ** 2 + (2 * f["z"] * r) ** 2)
 def soft(x, a, b): q = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return q * q * (3 - 2 * q)
 def ellipses(z, cx, cy, rx, ry, gap=.15):
     """a leg, a body, an arm that hangs: an ellipse at every height (tables along z, rising)"""
@@ -40,7 +44,9 @@ class Net:
         T = s.R @ M.T + p; tv = (T - s.T0) / dt if s.T0 is not None else 0 * T; s.T0 = T
         if s.x is None: s.x, s.v = T.copy(), 0 * T
         h = 48. / size; ph = s.R[:, 0] * h * .28 + s.R[:, 2] * h * .20; g = wind[None] * (.75 + .45 * np.sin(5.1 * t + ph) + .25 * np.sin(8.7 * t - 1.7 * ph))[:, None]; n = s.normals(); a = g - s.v; fr = s.free[:, None]; f = ((a * n).sum(1)[:, None] * n * 2.6 + a * .35) * s.f["air"] * fr
-        w = s.w[:, None]; z = s.f["z"]; v = (s.v + dt * (w * w * (T - s.x) + 2 * z * w * tv + f)) / (1 + 2 * z * w * dt + w * w * dt * dt); x0 = s.x; pin = s.pin[:, None]; x = np.where(pin, T, x0 + dt * v)
+        w, z = s.w[:, None], s.f["z"]
+        if "hang" in s.f: w = np.concatenate([w, w, np.maximum(w, s.f["hang"])], 1); z = np.array([z, z, 1.])          # its weight pulls it straight: up and down it follows at once, only sideways it swings
+        v = (s.v + dt * (w * w * (T - s.x) + 2 * z * w * tv + f)) / (1 + 2 * z * w * dt + w * w * dt * dt); x0 = s.x; pin = s.pin[:, None]; x = np.where(pin, T, x0 + dt * v)
         for _ in range(s.rounds):
             for i, j, L, st in s.P:
                 d = x[i] - x[j]; l = np.linalg.norm(d, axis=1); a, b = s.im[i], s.im[j]; q = (st * (l - L) / np.maximum(l, 1e-9) / np.maximum(a + b, 1e-9))[:, None] * d; x[i] -= q * a[:, None]; x[j] += q * b[:, None]

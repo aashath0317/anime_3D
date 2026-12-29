@@ -6,12 +6,21 @@ Principle: the designed shape is the shape at rest, gravity is already in it. Ev
 |---|---|---|---|---|---|
 | wool coat | 7 | .32 | .7, plus `big` .6 for large folds | .5 | heavy, one big wave, late and slow |
 | knit scarf | 13 | .38 | .35 | .5 | follows closely, small lag |
+| wound scarf, collar, cap | 34 | .95 | .35 | .1 | sits on the body, only a breath of movement |
 | light sash, ribbon | 4.6 | .17 | .12 | 1.35 | flies, whips, takes long to rest |
 | silk or thin skirt | 5.5 | .2 | .2 | 1.1 | soft waves |
 | leather | 11 | .45 | .95 | .25 | nearly rigid, only the edge moves |
 | hair | 5.6 | .26 | chain | .8 | one curve, tips last |
 
 `w` is in radians per second at the free edge (a pendulum of the length of a coat has about 5). Bigger = shorter, stiffer.
+
+## Walking: do not let the steps swing the cloth up
+Each step pushes the cloth once. When the cloth's own rhythm `w` is near the rhythm of the steps (6.28 x steps a second, about 11 for a normal walk), every push comes at the right moment and it bounces more and more. A scarf with `w` 13 did exactly that.
+- Ask first: `cloth.swings_up(fabric, steps_per_second)`. Above 1.0 for something that should be calm: change it.
+- What is wound or tied to the body: far **faster** than the steps (`w` 30 or more, `z` near 1). What hangs long and heavy: far **slower** (`w` 5 to 7).
+- Long cloth needs its weight: `hang` 30 for a coat, 24 for a sash. Up and down it follows at once, only sideways it swings. Without it the cloth is squeezed into waves whenever the hips drop.
+- Measure the finished movement against the chest: a wound scarf stays below .1 units.
+- Fold lines on moving cloth lie on the cloth over their whole length. A line that dips in and out flickers and looks like shaking.
 
 ## How to use it
 1. Clothes that swing are open nets with rows from the seam to the free edge. `free` = 0 at the seam, 1 at the edge.
