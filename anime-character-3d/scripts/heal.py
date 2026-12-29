@@ -130,9 +130,22 @@ def m_sunk(r, ch):                                                              
         S = objects(ch, r["against"]); T = tree(S, st["keys"]) if S else None
         for o in [q for q in objects(ch, r["part"]) if q.name not in ch["hidden"]] if T else []: d = under(o, T, st["keys"], 0., .12 * u); R.append((float((np.abs(d).sum(1) > 0).mean()), f"{o.name} under {r['against']}, {st['name']}", (S, [o]), st["keys"]))
     return R
+def when(r, ch): return [st for st in ch["states"] if r.get("when") is None or (st["keys"].get("side", 0) > .5) == ("side" in r["when"]) and ("open" not in r["when"] or any(k.startswith("mouth") and w for k, w in st["keys"].items()))]      # "front", "side", "side, open mouth": a rule may hold for one view only
+def m_ahead(r, ch):                                                              # share of a part, seen from the front, that has come out through the surface just behind it
+    R = []; u = unit(ch); D = Vector((0, 1, 0))
+    for st in when(r, ch):
+        S = objects(ch, r["against"]); T = tree(S, st["keys"]) if S else None
+        for o in objects(ch, r["part"]) if T else []:
+            own = tree([o], st["keys"]); n = c = 0
+            for q in shape(o, st["keys"]):
+                a = own.ray_cast(Vector((q[0], -1000, q[2])), D)[0]
+                if a is not None and a[1] < q[1] - .004 * u: continue
+                n += 1; h = T.ray_cast(Vector((q[0], -1000, q[2])), D)[0]; c += h is not None and .001 * u < h[1] - q[1] < .03 * u
+            R.append((c / max(1, n), f"{o.name} through {r['against']}, {st['name']}", [o], st["keys"]))
+    return R
 def m_away(r, ch):                                                               # how far a part stands behind the surface it belongs to (its nearest tenth)
     R = []; u = unit(ch)
-    for st in ch["states"]:
+    for st in when(r, ch):
         S = objects(ch, r["against"]); T = tree(S, st["keys"]) if S else None
         for o in objects(ch, r["part"]) if T else []: l = sorted(T.find_nearest(Vector(q))[3] for q in shape(o, st["keys"])); R.append((float(np.median(l[:max(1, len(l) // 10)])) / u, f"{o.name} away from {r['against']}, {st['name']}", [o], st["keys"]))
     return R
@@ -175,6 +188,10 @@ def f_lower(r, ch, x):                                                          
 def f_bring_near(r, ch, x):                                                      # the whole part moves towards the surface, it is not bent
     u = unit(ch); S = objects(ch, r["against"]); T = tree(S, x[3])
     for o in x[2]: q = sorted(((h[3], tuple(np.array(h[0]) - v)) for v in shape(o, x[3]) for h in [T.find_nearest(Vector(v))])); n = q[:max(1, len(q) // 10)]; d = np.mean([a[1] for a in n], 0); l = np.linalg.norm(d); m = d / max(l, 1e-9) * max(0, x[0] - r["limit"] * .85) * u; write(o, np.tile(np.linalg.inv(np.array(o.matrix_world.to_3x3())) @ m, (len(base(o)), 1)))
+def f_set_back(r, ch, x):                                                        # only in the side view: further back, the front view stays as it is
+    for o in x[2]:
+        n = [k.name for k in keys(o)]; k = [q for q, w in (x[3] or {}).items() if w and q.endswith("Side") and q in n] or [q for q in ("side",) if q in n]
+        if k: write(o, np.tile(np.linalg.inv(np.array(o.matrix_world.to_3x3())) @ np.array([0, (r["limit"] * 1.1 - x[0]) * unit(ch), 0]), (len(base(o)), 1)), {k[0]: 1})
 def f_smooth_pose(r, ch, x):                                                     # the movement is spread over the net until nothing folds or tears
     for o in x[2]:
         e = edges(o)

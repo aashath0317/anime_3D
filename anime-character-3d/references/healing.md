@@ -40,4 +40,6 @@ blender -b -P heal.py -- learn --rule=rule.json --bad=before.blend --good=after.
 What was healed and learned on this computer is kept in `~/.claude/anime3d-lessons`, outside the skill.
 
 ## What is never learned
+A repair is only as safe as the states it is measured in: list an open mouth from the front **and** from the side. A rule can hold for one view only (`"when": "front"`, `"side"` or `"side, open mouth"`).
+
 A character, a face, colours, a story. Taste ("teeth lower") only when the user said it and means it in general. Tell the user in one sentence what the skill does differently from now on.

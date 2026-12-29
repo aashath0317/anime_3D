@@ -119,7 +119,28 @@
   "against": "face",
   "limit": 0.026,
   "repair": "bring_near",
-  "say": "Teeth stand close behind the lips. Further back you look past their end into the dark mouth when she turns."
+  "say": "Teeth stand close behind the lips. Further back you look past their end into the dark mouth when she turns.",
+  "when": "front"
+ },
+ {
+  "id": "teeth-not-through-lip",
+  "measure": "ahead",
+  "part": "teeth",
+  "against": "face",
+  "when": "front",
+  "limit": 0.02,
+  "say": "No tooth comes out through the lip. A repair that pulls the teeth forward may never cause this."
+ },
+ {
+  "id": "teeth-inside-from-side",
+  "measure": "away",
+  "part": "teeth",
+  "against": "face",
+  "when": "side, open mouth",
+  "side": "min",
+  "limit": 0.028,
+  "repair": "set_back",
+  "say": "Seen from the side the teeth stay inside the mouth. As close to the lip as from the front they stick out like a white block."
  },
  {
   "id": "face-smooth",
