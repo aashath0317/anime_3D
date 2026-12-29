@@ -45,3 +45,7 @@ Make single muscles as shape keys and mix feelings from them: `blinkL/R (asleep)
 Change feelings in about .28 s, blink in .2 s, and let the eyes move before the head.
 
 Knowledge used in our own words from the drawing guides on animeoutline.com (mouth expressions, teeth, face structure, clothes, light on the face). Read there when a new expression or garment is needed; never copy their pictures or text.
+
+## The open mouth from the side
+
+Exactly from the side an open mouth is a notch: between the lips you see through to the background. Put a thin dark sheet in the middle of the head (x = 0) between the upper and the lower edge of the lips, a little behind them, with a key for every mouth shape. Its material is only drawn when the camera looks from the side (`Incoming` x above .95, otherwise transparent), like a contour. Teeth and tongue of the near half stay in front of it, and the front view does not change.

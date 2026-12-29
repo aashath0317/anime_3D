@@ -26,3 +26,6 @@
 - Drawn spots of light take the normals of the hair below, or they look like stickers in grey.
 - Grooves need enough points across them, and a soft valley. A sharp valley gives dotted steps and dashed ink.
 - Tufts at the neck: broad, flat, long roots under the hair, shaded like the hair. Small cones look like thorns.
+
+- **Strands beside the face:** two or three narrow locks of different length, never one wide band. A band hides the ear and looks like cloth.
+- The lower side edge of the front hair runs inwards under the strands. Cut off straight, it makes a step in the outline from the front.
