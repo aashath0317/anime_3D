@@ -22,3 +22,10 @@ Fold lines and seams are thin tubes on the cloth. **Their outside must look outw
 
 ## Blender traps
 New shape keys can start switched on: set value 0. Attributes and keys must exist before points are merged. A decal needs .05 distance or it flickers. A mouth or eye hole needs the outline's thickness masked for 46 to 70 px round it.
+
+## The eye from the side
+
+- The iris becomes a narrow oval (about half as wide as high, a third of the width of the eye) and sits at the front edge of the eye. A wide, round iris in the middle looks at the camera, not forward.
+- The inner corner is out of sight. The upper lash ends at the front edge with a short tip and does not run down round the corner; the white meets the skin there without a line.
+- The iris slides over the ball, also in the side key. Moved off the ball it shows through the closed lid: always check asleep and laughing from the side.
+- Do this in the side key only. Give the small iris (shock) and the closed lid their own side correction, or they are squeezed twice.

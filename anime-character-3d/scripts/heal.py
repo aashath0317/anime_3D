@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); RULES = os.path.join(HERE, "..", "faults.json"); LOG = os.path.join(os.path.expanduser("~"), ".claude", "anime3d-lessons", "log.jsonl")
-DEFAULT = {"parts": {"face": ["Face"], "teeth": ["Teeth"], "tongue": ["Tongue"], "lash": ["Lash"], "brow": ["Brow"], "bun": ["Bun", "Knot of hair"], "ponytail": ["Tail", "Ponytail"], "ear": ["Ear"], "scarf": ["Scarf"], "coat": ["Coat"], "hair": ["Hair", "Fringe", "Side strand"]},
+DEFAULT = {"parts": {"face": ["Face"], "teeth": ["Teeth"], "tongue": ["Tongue"], "iris": ["Eye iris", "Iris"], "lash": ["Lash"], "brow": ["Brow"], "bun": ["Bun", "Knot of hair"], "ponytail": ["Tail", "Ponytail"], "ear": ["Ear"], "scarf": ["Scarf"], "coat": ["Coat"], "hair": ["Hair", "Fringe", "Side strand"]},
            "layers": [], "ok": [], "hidden": [], "ignore": ["line", "light", "dark", "shade"], "view_keys": ["front", "side", "back", "nearR", "nearL", "swing"], "pose_keys": ["blink*", "smile*", "mouth*", "brow*", "frown", "grin", "smirk"], "states": [{"name": "at rest", "keys": {}}]}
 # ---------------------------------------------------------------- the model as numbers
 def character(path=None):
@@ -131,6 +131,7 @@ def m_sunk(r, ch):                                                              
         for o in [q for q in objects(ch, r["part"]) if q.name not in ch["hidden"]] if T else []: d = under(o, T, st["keys"], 0., .12 * u); R.append((float((np.abs(d).sum(1) > 0).mean()), f"{o.name} under {r['against']}, {st['name']}", (S, [o]), st["keys"]))
     return R
 def when(r, ch): return [st for st in ch["states"] if r.get("when") is None or (st["keys"].get("side", 0) > .5) == ("side" in r["when"]) and ("open" not in r["when"] or any(k.startswith("mouth") and w for k, w in st["keys"].items()))]      # "front", "side", "side, open mouth": a rule may hold for one view only
+def m_slim(r, ch): return [(float(s[1] / max(1e-9, s[2])), f"{o.name}, {st['name']}", [o], st["keys"]) for st in when(r, ch) for o in objects(ch, r["part"]) for s in [size([o], st["keys"])]]      # depth against height: how wide a part looks from the side
 def m_ahead(r, ch):                                                              # share of a part, seen from the front, that has come out through the surface just behind it
     R = []; u = unit(ch); D = Vector((0, 1, 0))
     for st in when(r, ch):
