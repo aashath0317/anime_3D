@@ -48,4 +48,10 @@ Knowledge used in our own words from the drawing guides on animeoutline.com (mou
 
 ## The open mouth from the side
 
-Exactly from the side an open mouth is a notch: between the lips you see through to the background. Put a thin dark sheet in the middle of the head (x = 0) between the upper and the lower edge of the lips, a little behind them, with a key for every mouth shape. Its material is only drawn when the camera looks from the side (`Incoming` x above .95, otherwise transparent), like a contour. Teeth and tongue of the near half stay in front of it, and the front view does not change.
+- **Open the skin as an oval.** From the front only width and height are seen, so the corner can lie far back in depth (about 8 to 12 % of the width of the face behind the lips) without changing the front. The edge runs as one smooth oval from the upper lip round the corner to the lower lip; the middle of both lips stays where it is. With a corner just behind the lips the mouth looks like a small cut.
+- **The cheek goes back with it.** Skin that already lies deeper stays (take the larger of both depths, with the true depth of each point), skin next to the lip follows the lip. A guessed depth folds the cheek.
+- **Everything behind follows:** lining, gums, teeth and tongue get the same extra depth; the lining ends in front of the neck.
+- **The far lip closes the mouth:** a sheet in the middle of the head (x = 0) between both lips: dark inside, at its front edge a thin strip of skin between two lines. Drawn only from the side, like a contour.
+- **Lip shade:** a soft darker band above the upper lip and a lighter one on the lower lip, thin at both ends, laid on the skin of each mouth shape.
+- An outline across the cheek beside an open mouth is right for front and three-quarter, and wrong from the side: leave it out there.
+- Pictures made by AI are right from one angle only. Take single ideas from them (shade, line), never the whole mouth; judge the form from front, three-quarter and side.

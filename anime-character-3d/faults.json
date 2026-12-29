@@ -138,7 +138,7 @@
   "against": "face",
   "when": "side, open mouth",
   "side": "min",
-  "limit": 0.028,
+  "limit": 0.008,
   "repair": "set_back",
   "say": "Seen from the side the teeth stay inside the mouth. As close to the lip as from the front they stick out like a white block."
  },
