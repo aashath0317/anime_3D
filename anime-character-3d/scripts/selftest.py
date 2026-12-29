@@ -1,6 +1,6 @@
 import bpy, sys, os, math, time
 import numpy as np
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cloth, collide
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cloth, collide, gait
 bad = []; t0 = time.time()
 def ok(n, c, i=""): print(("ok   " if c else "FAIL ") + n, i); c or bad.append(n)
 R, K = 24, 40; Z = np.linspace(0, -12, R); A = np.linspace(.05, math.pi, K)
@@ -13,6 +13,12 @@ P = half(-1) + turn["R"][25]; ok("no cloth inside a leg", all(np.abs(q(P) - P).m
 T = np.stack([0 * Z, 0 * Z + 3, Z], 1) + turn["tail"][25]; ok("hair keeps its length", abs(np.linalg.norm(np.diff(T, axis=0), axis=1).sum() / 12 - 1) < .05)
 h = run(lambda t: (e(t), (0, 0, 0)), lambda t: (0, 0, 0), 40, "leather"); ok("leather moves less than wool", np.abs(h["R"]).max() < .8 * g.max(), round(float(np.abs(h["R"]).max()), 2)); w = run(lambda t: (0, (0, 0, 0)), lambda t: (-30, 5, 0), 40); ok("wind moves the coat", np.abs(w["R"]).max() > .5, round(float(np.abs(w["R"]).max()), 2)); ok("all numbers are real", all(np.isfinite(v).all() for r in (still, turn, h, w) for v in r.values()))
 ring = np.array([((3 + .4 * j) * math.cos(a), (3 + .4 * j) * math.sin(a), -.3 * j) for a in np.linspace(0, 2 * math.pi, 46)[:-1] for j in range(10)]); s = cloth.simulate({"s": cloth.Net(ring, 45, 10, "knit scarf", np.tile(np.linspace(0, .6, 10), 45), ring=True)}, 20, lambda t: (e(t), (0, 0, 0))); ok("a closed scarf works", np.isfinite(s["s"]).all() and np.abs(s["s"]).max() < 3)
+J = {"Hips": (0, 0, .92), "Spine": (0, 0, 1.02), "Spine1": (0, 0, 1.12), "Spine2": (0, 0, 1.22), "Neck": (0, 0, 1.42), "Head": (0, 0, 1.50)}; P = {"Hips": None, "Spine": "Hips", "Spine1": "Spine", "Spine2": "Spine1", "Neck": "Spine2", "Head": "Neck"}
+for s_, x in (("Left", 1), ("Right", -1)):
+    for n, v, p in (("Shoulder", (.03, 0, 1.38), "Spine2"), ("Arm", (.15, 0, 1.38), s_ + "Shoulder"), ("ForeArm", (.32, 0, 1.18), s_ + "Arm"), ("Hand", (.48, 0, .99), s_ + "ForeArm"), ("UpLeg", (.08, 0, .88), "Hips"), ("Leg", (.09, -.01, .48), s_ + "UpLeg"), ("Foot", (.10, 0, .09), s_ + "Leg"), ("ToeBase", (.11, -.11, .03), s_ + "Foot")): J[s_ + n] = (v[0] * x, *v[1:]); P[s_ + n] = p
+    for i, f in enumerate(("Thumb", "Index", "Middle", "Ring", "Pinky")):
+        for j in (1, 2, 3): J[f"{s_}Hand{f}{j}"] = (x * (.50 + .025 * j), -.03 + .015 * i, .97 - .025 * j); P[f"{s_}Hand{f}{j}"] = s_ + "Hand" if j == 1 else f"{s_}Hand{f}{j - 1}"
+g_ = gait.Walk(J, P); a, b, c = g_.check(100); ok("standing feet do not slide", a < .001, round(a * 1000, 2)); ok("no joint jumps", b < 11, round(b, 1)); ok("the legs are long enough", c < .002, round(c * 1000, 1)); q_ = [g_.space(f)[0]["Hips"].y for f in (0, 66)]; ok("she moves forward", q_[1] < q_[0] - 1.5)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 for n, x in (("Coat", 0), ("Leg", .8), ("Hat", 5)): bpy.ops.mesh.primitive_uv_sphere_add(location=(x, 0, 0)); bpy.context.object.name = n
 q = collide.crossings(); ok("crossing parts are found", len(q) == 1 and {q[0][1], q[0][2]} == {"Coat", "Leg"}); ok("allowed pairs are quiet", not collide.crossings(ok=["Coat+Leg"]))
