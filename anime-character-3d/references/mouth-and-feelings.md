@@ -1,0 +1,45 @@
+# Mouth inside, teeth, tongue, feelings
+
+## Parts
+- **Cavity:** a bag that starts at the edge of the lips, goes .1 back, widens behind the lips and is **closed at the back**. An open end shows the neck. Darkest colour of the face.
+- **Teeth:** two solid walls, one above and one below. No single teeth and no lines between them. Each wall is a closed body with real thickness (about .16 units, 40 % of its height), a rounded biting edge and rounded ends, bent along a real arch (`y = .62 x^2`, points spaced by the length of the arch). **Both walls have the same height, width and thickness.** A thin strip looks like paper. The upper wall is fixed to the skull, the lower one hangs on the jaw. They meet in the middle of the clenched mouth.
+- Colour of the teeth: warm white, soft grey where the wall turns away from the light and along the lower biting edge (that shows the thickness), darker at the back. A wall is hard: when it has to go back behind the lip, move whole sections, smoothed along the arch, never single points.
+- **Gums:** only a narrow strip.
+- **Tongue:** broad body with a groove, tip behind the lower teeth, root in the throat. It is wide (fills most of the lower half of an open mouth), a little lighter than the dark inside, and moves about half as much as the jaw, so that it shows above the lower teeth. For "tongue out" the tip goes forward over the lower lip and then droops.
+- **Lip line:** a thin ribbon along the edge. Closed: thin, with a small gap in the middle. Open: even line all round.
+
+## Mouth shapes
+Give every shape two curves (upper edge, lower edge, corner to corner), how far the chin goes down, how far the lower teeth go down, and how far the lips come forward. Skin follows the nearest edge and fades out over 40 px; the chin follows the jaw. Useful set: happy, laugh, ah, shout, ee, oh, oo, clenched, smile, frown, grin and smirk (one corner higher, so the curves run from corner to corner instead of half and mirrored), wavy for embarrassed. Tongue at the upper lip: an own half round form that rises out of the mouth line at one side and otherwise waits deep in the head.
+
+Traps:
+- Depth of skin that hangs on the jaw must be read at its **old** place on the jaw. Read at the new, lower place it falls back and gums and cavity show through the chin.
+- No step beside the corners of the mouth: jaw movement of upper and lower points must become equal there.
+- After every mouth shape, shoot rays from the front at the skin **of that shape** and push cavity, teeth and gums behind it (.10). This removed the last spots under the lip.
+
+- Points of gums and cavity that lie below the chin find no skin in front of them: draw them inwards. But never do this at the height of the open mouth, there a ray also finds nothing (the lower teeth were pulled into the throat that way).
+- The upper lip rises towards a nose that stands still. Let its movement fade evenly (a straight line over 42 px); a soft curve folds the skin and shows black crumbs.
+- From the side the line of nose base, lips and chin needs its own thin tube in the middle of the face. It lies .10 inside the skin and comes out only in the side view, and it follows the mouth shapes.
+- Her brows at rest are stern. Friendly feelings need `browFlat` 1.2 to 1.5, otherwise she smiles angrily.
+
+## Muscles, not finished faces
+Make single muscles as shape keys and mix feelings from them: `blinkL/R, eyesWide, squint, lookLeft/Right/Up/Down, irisSmall, browAngry, browUp, browSad, browFlat, smile, frown`, the mouth shapes, `tongueUp, tongueOut`, and `blush` as a colour.
+
+| Feeling | Mixture |
+|---|---|
+| soft smile | smile 1, browFlat .9, blush .5, lids .08 |
+| happy | mouthHappy 1, browUp .75, eyesWide .35, blush .5 |
+| laughing | mouthLaugh 1, blink 1, squint .8, browUp .6 |
+| furious | browAngry 1.5, clenched 1, squint .5 |
+| shout | browAngry 1.1, shout 1 |
+| surprised | browUp 1, eyesWide .7, oh .9 |
+| shocked | eyesWide 1, irisSmall 1, ah 1, browUp 1.1 |
+| sad | browSad 1, frown 1, lids .2, lookDown .3 |
+| grin | grin 1, browAngry .35, lids .15 |
+| smirk | smirk 1, browAngry .3, lids .25 |
+| embarrassed | wavy 1, browSad .8, look away .8, blush .9 |
+| thinking | smirk 1, tongue at the lip 1, browFlat 1.2, eyes up and aside |
+| peaceful | blink 1, smile .7 |
+
+Change feelings in about .28 s, blink in .2 s, and let the eyes move before the head.
+
+Knowledge used in our own words from the drawing guides on animeoutline.com (mouth expressions, teeth, face structure, clothes, light on the face). Read there when a new expression or garment is needed; never copy their pictures or text.

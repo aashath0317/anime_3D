@@ -1,0 +1,38 @@
+---
+name: anime-character-3d
+description: Builds an own 3D anime character in Blender from drawings by understanding how a human figure is made (skull, eye sockets with real eyeballs and lids, nose with depth, lips round a real opening, teeth, tongue, ears, hair in strands, clothes in layers), gives her a face that can show feelings, clothes where every fabric moves in its own way and collides with the body, and checks every side against the drawings. Use it when the user wants a 3D anime character, "model this character", "make her 3D", a 3D figure from a character sheet, facial expressions, blink or mouth shapes for a 3D face, teeth and tongue, a coat, scarf, skirt, cape or hair that moves, clothes that go through the body, or wants a 3D character to match the drawings better. For flat drawn characters use illustrator-design. The third-party skill anime-character-modeling fits a ready-made licensed face to a picture, this one models the person itself.
+---
+
+# Anime character in 3D
+
+**You rebuild a person, you do not copy a picture.** A drawing shows how she looks from one side. The model must know why she looks like that: there is a ball behind the lid, a jaw under the lip, a shoulder under the sleeve. Build the real form first, then lay the drawing over it as a check. When something looks wrong, ask which form is missing before moving points.
+
+Work in clay order, big before small: **skull and body -> sockets and eyeballs -> lids -> nose -> lips and mouth inside -> ears -> hair -> clothes in layers -> cloth movement -> light and lines.** Never start with light or detail to hide a weak form.
+
+## The way
+
+1. **Read the drawings.** Front, true side, three-quarter, back, body. Give all of them one unit (chin = 0, one number of pixels per unit for each picture). Measure the profile line, widths, eye corners, mouth, lid curves, colours of light and dark. Colours are measured, never guessed. Note where the drawings contradict each other.
+2. **Build by script** (one command builds everything again in under a minute), a new folder for each character. Read `references/head.md` for the face, `references/mouth-and-feelings.md` for mouth, teeth, tongue and muscles, `references/hair.md`, `references/clothes.md`.
+3. **Shape changes with the camera.** Drawn faces are not one solid: nose, far cheek and fringe sit a little differently in front, three-quarter and side views. Make a shape key for each view and blend by camera angle, only in depth, never in height or size (`references/views-and-light.md`). Every render script must set it.
+4. **Nothing goes through anything.** `scripts/collide.py` lists all pairs that cross, in every view. Zero visible crossings before the user sees her (`references/clothes.md`, "Layers").
+5. **Cloth gets its own material** as soon as she moves: `scripts/cloth.py`, one fabric for each piece (`references/cloth-movement.md`).
+6. **Check side by side.** Drawing above, model below, same size and same angle, all four sides, plus the face with at least six feelings, plus the moments of fastest movement. Look at large pictures. Fix, build, look again.
+7. **Show finished pictures only**: no clay, no test dolls, no placeholders. Say plainly what still differs from the drawings.
+
+## Rules that decide the quality
+
+- The eye is a ball in a socket, the lid slides over the ball. A printed eye on closed skin cannot blink, look around or turn to the side.
+- Mouth, eyes and lids are openings with rings of edges round them. Cut the holes first, then the forms.
+- Teeth are two solid walls of the same size with real thickness, never flat strips. The upper wall never moves. The lower teeth and the tongue hang on the jaw. The chin drops when the mouth opens.
+- An arm grows out of the shoulder: sleeve and coat are one cloth over the joint, with a clear shoulder point.
+- A shape that must stay clean gets few large strands or folds. Many small ones look torn.
+- One change to one part, then compare all views again: a better side view often breaks the front.
+- Use only the user's own drawings and freely licensed base parts. Do not reuse one character's design for another.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `scripts/collide.py` | `blender -b her.blend -P collide.py -- [--skip=Eye,Teeth] [--ok=A+B,...]` lists parts that go through each other and where |
+| `scripts/cloth.py` | cloth that keeps its designed shape at rest: fabrics, wind, body collision, sewn seams, hair chains. Import it in the character's own script |
+| `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks both on simple shapes (about 15 s) |
