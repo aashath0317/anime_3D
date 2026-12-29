@@ -30,3 +30,12 @@ Order from inside to outside: body, shirt, trousers, coat, lapels, scarf, sash, 
 - Draw its folds in the band's own direction: one axis round the waist, one across the height. Then they stay right from every side.
 - Few folds, long and pointed. They pull into the knot from both sides. Many parallel stripes look like wood; a short wide fold looks like a dark spot.
 - Shade the lower edge with gaps, and keep the back calm: one or two soft folds.
+
+## Jacket, trousers, trainers
+
+- **Join only closed forms** (`kit.one_cloth`). A sleeve or trouser leg with an open end vanishes when parts are melted to one cloth. The function closes ends and stops when a part got lost.
+- Jacket: body sections and two arms as one cloth, smoothed only round the shoulder. The line between body and sleeve is a colour border on this cloth: from the shoulder point down into the armpit, never further along the inside of the sleeve.
+- Open jacket: the shirt lies a step deeper between the two front edges, with its own line at each edge. Below the hem the shirt is wider than the trousers, inside the hem it is narrower than the jacket.
+- Ribbed collar, cuffs and hem are bands of their own that bulge a little, with thin lines all round.
+- Trousers: hips and both legs one cloth, smoothed strongly at the crotch, or dark dents stay there. Folds only at knee and hem. The hem ends in a plain closed edge that sinks over the shoe.
+- Trainers: upper, white middle sole, coloured sole; the foot turned outwards about 17 degrees, the toe lifted a little.

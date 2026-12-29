@@ -72,3 +72,12 @@ Do not pull the open lashes down over the eye. They stretch, get corners and loo
 
 - The neck is not a pipe pushed into the head. It widens softly just below the jaw line, at the sides and behind, not under the chin.
 - Give the neck enough rings (about 90 over its length), or the widening shows as steps in grey.
+
+## Another person from the same head
+
+- A boy, a man, a child: change the **space**, not single points (`kit.warp`): wider jaw, broader chin, lower eyes, longer nose. Skin, eyes, lids, mouth, teeth and ears take the same change in every shape, so nothing slides apart. Small numbers: 4 to 12 % is already another person.
+- Boy or man: thick straight brows a little closer to the eyes, short lashes without single points, no lip colour, a flat mouth line, a wider neck.
+- The line of the closed mouth goes through in the middle. If it gets thinner than half, it looks broken from afar.
+- **An eye shape ends before the temple** (`kit.keep_temple`): a lid that pulls the skin beside the ear leaves dark specks when the eye closes.
+- The front of the neck meets the jaw half way to the chin, or a gap shows from the side. It must stay below the floor of the mouth, or skin shows inside the open mouth.
+- Give each person an own picture for skin details (nose shade, lip). Taking over the picture of another figure brings its lips and nose along.

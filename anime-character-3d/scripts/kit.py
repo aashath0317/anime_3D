@@ -1,0 +1,126 @@
+"""Building kit for a figure made by script. Import it in the character's own build script:
+
+    import sys; sys.path.insert(0, "<skill>/scripts"); import kit as K
+    K.PAL.update(coat=("#2F7F8A", "#1E5560"), hair=("#7A4A30", "#4A2A1E"))        # name: (light, dark)
+    K.start()                                                                     # empty scene
+    body = K.sections("Jacket", rows, "coat")                                     # rows: (height, half width, front, back)
+    coat = K.one_cloth([body, arm_l, arm_r], voxel=.10)                           # arms grow out of the shoulders
+    K.soften(coat); K.ink(coat, .05)
+
+The figure looks along -Y, its left is +X, Z is up. Lengths are free: ink and voxel sizes below fit a head about 6 units high."""
+import bpy, bmesh, math
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+PAL = {"skin": ("#F7C9A6", "#D49A7A")}; SUN = Vector((-.50, -.62, .60)).normalized(); INKCOL = "#08080B"; _INK = {}
+lin = lambda h: tuple(((c / 255) / 12.92 if c / 255 <= .04045 else ((c / 255 + .055) / 1.055) ** 2.4) for c in bytes.fromhex(h[1:])) + (1,)
+def start():
+    bpy.ops.wm.read_factory_settings(use_empty=True); _INK.clear(); s = bpy.context.scene; s.render.engine = "BLENDER_EEVEE"; s.view_settings.view_transform = "Standard"; return s
+def co(o): v = np.zeros(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", v); return v.reshape(-1, 3).astype(float)
+def put(o, v): o.data.vertices.foreach_set("co", np.asarray(v, np.float32).ravel()); o.data.update()
+def table(xs, ys):
+    """a table of numbers with rounded corners: no kinks in a silhouette"""
+    xs = np.array(xs, float); g = np.linspace(xs[0], xs[-1], 400); v = np.interp(g, xs, ys); k = np.hanning(33); k /= k.sum(); w = np.convolve(np.pad(v, 16, mode="reflect", reflect_type="odd"), k, "valid"); return lambda q: np.interp(q, g, w)
+def spline(P, n):
+    P = np.asarray(P, float); m = len(P); t = np.linspace(0, m - 1, n); i = np.minimum(t.astype(int), m - 2); u = (t - i)[:, None]; g = lambda j: P[np.clip(j, 0, m - 1)]; a, b, c, d = g(i - 1), g(i), g(i + 1), g(i + 2); return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+
+# ---- two-tone material and ink
+def material(name, light, dark=None, edge=.05, normals=None):
+    """one light and one dark colour with a hard edge. normals = name of a point attribute that replaces the real normals (hair, face)"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); d = N.new("ShaderNodeVectorMath"); d.operation = "DOT_PRODUCT"; d.inputs[1].default_value = SUN; d.name = "Sun"
+    if normals: s = N.new("ShaderNodeAttribute"); s.attribute_name = normals; L.new(s.outputs["Vector"], d.inputs[0])
+    else: s = N.new("ShaderNodeNewGeometry"); L.new(s.outputs["Normal"], d.inputs[0])
+    g = N.new("ShaderNodeMath"); g.operation = "GREATER_THAN"; g.inputs[1].default_value = edge; L.new(d.outputs["Value"], g.inputs[0]); x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; c = [i for i in x.inputs if i.type == "RGBA"]; c[0].default_value = lin(dark or light); c[1].default_value = lin(light); L.new(g.outputs[0], x.inputs[0])
+    e = N.new("ShaderNodeEmission"); L.new(next(o for o in x.outputs if o.type == "RGBA"), e.inputs[0]); o = N.new("ShaderNodeOutputMaterial"); L.new(e.outputs[0], o.inputs[0]); m.use_backface_culling = False; return m
+def tone(k): return bpy.data.materials.get("Tone " + k) or material("Tone " + k, *PAL[k])
+def inkmat(col=INKCOL):
+    if col not in _INK: m = material("Ink " + col, col); m.use_backface_culling = True; _INK[col] = m
+    return _INK[col]
+def ink(o, w=.05, col=INKCOL, fade=None):
+    """outline as a shell turned inside out. fade = 0..1 per point: thin at roots and tips"""
+    if fade is not None: g = o.vertex_groups.new(name="ink"); [g.add([i], float(q), "REPLACE") for i, q in enumerate(fade)]
+    o.data.materials.append(inkmat(col)); s = o.modifiers.new("Ink", "SOLIDIFY"); s.thickness = w * 1.38; s.offset = 1; s.use_flip_normals = True; s.use_rim = False; s.material_offset = 9; s.use_quality_normals = True
+    if fade is not None: s.vertex_group = "ink"
+    return o
+
+# ---- forms
+def grid(n, k, closed=True): return [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(n - 1) for j in range(k if closed else k - 1)]
+def caps(n, k): return [tuple(range(k))[::-1], tuple(range((n - 1) * k, n * k))]
+def outward(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); return o
+def mesh(name, v, f, mat, line=0.):
+    d = bpy.data.meshes.new(name); d.from_pydata([tuple(map(float, q)) for q in v], [], [tuple(map(int, q)) for q in f]); d.materials.append(tone(mat) if isinstance(mat, str) else mat); d.polygons.foreach_set("use_smooth", [True] * len(d.polygons)); o = bpy.data.objects.new(name, d); bpy.context.scene.collection.objects.link(o); outward(o); return ink(o, line) if line else o
+def sections(name, rows, mat, k=72, square=.86, wob=None, line=0.):
+    """a body from sections (z, half width, front, back): torso, hips, shirt hem. square < 1 = flatter chest and sides"""
+    V = []
+    for z, hw, f, b in rows:
+        for a in np.linspace(0, 2 * math.pi, k + 1)[:-1]: s, c = math.sin(a), math.cos(a); q = 1 + (wob(z, a) if wob else 0); V.append((hw * np.sign(s) * abs(s) ** square * q, -(f if c > 0 else b) * np.sign(c) * abs(c) ** .92 * q, z))
+    return mesh(name, V, grid(len(rows), k) + caps(len(rows), k), mat, line)
+def tube(name, P, r, mat, k=32, n=90, flat=1., wob=None, line=0., up=(0, -1, 0)):
+    """arm, leg, strap: a tube along points P, r = radius as a function of 0..1, always closed at both ends"""
+    c = spline(P, n); t = np.linspace(0, 1, n); g = np.gradient(c, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; s = np.cross(g, np.asarray(up, float)); s /= np.linalg.norm(s, axis=1)[:, None]; w = np.cross(s, g); a = np.linspace(0, 2 * math.pi, k + 1)[:-1]; R = np.array([[r(q) * (1 + (wob(q, b) if wob else 0)) for b in a] for q in t])
+    return mesh(name, (c[:, None] + s[:, None] * (np.cos(a)[None] * R)[..., None] + w[:, None] * (np.sin(a)[None] * R * flat)[..., None]).reshape(-1, 3), grid(n, k) + caps(n, k), mat, line)
+def one_cloth(parts, voxel=.10, name=None):
+    """joins closed forms to one skin (sleeves and body, legs and hips). Open ends are closed first: an open tube would vanish. Stops when a part got lost"""
+    for o in parts:
+        o.modifiers.clear(); b = bmesh.new(); b.from_mesh(o.data); e = [q for q in b.edges if q.is_boundary]
+        if e: bmesh.ops.holes_fill(b, edges=e, sides=0); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data)
+        b.free()
+    A = np.concatenate([co(o) for o in parts]); lo, hi = A.min(0), A.max(0)
+    bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in parts]; bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1: bpy.ops.object.join()
+    o = parts[0]; m = o.modifiers.new("R", "REMESH"); m.mode = "VOXEL"; m.voxel_size = voxel; m.use_smooth_shade = True; bpy.ops.object.modifier_apply(modifier="R"); v = co(o)
+    if not len(v) or max(np.abs(v.min(0) - lo).max(), np.abs(v.max(0) - hi).max()) > 4 * voxel: raise RuntimeError(f"one_cloth: a part of '{o.name}' got lost. Is every part a closed form thicker than {2 * voxel:.2f}?")
+    o.name = name or o.name; return o
+def melt(o, times=16, where=None):
+    """smooths the surface, where = 0..1 per point (function of the points): only at the joint, never over the whole cloth"""
+    v = co(o); e = np.array([q.vertices[:] for q in o.data.edges])
+    for _ in range(times):
+        s = np.zeros_like(v); c = np.zeros(len(v)); np.add.at(s, e[:, 0], v[e[:, 1]]); np.add.at(s, e[:, 1], v[e[:, 0]]); np.add.at(c, e.ravel(), 1); w = np.broadcast_to(np.asarray(.5 if where is None else .5 * where(v), float), len(v))[:, None]; v = v * (1 - w) + s / np.maximum(c, 1)[:, None] * w
+    put(o, v); return o
+def soften(o, times=22):
+    """the light sees one calm cloth: averaged normals, the form stays"""
+    e = np.array([q.vertices[:] for q in o.data.edges]); N = np.array([q.normal[:] for q in o.data.vertices])
+    for _ in range(times): s = N.copy(); np.add.at(s, e[:, 0], N[e[:, 1]]); np.add.at(s, e[:, 1], N[e[:, 0]]); N = s / np.maximum(1e-6, np.linalg.norm(s, axis=1))[:, None]
+    o.data.normals_split_custom_set_from_vertices([tuple(q) for q in N]); return o
+def tree(*objs):
+    V, F = [], []
+    for o in objs: m = len(V); V += [Vector(q) for q in co(o)]; F += [tuple(i + m for i in p.vertices) for p in o.data.polygons]
+    return BVHTree.FromPolygons(V, F)
+def drawn_line(name, P, on, r=.045, back=False, n=44, col=INKCOL):
+    """a fold, seam or pocket: points (x, z) seen from the front or back, laid on the cloth, thin at both ends. on = tree(cloth)"""
+    d = Vector((0, -1 if back else 1, 0)); q = [on.ray_cast(Vector((x, 99 if back else -99, z)), d)[0] for x, z in spline(P, n)]; q = [np.array(h) - np.array(d) * .015 for h in q if h is not None]
+    return tube(name + " line", q, lambda t: r * (.15 + .85 * math.sin(math.pi * min(1, max(0, t))) ** .7), inkmat(col), 6, len(q), up=(.03, .12, .98)) if len(q) > 5 else None
+
+# ---- short hair
+class ShortHair:
+    """a cap close to the skull and large pointed locks. A = way round the head in degrees (0 = forehead, + = the figure's left), el = height angle"""
+    def __init__(s, head, centre, mat, top=.45, gap=.17, col=INKCOL): s.T = tree(head); s.c = np.array(centre, float); s.mat = mat; s.top = top; s.gap = gap; s.col = col
+    def at(s, A, el, off=0.):
+        a = math.radians(A); D = lambda e: np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)]); d = D(math.radians(el)); r = 0
+        for g in (0, 2, -2, 4, -4, 7):                                          # eye openings give no hit: ask beside them
+            q = D(math.radians(el + g)); h = s.T.ray_cast(Vector(s.c + q * 99), Vector(-q))[0]
+            if h is not None: r = np.linalg.norm(np.array(h) - s.c); break
+        u = np.clip((el - 12) / 62, 0, 1); return s.c + d * (r + off + s.top * u * u * (3 - 2 * u) * (off > .001)), d
+    def cap(s, hairline, n=40, k=120):
+        """hairline = [(A, el), ...] from -180 to 180. The cap comes down to the skin there: hair is no helmet"""
+        V = [s.at(A, 89.5 + (np.interp(A, *zip(*hairline)) - 89.5) * t, s.gap * min(1, (1 - t) / .18) ** .6 + .015)[0] for t in np.linspace(0, 1, n) for A in np.linspace(-180, 180, k + 1)[:-1]]; return ink(mesh("Hair cap", V, grid(n, k) + [tuple(range(k))], s.mat), .045, s.col)
+    def lock(s, A, e0, e1, w, lift=.2, dA=0., up=0., off=.12, thick=.42, root=.55, n=46, k=20, name="Hair lock"):
+        """from (A, e0) to (A + dA, e1): root under the hair, thick middle, sharp end. lift = how far the point stands off, up = bends upwards"""
+        t = np.linspace(0, 1, n); q = [s.at(A + dA * x ** 1.4, e0 + (e1 - e0) * x, off + lift * x ** 1.8 - .2 * max(0, 1 - x / .16)) for x in t]; c = np.array([p + [0, 0, up * x ** 2.6] for (p, _), x in zip(q, t)]); O = np.array([d for _, d in q]); h = np.hanning(9); h /= h.sum()
+        for i in range(3): c[:, i] = np.convolve(np.pad(c[:, i], 4, mode="reflect", reflect_type="odd"), h, "valid")
+        g = np.gradient(c, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; O -= (O * g).sum(1)[:, None] * g; O /= np.linalg.norm(O, axis=1)[:, None]; S = np.cross(g, O); W = w * np.interp(t, [0, .12, .38, .65, .85, 1], [root * .6, root * 1.25, 1., .78, .42, .012]); H = np.minimum(thick * w * np.interp(t, [0, .3, .7, 1], [.7, 1., .8, .05]), W * .8); a = np.linspace(0, 2 * math.pi, k + 1)[:-1]; z = np.sin(a)
+        V = c[:, None] + S[:, None] * (np.cos(a)[None] * W[:, None])[..., None] + O[:, None] * (np.sign(z) * np.abs(z) ** .85 * np.where(z > 0, 1., .45))[None, :, None] * H[:, None, None]
+        return ink(mesh(name, V.reshape(-1, 3), grid(n, k) + caps(n, k), s.mat), .042, s.col, np.repeat(np.clip((t - .05) / .15, 0, 1) * np.clip(.15 + (1 - t) / .18, 0, 1), k))
+
+# ---- face
+def warp(objs, f):
+    """one soft change of space for skin, eyes, lids, mouth and teeth together, in every shape key: another face without parts that slide apart"""
+    for o in objs:
+        for k in (o.data.shape_keys.key_blocks if o.data.shape_keys else []): k.data.foreach_set("co", np.asarray(f(np.array([q.co[:] for q in k.data])), np.float32).ravel())
+        put(o, f(co(o)))
+def keep_temple(face, start, end, keys=("blink", "smileEye", "eyesWide", "squint")):
+    """eye shapes fade out between |x| = start and end: a lid that pulls the temple leaves dark specks beside the ear"""
+    B = face.data.shape_keys.key_blocks; b = np.array([q.co[:] for q in B[0].data]); w = np.clip((end - np.abs(b[:, 0])) / (end - start), 0, 1); w = (w * w * (3 - 2 * w))[:, None]
+    for k in B[1:]:
+        if k.name.startswith(tuple(keys)): q = np.array([p.co[:] for p in k.data]); k.data.foreach_set("co", (b + (q - b) * w).astype(np.float32).ravel())

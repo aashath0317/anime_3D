@@ -29,3 +29,13 @@
 
 - **Strands beside the face:** two or three narrow locks of different length, never one wide band. A band hides the ear and looks like cloth.
 - The lower side edge of the front hair runs inwards under the strands. Cut off straight, it makes a step in the outline from the front.
+
+## Short hair (`kit.ShortHair`)
+
+- Three layers: a cap close to the skull, then rows of large pointed locks from the neck upwards, then the fringe and three or four locks on top. The upper row covers the roots of the lower one.
+- All locks grow from one whorl at the back of the crown. About 25 locks for sides and back, 9 for the fringe.
+- Locks of different length and width, tips bent a little sideways and outwards. Equal locks look like roof tiles.
+- **Volume at the crown:** hair stands 15 to 20 % of the head's height above the skull there. Without it the head looks flat on top.
+- The locks beside the ear end above it or behind it, the ear stays free.
+- One tuft that stands up is enough. It needs a real root with width.
+- The shadow of the fringe on the forehead gets shorter towards the temple. Otherwise a square edge shows from the side.
