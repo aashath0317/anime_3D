@@ -21,7 +21,7 @@ def lashes():
     key(o, "blinkL", lambda p: (p[0], on(p[0], p[2] - .3), p[2] - .3)); key(o, "side", lambda p: (p[0], p[1] - .02, p[2])); return o
 def right():
     bpy.ops.wm.read_factory_settings(use_empty=True); f = ball("Face", (0, 0, 2), (1.9, 2.0, 2.4), 40, 60); key(f, "blinkL", lambda p: (p[0], p[1], p[2] - .1 * math.exp(-((p[2] - 3) ** 2 + (p[0] - .9) ** 2) / .5) * (p[1] < 0))); key(f, "side", lambda p: (p[0], p[1] + .01, p[2]))
-    [mouthkeys(box(n_, 1.4, .16, .27, z_, y_)) for n_, z_, y_ in (("Teeth upper", 1.1, -1.53), ("Teeth lower", .8, -1.38))]; b = ball("Bun", (0, 1.4, 5), (.7, .7, .6)); key(b, "back", lambda p: (p[0], p[1] + .3, p[2])); lashes(); pipe("Body", 2.0, -12, -2); pipe("Coat", 2.4, -11, -2.2); pipe("Scarf", 2.9, -4, -2); e = ball("Ear", (2.1, .7, 2.6), (.12, .4, .7), 12, 16); key(e, "side", lambda p: p); pipe("Hair line", .02, 6, 7, 6, 8); i_ = ball("Eye iris", (.8, -1.9, 2.6), (.3, .02, .3), 10, 16); key(i_, "side", lambda p: (p[0], -1.9 + (p[1] + 1.9) * 7, p[2]))
+    [mouthkeys(box(n_, 1.4, .16, .27, z_, y_)) for n_, z_, y_ in (("Teeth upper", 1.1, -1.53), ("Teeth lower", .8, -1.38))]; b = ball("Bun", (0, 1.4, 5), (.7, .7, .6)); key(b, "back", lambda p: (p[0], p[1] + .3, p[2])); lashes(); pipe("Body", 2.0, -12, -2); pipe("Coat", 2.4, -11, -2.2); pipe("Scarf", 2.9, -4, -2); e = ball("Ear", (2.1, .7, 2.6), (.12, .4, .7), 12, 16); key(e, "side", lambda p: p); pipe("Hair line", .02, 6, 7, 6, 8); i_ = ball("Eye iris", (.8, -1.9, 2.6), (.3, .14, .3), 10, 16); key(i_, "side", lambda p: p)
 class Now:                                                                       # always the objects of the file that is open now
     def __getitem__(s, n): return bpy.data.objects[n]
 O = Now()
@@ -51,7 +51,8 @@ for n, f, i in (("lost points", b_nan, "broken-points"), ("key left on", b_on, "
     right(); f(); ids = {r["id"] for r, _ in heal.find(heal.character(CH))}; ok(n + ": found", i in ids, sorted(ids)); _, L = heal.heal(CH, quiet=True); ok(n + ": healed", not L, [(r["id"], round(x[0], 3), x[1]) for r, x in L][:3])
 right(); moved(O["Face"], lambda p: (p[0], p[1] + .45 * (abs(p[0]) > 1.25 and p[1] < 0), p[2])); ids = {r["id"] for r, _ in heal.find(heal.character(CH))}; ok("mask pressed on the head: found", "face-smooth" in ids, sorted(ids))
 right(); moved(O["Teeth upper"], lambda p: (p[0], p[1] - .12, p[2])); ids = {r["id"] for r, _ in heal.find(heal.character(CH))}; ok("teeth through the lip: found", "teeth-not-through-lip" in ids, sorted(ids))
-right(); moved(O["Eye iris"], lambda p: (p[0], -1.9 + (p[1] + 1.9) * 1.9, p[2]), "side"); ids = {r["id"] for r, _ in heal.find(heal.character(CH))}; ok("eye that looks at us from the side: found", ids == {"iris-narrow-from-side"}, sorted(ids))
+right(); moved(O["Eye iris"], lambda p: (p[0], -1.9 + (p[1] + 1.9) * 1.9, p[2])); ids = {r["id"] for r, _ in heal.find(heal.character(CH))}; ok("eye that looks at us from the side: found", ids == {"iris-narrow-from-side"}, sorted(ids))
+right(); moved(O["Eye iris"], lambda p: (p[0], p[1] - .2, p[2]), "side"); ids = {r["id"] for r, _ in heal.find(heal.character(CH))}; ok("eye that changes with the camera: found", ids == {"one-shape"}, sorted(ids)); _, L = heal.heal(CH, quiet=True); ok("eye that changes with the camera: healed", not L)
 # learning
 def wide(): right(); moved(O["Bun"], lambda p: (p[0] * 3, p[1], p[2]))
 def deep(): right(); moved(O["Lash"], lambda p: (p[0], p[1], p[2] - .9))

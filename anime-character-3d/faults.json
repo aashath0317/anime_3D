@@ -117,7 +117,7 @@
   "measure": "away",
   "part": "teeth",
   "against": "face",
-  "limit": 0.026,
+  "limit": 0.042,
   "repair": "bring_near",
   "say": "Teeth stand close behind the lips. Further back you look past their end into the dark mouth when she turns.",
   "when": "front"
@@ -157,5 +157,13 @@
   "when": "side",
   "limit": 0.65,
   "say": "From the side the iris is a narrow oval at the front edge of the eye. Wide and round it looks at us instead of forward."
+ },
+ {
+  "id": "one-shape",
+  "measure": "slide",
+  "part": "solid parts",
+  "limit": 0.006,
+  "repair": "stay",
+  "say": "The figure is one solid thing. Eye, face and hair do not change with the camera; a view that looks wrong is a wrong form and is built again."
  }
 ]

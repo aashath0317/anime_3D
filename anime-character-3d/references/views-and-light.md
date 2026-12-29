@@ -1,9 +1,14 @@
 # Shapes for each view, light, lines
 
 ## Views
-Blend shape keys by camera angle, all with soft curves: `front` (0 to 30 degrees), three-quarter as resting shape, `side` (42 to 86), `back` (128 to 162). Allowed changes: small moves in depth - the front of the face turns further back at the side view, the far cheek gets slimmer in three-quarter. The ear sits on the bone and never moves. **Never change the height, length or size of anything while the camera turns** (bun, ponytail, ears, scarf): the eye sees it at once. Measure it: for every 15 degrees take top, lower end and middle of each hair part; bun and ponytail must stay at 0.00, everything else below .05 in height. A slow full turn must not jump at any angle: compare each picture with the next one.
+Never blend shapes by camera angle: parts seem to crawl while she turns, and the figure is wrong as soon as somebody else turns it in Blender. How to fit all pictures with one form:
 
-**Moved parts turn with their new place.** The side view turns the front of the face backwards, more the further out a point lies. A closed lash or a wide open mouth lies further out than at rest, so with the turn of the old place it sinks into the skin. For every pose key make a second key `<name>Side` = turn at the new place - turn at the old place, and set it to `<name> x side` after each change of face or camera. Check closed eyes, laughing and shouting at exactly 90 degrees.
+1. From the front only outline and height count, from the side only depth and height. So take width and height from the front picture and **depth from the side picture**; the two do not fight.
+2. Three-quarter follows from both. Where the drawing differs there, the solid form wins; a small difference to the drawing is fine, a moving form is not.
+3. Hair strands beside the face take their width from the front and their depth from between the side and the three-quarter picture.
+4. If a view key exists from earlier work, make the side depth the resting shape and delete the key (check the front: it stays the same).
+
+**Pose keys on the final form.** Depth of the face changes with the place. A closed lash or a wide open mouth lies further out than at rest: compute its depth at the new place, or it sinks into the skin.
 
 **Check the views between the drawings.** Front, side and back can match and the view between side and back still looks bad, because nobody drew it. Look at every 45 degrees. When a view is missing, ask the user for one more picture of exactly this angle instead of guessing.
 
@@ -25,7 +30,6 @@ New shape keys can start switched on: set value 0. Attributes and keys must exis
 
 ## The eye from the side
 
-- The iris becomes a narrow oval (about half as wide as high, a third of the width of the eye) and sits at the front edge of the eye. A wide, round iris in the middle looks at the camera, not forward.
-- The inner corner is out of sight. The upper lash ends at the front edge with a short tip and does not run down round the corner; the white meets the skin there without a line.
-- The iris slides over the ball, also in the side key. Moved off the ball it shows through the closed lid: always check asleep and laughing from the side.
-- Do this in the side key only. Give the small iris (shock) and the closed lid their own side correction, or they are squeezed twice.
+- The front of the eye is nearly flat: the iris looks forward like a disc, then the ball turns quickly to the outer corner. Lids, lashes and skin follow the same curve. Then the iris becomes a narrow oval from the side by itself.
+- An iris that is wrapped round the curve of the face stays wide and round from the side and looks at the camera.
+- Check asleep, laughing and shocked from front, three-quarter and side: the iris must never show through a closed lid.

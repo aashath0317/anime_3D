@@ -13,7 +13,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 
 1. **Read the drawings.** Front, true side, three-quarter, back, body. Give all of them one unit (chin = 0, one number of pixels per unit for each picture). Measure the profile line, widths, eye corners, mouth, lid curves, colours of light and dark. Colours are measured, never guessed. Note where the drawings contradict each other.
 2. **Build by script** (one command builds everything again in under a minute), a new folder for each character. Read `references/head.md` for the face, `references/mouth-and-feelings.md` for mouth, teeth, tongue and muscles, `references/hair.md`, `references/clothes.md`, and `references/hands-feet-ears.md` before any hand, foot or ear.
-3. **Shape changes with the camera.** Drawn faces are not one solid: nose, far cheek and fringe sit a little differently in front, three-quarter and side views. Make a shape key for each view and blend by camera angle, only in depth, never in height or size (`references/views-and-light.md`). Every render script must set it.
+3. **One shape for every angle.** The figure is one solid thing: nothing on face, eye or hair changes with the camera. When a view looks wrong, the form is wrong - build it again until front, three-quarter and side are right together (`references/views-and-light.md`). Only a drawn contour line may appear for one view.
 4. **Nothing goes through anything.** `scripts/collide.py` lists all pairs that cross, in every view. Zero visible crossings before the user sees her (`references/clothes.md`, "Layers").
 5. **She moves on a skeleton** when she has to walk or pose: `references/walking.md`, `scripts/gait.py`.
 6. **Cloth gets its own material** as soon as she moves: `scripts/cloth.py`, one fabric for each piece (`references/cloth-movement.md`).
@@ -27,7 +27,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 - The eye is a ball in a socket, the lid slides over the ball. A printed eye on closed skin cannot blink, look around or turn to the side.
 - Mouth, eyes and lids are openings with rings of edges round them. Cut the holes first, then the forms.
 - Teeth are two solid walls of the same size with real thickness, never flat strips. The upper wall never moves. The lower teeth and the tongue hang on the jaw. The chin drops when the mouth opens.
-- Whatever sits on the bone (ear, eyes, tie of the hair) has one place in every view. Only soft parts may change with the camera.
+- Every part has one place and one shape in every view. Only muscles (blink, mouth) and movement (wind, steps) change it.
 - An arm grows out of the shoulder: sleeve and coat are one cloth over the joint, with a clear shoulder point.
 - A shape that must stay clean gets few large strands or folds. Many small ones look torn.
 - One change to one part, then compare all views again: a better side view often breaks the front.

@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); RULES = os.path.join(HERE, "..", "faults.json"); LOG = os.path.join(os.path.expanduser("~"), ".claude", "anime3d-lessons", "log.jsonl")
-DEFAULT = {"parts": {"face": ["Face"], "teeth": ["Teeth"], "tongue": ["Tongue"], "iris": ["Eye iris", "Iris"], "lash": ["Lash"], "brow": ["Brow"], "bun": ["Bun", "Knot of hair"], "ponytail": ["Tail", "Ponytail"], "ear": ["Ear"], "scarf": ["Scarf"], "coat": ["Coat"], "hair": ["Hair", "Fringe", "Side strand"]},
+DEFAULT = {"parts": {"face": ["Face"], "teeth": ["Teeth"], "tongue": ["Tongue"], "iris": ["Eye iris", "Iris"], "solid parts": ["Face", "Eye", "Lash", "Brow", "Fringe", "Hair crown", "Side strand"], "lash": ["Lash"], "brow": ["Brow"], "bun": ["Bun", "Knot of hair"], "ponytail": ["Tail", "Ponytail"], "ear": ["Ear"], "scarf": ["Scarf"], "coat": ["Coat"], "hair": ["Hair", "Fringe", "Side strand"]},
            "layers": [], "ok": [], "hidden": [], "ignore": ["line", "light", "dark", "shade"], "view_keys": ["front", "side", "back", "nearR", "nearL", "swing"], "pose_keys": ["blink*", "smile*", "mouth*", "brow*", "frown", "grin", "smirk"], "states": [{"name": "at rest", "keys": {}}]}
 # ---------------------------------------------------------------- the model as numbers
 def character(path=None):
