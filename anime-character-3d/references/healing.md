@@ -24,7 +24,7 @@ If the same rule heals something in every build, correct the cause in the build 
 ## A new fault: teach it
 When the user corrects something, or a fault came back or cost more than one try:
 1. Repair it in the build script and see that it is right.
-2. Can one of the measures see it? `broken, switched_on, inside_out, height_change, flat, height, width, folded, stretched, crossing, sunk, away`. All sizes are in widths of the face.
+2. Can one of the measures see it? `broken, switched_on, inside_out, lines_turned, rough, slide, height_change, flat, height, width, folded, stretched, crossing, sunk, away`. All sizes are in widths of the face.
 3. Write the rule and prove it with two files, the broken model and the right one:
 ```json
 {"id": "bun-not-wide", "measure": "width", "part": "bun", "limit": 0.6, "say": "A knot is narrower than the face."}
@@ -32,7 +32,7 @@ When the user corrects something, or a fault came back or cost more than one try
 ```
 blender -b -P heal.py -- learn --rule=rule.json --bad=before.blend --good=after.blend --character=character.json
 ```
-   `"side": "min"` when the value must not be smaller. `"repair"` only if it really repairs: `clean, switch_off, turn_out, keep_height, thicken, lower, smooth_pose, push_out, bring_near`. The tool takes the rule only if it finds the broken model, leaves the right one alone and its repair works. Otherwise it says why not.
+   `"side": "min"` when the value must not be smaller. `"repair"` only if it really repairs: `clean, switch_off, turn_out, stay, keep_height, thicken, lower, smooth_pose, push_out, bring_near`. The tool takes the rule only if it finds the broken model, leaves the right one alone and its repair works. Otherwise it says why not.
 4. `healtest.py` must still end with 0 faults. `forget --id=...` removes a rule.
 5. No measure can see it? Copy the skill folder first, add a function `m_<name>` (and `f_<name>` for a repair) to `heal.py`, and a case to `healtest.py` that fails before and passes after.
 6. Write the reason as one sentence into the reference file it belongs to, in the place of the old sentence.

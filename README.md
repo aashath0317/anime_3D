@@ -11,6 +11,7 @@ A skill for Claude Code: build an own 3D anime character in Blender from drawing
 - clothes in layers, with a check that finds parts going through each other
 - cloth that moves like its fabric: wool coat, knit scarf, light sash, leather, hair
 - a skeleton and a natural walk without motion files: feet that do not slide, a coat that the legs push open
+- hands, feet and ears built from their real forms, a smooth face checked in grey (`clay.py`), hair with real strands
 - shapes for each view, drawn light and lines
 - **it heals itself:** every finished model is measured against the rules in `faults.json`, repaired and measured again; a repair that does not help is taken back; new faults become rules only after they are proved with a broken and a right model
 

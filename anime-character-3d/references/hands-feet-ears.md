@@ -1,0 +1,31 @@
+# Hands, feet and ears as real forms
+
+The parts that show at once whether a figure was understood or copied. Build each from its bones and pads, look at it from six sides.
+
+## Hand
+- Frame first: along the arm, towards the thumb, back of the hand. The back of a hanging hand looks forward and outward, the thumb side to the front.
+- Palm: narrow at the wrist, widest just before the knuckles, a little hollow inside, one pad below the thumb, one below the little finger. Length of the palm = length of the middle finger.
+- Four fingers with three bones each, about 1 : .6 : .45. A finger is slightly thicker at the joints and thinner between them, the last bone tapers to the tip. The middle finger is longest, the little finger ends near the last joint of the ring finger. The knuckles lie on an arc, not on a line.
+- The thumb starts near the wrist, has its own direction (about 40 degrees away) and its nail looks sideways, not up.
+- Relaxed pose: the index is nearly straight, each next finger bends more. Equal fingers look like a glove or a rake. The hand is bent a little at the wrist.
+- Join the bones and the palm, voxel remesh, then smooth the palm and the webs strongly and the fingers hardly at all.
+- Nails are own thin plates laid on the finger by rays, rounded, about .6 of the finger's width, with a fine line round the free end.
+
+## Foot in a boot
+- The shaft, the ankle and the foot are one form. The front runs in a soft line from the ankle to the toe, the back is nearly straight with the heel standing out a little.
+- Seen from below the foot is narrow at the heel, waisted at the arch on the inner side, broad at the ball, round at the toe. It is bent slightly inwards and turned outwards 25 to 30 degrees when standing.
+- Folds sit only where leather bends: two or three round the ankle. The shaft stays smooth.
+- Sole: follows the foot with a small edge, lifts at the toe, arches before the heel; the heel is its own block. One dark line where boot and sole meet.
+
+## Ear
+- It is **one solid form that grows out of the skull**: root in the head, back that rises to the rim, rolled rim, furrow, inner ridge, hollow, soft lobe. The front edge melts into the cheek and gets no outline there. A flat plate with an outline looks like a coin from behind.
+- Measured on a real head: from .29 to .58 of the head's height (from the base of the nose to the brow). Counted from the back of the skull the rear edge lies at .32 of the depth, the front edge at .5 to .6. If the ear looks too far back although it is right against the face, the **back of the skull is too short**. It leans back by 8 degrees, stands about .06 of the head's height off the skull at the rear edge and not at all in front.
+- **The whole ear lies on top of the hair.** Hair that is tied back ends just above and behind the ear and lies close to the skin there; no edge of hair hangs over the rim, and from the side no strand covers the front. Look from behind and from above in grey: a dark hole between ear and hair means the hair stands off the head like a helmet.
+- The height of every point of the ear is counted from the skull **at that point**, never from a fixed plane, or the front half sinks in and the head shows inside the hollow.
+- How it is attached: the rim starts inside the hollow, rises at the front edge, runs round the top and down to the lobe. A soft flap stands in front of the hollow, a small knob above the lobe. In front there is no step to the cheek.
+- Place: the front edge stands just behind the middle of the head's depth, above the corner of the jaw. Do not take the place from the side drawing alone: judge it in three-quarter too, where an ear that sits too far back looks loose from the face. The side strand may cover its front edge. Move the hairline behind the ear by the same amount.
+- Height from brow to the base of the nose, leaning back a little. It stands off the head more at the back than at the front, about 20 degrees.
+- Build it in rings between the middle and the rim: (share of the way, height). About 16 rings are enough.
+- The hollow gets the shade colour, two lines are enough (inside the rim, round the hollow).
+- **One place and one size for every view.** Drawings show the ear nearer to the face in three-quarter. Copying that makes it slide over the head while she turns.
+- The hairline round the ear is one calm curve: smooth the edge of the cap along itself, or it shows steps. No loose strand may start behind the ear and run through its hollow.

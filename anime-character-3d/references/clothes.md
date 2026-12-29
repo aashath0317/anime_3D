@@ -7,6 +7,12 @@ Think of fabric and fit first: stiff or soft, tight or loose, where it is held (
 - Sleeve and body of a coat: join, voxel remesh, melt the seam, then set the shoulder point and draw the seam as a thin line. An arm must never look attached.
 - Borders are part of the material: light band, thin black line, cloth. A coat needs a lining in its own colour, it shows as soon as the coat moves.
 - A scarf is **one cloth**: upper roll, deep crease, lower roll. Give the profile (outwards, height) at the front, side and back and sweep it round the neck; put the ink exactly into the crease.
+- Hem: a point of the hem has the same height in front and behind at the same distance from the middle, or the lining looks out below the other side. A slit is a narrow triangle with a point, its border follows it.
+- Trousers: few large forms. Pulled in below the knee, one bag that rests on the boot, tight and smooth on the thigh. Many small waves look like a hose.
+- **Shade on a coat is drawn, not lit.** Light on the real surface gives random blots. Draw few clear shapes from the pictures: one curve under the chest with a light field on the lower ribs, a pointed fold at the armpit, folds above the belt, darker lapels below the chest. One picture for what looks forward, one for what looks back (switch where the surface turns sideways), at three points per point of the drawing, or the edges wobble in close-ups.
+- The dark underside of a sleeve is measured on the arm itself (angle round the arm, place along it), with pointed folds reaching up at the bends. Thrown on from the front it misses as soon as the arm is slimmer than in the drawing.
+- Shoulders slope from the neck to the shoulder point. Flat and boxy shoulders come from a bump put on the joint.
+- Belt or sash: flat in front and behind, small folds only at the sides and running into the knot. The knot is a core with one band wrapped over it, the ends come out below it.
 - Shade that only belongs to the resting pose (shadow of the coat on the trousers) must not be painted on the leg, it stays there when the coat flies.
 
 ## Layers: nothing goes through anything
@@ -18,3 +24,9 @@ Order from inside to outside: body, shirt, trousers, coat, lapels, scarf, sash, 
 5. Let the last rows of the lower edge lie close on what is below (.10), or the edge stands off like a collar.
 6. Measure crossings **during the fastest movement** as well, not only at rest. Loose hair is pushed out again in every picture against the clothes as they are in that picture, a whole height of hair together.
 7. Repeat for every shape key the part can take. Drawn lines and lights take the movement of the nearest cloth points.
+
+## A sash or belt band
+
+- Draw its folds in the band's own direction: one axis round the waist, one across the height. Then they stay right from every side.
+- Few folds, long and pointed. They pull into the knot from both sides. Many parallel stripes look like wood; a short wide fold looks like a dark spot.
+- Shade the lower edge with gaps, and keep the back calm: one or two soft folds.

@@ -12,12 +12,12 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 ## The way
 
 1. **Read the drawings.** Front, true side, three-quarter, back, body. Give all of them one unit (chin = 0, one number of pixels per unit for each picture). Measure the profile line, widths, eye corners, mouth, lid curves, colours of light and dark. Colours are measured, never guessed. Note where the drawings contradict each other.
-2. **Build by script** (one command builds everything again in under a minute), a new folder for each character. Read `references/head.md` for the face, `references/mouth-and-feelings.md` for mouth, teeth, tongue and muscles, `references/hair.md`, `references/clothes.md`.
+2. **Build by script** (one command builds everything again in under a minute), a new folder for each character. Read `references/head.md` for the face, `references/mouth-and-feelings.md` for mouth, teeth, tongue and muscles, `references/hair.md`, `references/clothes.md`, and `references/hands-feet-ears.md` before any hand, foot or ear.
 3. **Shape changes with the camera.** Drawn faces are not one solid: nose, far cheek and fringe sit a little differently in front, three-quarter and side views. Make a shape key for each view and blend by camera angle, only in depth, never in height or size (`references/views-and-light.md`). Every render script must set it.
 4. **Nothing goes through anything.** `scripts/collide.py` lists all pairs that cross, in every view. Zero visible crossings before the user sees her (`references/clothes.md`, "Layers").
 5. **She moves on a skeleton** when she has to walk or pose: `references/walking.md`, `scripts/gait.py`.
 6. **Cloth gets its own material** as soon as she moves: `scripts/cloth.py`, one fabric for each piece (`references/cloth-movement.md`).
-7. **Check side by side.** Drawing above, model below, same size and same angle, all four sides, plus the face with at least six feelings, plus the moments of fastest movement. Look at large pictures. Fix, build, look again.
+7. **Check the bare form in grey first** (`scripts/clay.py`): one smooth skin, no step, no fold, no rings. **Then check side by side.** Drawing above, model below, same size and same angle, all four sides, plus the face with at least six feelings, plus the moments of fastest movement. Look at large pictures. Fix, build, look again.
 8. **Let it heal.** `scripts/heal.py` stands at the end of every build: it measures the model against the rules in `faults.json`, repairs what it can, measures again and takes back every repair that does not help. What it leaves, you correct in the build script.
 9. **Learn.** A correction by the user or a fault that came back becomes a rule, proved with a broken and a right model before it counts (`references/healing.md`).
 10. **Show finished pictures only**: no clay, no test dolls, no placeholders. Say plainly what still differs from the drawings.
@@ -27,6 +27,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 - The eye is a ball in a socket, the lid slides over the ball. A printed eye on closed skin cannot blink, look around or turn to the side.
 - Mouth, eyes and lids are openings with rings of edges round them. Cut the holes first, then the forms.
 - Teeth are two solid walls of the same size with real thickness, never flat strips. The upper wall never moves. The lower teeth and the tongue hang on the jaw. The chin drops when the mouth opens.
+- Whatever sits on the bone (ear, eyes, tie of the hair) has one place in every view. Only soft parts may change with the camera.
 - An arm grows out of the shoulder: sleeve and coat are one cloth over the joint, with a clear shoulder point.
 - A shape that must stay clean gets few large strands or folds. Many small ones look torn.
 - One change to one part, then compare all views again: a better side view often breaks the front.
@@ -38,7 +39,8 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 |---|---|
 | `scripts/collide.py` | `blender -b her.blend -P collide.py -- [--skip=Eye,Teeth] [--ok=A+B,...]` lists parts that go through each other and where |
 | `scripts/cloth.py` | cloth that keeps its designed shape at rest: fabrics, wind, body collision, sewn seams, hair chains. Import it in the character's own script |
+| `scripts/clay.py` | the bare head or body in grey from 7 sides, without colours, lines and hair |
 | `scripts/heal.py` | `check`, `heal`, `learn`, `list`, `forget`: the model checks and repairs itself, new faults become tested rules |
-| `scripts/healtest.py` | breaks a small right model in twelve ways and tests finding, healing and learning (about 10 s) |
+| `scripts/healtest.py` | breaks a small right model in fifteen ways and tests finding, healing and learning (about 10 s) |
 | `scripts/gait.py` | a natural walk without motion files from the joints of the figure, with a check for sliding feet and jumping joints |
 | `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks cloth, crossings and walk on simple shapes (about 15 s) |

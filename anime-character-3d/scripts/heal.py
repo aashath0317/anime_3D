@@ -67,6 +67,25 @@ def m_inside_out(r, ch):
         if not closed(o): continue
         v = shape(o); q = sum(np.dot(v[f[0]], np.cross(v[f[i]], v[f[i + 1]])) for f in faces(o) for i in range(1, len(f) - 1)); R.append((1. if q < 0 else 0., o.name, [o], None))
     return R
+def inkline(o): w = o.name.lower(); return o.type == "MESH" and not o.hide_render and len(o.data.polygons) > 3 and ("line" in w or w.startswith(("seam", "ink"))) and np.isfinite(read(o.data.vertices)).all()
+def m_lines_turned(r, ch):                                                       # a drawn line is a thin tube, its ends may be open; turned inside out only a hollow rim is seen
+    R = []
+    for o in bpy.data.objects:
+        if inkline(o): v = base(o); v = v - v.mean(0); q = sum(np.dot(v[f[0]], np.cross(v[f[i]], v[f[i + 1]])) for f in faces(o) for i in range(1, len(f) - 1)); R.append((1. if q < 0 else 0., o.name, [o], None))
+    return R
+def m_rough(r, ch):                                                              # share of the edges that bend sharply on a skin that should be smooth. Rims of openings, crown and chin do not count
+    R = []; u = unit(ch)
+    for o in objects(ch, r.get("part")):
+        v = base(o); F = faces(o); N = np.array([np.cross(v[f[1]] - v[f[0]], v[f[2]] - v[f[0]]) if len(f) == 3 else np.cross(v[f[2]] - v[f[0]], v[f[3]] - v[f[1]]) if len(f) == 4 else (0., 0., 0.) for f in F], float); L = np.linalg.norm(N, axis=1); N = N / np.maximum(L, 1e-12)[:, None]; E = {}
+        for i, f in enumerate(F):
+            for a, b in zip(f, f[1:] + f[:1]): E.setdefault((min(a, b), max(a, b)), []).append(i)
+        P = [(e, l) for e, l in E.items() if len(l) == 2 and min(L[l[0]], L[l[1]]) > 1e-12]
+        if not P: continue
+        m = np.array([(v[e[0]] + v[e[1]]) / 2 for e, _ in P]); a = np.degrees(np.arccos(np.clip([N[l[0]] @ N[l[1]] for _, l in P], -1, 1))); rim = np.array([v[q] for q in {q for e, l in E.items() if len(l) == 1 for q in e}]); z0, z1 = v[:, 2].min(), v[:, 2].max(); k = (m[:, 2] < z1 - .12 * (z1 - z0)) & (m[:, 2] > z0 + .05 * (z1 - z0)) & (a > r.get("angle", 10))
+        n = int(((m[:, 2] < z1 - .12 * (z1 - z0)) & (m[:, 2] > z0 + .05 * (z1 - z0))).sum()); ix = np.where(k)[0]; far = [i for i in ix if not len(rim) or ((rim - m[i]) ** 2).sum(1).min() > (.09 * u) ** 2]; R.append((len(far) / max(1, n), o.name, [o], None))
+    return R
+def m_slide(r, ch):                                                              # how far a part that sits on the bone travels between the views
+    u = unit(ch); return [(float(np.linalg.norm((read(k.data) - base(o)).mean(0))) / u, f"{o.name} in view '{k.name}'", [o], {k.name: 1}) for o in objects(ch, r.get("part")) for k in keys(o)[1:] if fits(k.name, ch["view_keys"])]
 def m_height_change(r, ch):                                                      # top and lower end over all view keys
     R = []; u = unit(ch)
     for o in objects(ch, r.get("part")):
@@ -134,6 +153,10 @@ def f_switch_off(r, ch, x):
     for o in x[2]:
         for k in keys(o)[1:]: k.value = 0
 def f_turn_out(r, ch, x): [o.data.flip_normals() for o in x[2]]
+def f_stay(r, ch, x):                                                            # the part keeps its resting place in this view
+    for o in x[2]:
+        for n in x[3]: keys(o)[n].data.foreach_set("co", base(o).astype(np.float32).ravel())
+        o.data.update()
 def f_keep_height(r, ch, x):                                                     # the key keeps its movement in depth and sideways, height stays as at rest
     for o in x[2]:
         for n in x[3]: k = keys(o)[n]; v = read(k.data); v[:, 2] = base(o)[:, 2]; k.data.foreach_set("co", v.astype(np.float32).ravel())
@@ -174,7 +197,7 @@ def over(r, v): return max(0., (r["limit"] - v) if r.get("side") == "min" else (
 def find(ch, R=None):
     SIG.clear(); F = []; c_ = json.dumps(ch, sort_keys=True)
     for r in R or rules():
-        L = [o for p in (ch["layers"] if r["measure"] == "crossing" else [r.get("part"), *([r["against"]] if "against" in r else []), "face"]) for o in objects(ch, p)]; id_ = (json.dumps(r, sort_keys=True), c_, tuple((o.name, sign(o)) for o in L))
+        L = [o for p in (ch["layers"] if r["measure"] == "crossing" else [r.get("part"), *([r["against"]] if "against" in r else []), "face"]) for o in objects(ch, p)] + ([o for o in bpy.data.objects if inkline(o)] if r["measure"] == "lines_turned" else []); id_ = (json.dumps(r, sort_keys=True), c_, tuple((o.name, sign(o)) for o in L))
         if id_ not in SEEN: SEEN[id_] = [(x[0], x[1], [[o.name for o in g] for g in x[2]] if isinstance(x[2], tuple) else [o.name for o in x[2]], x[3]) for x in MEASURE[r["measure"]](r, ch) if bad(r, x[0])]
         ob = bpy.data.objects; F += [(r, (v, w, tuple([ob[n] for n in g] for g in q) if q and isinstance(q[0], list) else [ob[n] for n in q], st)) for v, w, q, st in SEEN[id_]]
     return F

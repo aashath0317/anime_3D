@@ -5,5 +5,24 @@
 - Ponytail: one broad main strand, two edge strands, two inner layers, one or two own tips, two thin wisps. It leaves the tie upwards, swings away from the head, is widest at two thirds and ends in few points.
 - Knot or bun: separate rounded loops, not one ball. **One place, one height and one size for every view.** Drawings show it higher or lower from each side; copying that makes the knot rise while she turns. Take one height between them. The same for the length and place of the ponytail.
 - Darks and lights are drawn shapes laid on the hair by rays. Few and long. They must be bound to the strand below (nearest points) so that they follow in every view and in movement.
+- The bun shows its strands: arcs from the tie over each loop, thin at both ends.
+- Look for skin between the strands at the temple from ten angles (rays, small islands of skin). Lay plain hair under the gap.
+- **Combed hair is drawn in its own direction.** For hair that is tied back store two numbers per point of the cap: the angle round the tie and the share of the way from the tie to the hairline. Paint darks, light and lines in a picture over these two numbers. All locks then run to the tie from every side. The same for each strand of a ponytail: round the strand, along the strand. Spots thrown on from one side turn into random patches from another side.
+- Few large shapes: about 8 long light locks on each side of the head, dark between them and below them, dark at the neck. One group of 3 short lights, long lines at every second lock. Many thin stripes look like a brush.
+- **Hair is no helmet.** The cap may stand .4 off the skull at the crown, but towards the hairline it comes down to the skin (.08) in a soft bow. Locks are drawn, not modelled as small waves: waves on a coarse net show saw teeth in grey.
+- The hair at the neck narrows to the width of the neck, and the neck reaches further back than one thinks (measure it on the side picture). The hairline there ends in short uneven tufts that go on in the direction of the hair, and two or three loose curved hairs.
+- Tie: a visible band wound twice, with its own lines. The knot sits above it, the ponytail leaves below the knot, bends outwards, and its strands spread to separate points.
+- A lock of the fringe is a smooth tube between its two drawn edges, never a cut-out of a triangle net: the thin edge of a net looks like a saw from the side and from behind.
+- The hair throws a shadow on neck and skin behind the ear: distance to the hairline, a little lower than the hair.
 - Strand roots start inside the hair. Ink fades out at the root and at the tip.
 - Hair colour from the picture: nearly black hair is about #36353C light and #1D1B21 dark, not black.
+
+## Hair in grey: strands, not a cap
+
+- Drawn strands on a smooth cap look bald in grey. Give the surface itself rounded locks with soft grooves that run from the hairline to the tie, thin at both ends. About 2 % of the head's width is enough; more makes the outline bumpy.
+- Store the shading before the relief is added. Then the two-tone look in colour does not change.
+- Front hair and back hair take their relief from the same field (angle round the tie, share of the way), so the seam between them does not show.
+- Every edge of a hair piece sinks into the hair below, and its ink fades there. Roots start thin and under the surface: no blunt or square ends.
+- Drawn spots of light take the normals of the hair below, or they look like stickers in grey.
+- Grooves need enough points across them, and a soft valley. A sharp valley gives dotted steps and dashed ink.
+- Tufts at the neck: broad, flat, long roots under the hair, shaded like the hair. Small cones look like thorns.

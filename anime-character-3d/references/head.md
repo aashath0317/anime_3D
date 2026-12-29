@@ -14,6 +14,26 @@
 
 Proportions to test against the drawing: eyes below half of the head's height; room for one more eye between the eyes; nose half way between upper lid and chin; mouth a little above half way between nose and chin; ears between brow and nose.
 
+## Proportions of a real head (measured, shares of the height from chin to crown)
+| What | Value |
+|---|---|
+| depth of the skull without the nose | .88 (a drawn head may be .75, below that the back looks cut off) |
+| half width at cheek, eye, temple | .32, widest a little higher and further back |
+| nose sticks out in front of the forehead | .11, tip at .35 of the height, base at .31 |
+| middle of the eye | .50, in anime .42; eyeball .05 behind the forehead |
+| half width at mouth, chin | .30, .25 |
+| **how far the face has turned back** at .45, .6, .75, .85, .95 of its half width (share of the depth, at eye height) | .06, .08, .11, .14, .24 |
+
+The last row is the curve of the face: nearly flat round the nose and eyes, slow turn over the cheekbone, quick but soft turn at the temple, then tangent to the side of the head.
+
+## One smooth skin, looked at in grey
+- Forehead, temple, cheekbone, cheek, jaw and side of the head are **one** surface. The typical fault is a mask pressed onto a head: a fold down the middle, a step where front and side meet, rings one above the other.
+- Every horizontal section is one closed curve: `depth = a(1-exp(-(t/.36)^2)) + b t^2 + (1-a-b)(1-(1-t^p)^(1/q))`, t = place across the half width, about a .09, b .24, p 9, q 2.2. No slope in the middle, vertical tangent at the side. All tables over the height (width, front, back) are smoothed before use.
+- Forms on it, soft and broad: brow, inner eye corner, cheekbone, slight hollow below it, fold beside the nose, wings of the nose, lips, chin. The crown is a dome, the chin runs in a bow into the underside.
+- The skin never lies behind the eyeball, or white specks come through beside the eye.
+- **Look at it with `scripts/clay.py` before any colour, line or hair**, from 7 sides. Two flat tones hide every bump. The rule `face-smooth` measures it in every build.
+- Drawn faces are flatter in three-quarter and turn more in the side view. Do that with view keys made from the same formula with other a, b, p, so that they stay smooth.
+
 ## Surface
 Describe the face as depth `y(x, z)`: profile line in the middle (measured on the side drawing), width per height (measured on the front drawing) and a table that says how fast the front turns away. Store it as table over **(place across the width, height)**, not over (x, z): along the jaw the width changes quickly and a plain x/z table gives a torn outline. Add the small forms (wings of the nose, lips, inner eye corner, cheek bone) as soft bumps of .03 to .05 of a head-width unit.
 
@@ -42,7 +62,13 @@ Do not pull the open lashes down over the eye. They stretch, get corners and loo
 - Fold and shade are own thin forms. Painted on the skin they are squeezed together with it.
 - Both lids move to one meeting line: asleep it lies near the lower lid, laughing in the middle (the lower lid comes up).
 - The skin above unrolls over a long way (75 px, evenly). Over a short way it folds and tears. Below it ends before the cheek (38 px), or the blush is pulled out of shape.
+- The outer lash ends close behind the corner of the eye (at most a tenth of the eye's width beyond it), open, asleep and laughing alike. Further out the face turns away, and from the side a long tip is pulled into a line that runs under the hair.
 - All curves smooth, never straight pieces between a few points.
 - The way between is a curve over the ball: helper key = (true half-closed place) - (middle of open and closed), driven with `4b(1-b)`.
 - Look at the blink in steps 0, .3, .6, .85, 1 from the front and from three-quarter.
 - Laughing uses the laughing eye, not the sleeping one.
+
+## Neck into jaw
+
+- The neck is not a pipe pushed into the head. It widens softly just below the jaw line, at the sides and behind, not under the chin.
+- Give the neck enough rings (about 90 over its length), or the widening shows as steps in grey.

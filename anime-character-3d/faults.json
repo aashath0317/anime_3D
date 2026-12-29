@@ -45,6 +45,21 @@
   "say": "Clothes keep their height from every side."
  },
  {
+  "id": "ear-stays",
+  "measure": "slide",
+  "part": "ear",
+  "limit": 0.01,
+  "repair": "stay",
+  "say": "An ear sits on the skull. It must not slide forwards or down while the figure turns, whatever the drawings show."
+ },
+ {
+  "id": "lines-outside-out",
+  "measure": "lines_turned",
+  "limit": 0,
+  "repair": "turn_out",
+  "say": "A drawn line looks inwards: only a thin broken rim of it is seen."
+ },
+ {
   "id": "teeth-not-paper",
   "measure": "flat",
   "part": "teeth",
@@ -105,5 +120,13 @@
   "limit": 0.026,
   "repair": "bring_near",
   "say": "Teeth stand close behind the lips. Further back you look past their end into the dark mouth when she turns."
+ },
+ {
+  "id": "face-smooth",
+  "measure": "rough",
+  "part": "face",
+  "angle": 10,
+  "limit": 0.012,
+  "say": "The skin of a face is one smooth form: no fold in the middle, no step where front and side meet, no rings. Look at it in grey (clay.py) and correct the surface in the build script."
  }
 ]
