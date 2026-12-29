@@ -11,6 +11,7 @@ A skill for Claude Code: build an own 3D anime character in Blender from drawing
 - clothes in layers, with a check that finds parts going through each other
 - cloth that moves like its fabric: wool coat, knit scarf, light sash, leather, hair
 - shapes for each view, drawn light and lines
+- **it heals itself:** every finished model is measured against the rules in `faults.json`, repaired and measured again; a repair that does not help is taken back; new faults become rules only after they are proved with a broken and a right model
 
 ## Install
 
@@ -24,6 +25,9 @@ Blender 5.2 or newer (tested with 5.3.1). Python and numpy come with Blender.
 
 ```
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/selftest.py        test of the tools, about 15 seconds
+blender -b --python-exit-code 1 -P anime-character-3d/scripts/healtest.py       breaks a small model in twelve ways and heals it, about 10 seconds
+blender -b character.blend -P anime-character-3d/scripts/heal.py -- check --character=character.json     what is wrong
+blender -b character.blend -P anime-character-3d/scripts/heal.py -- heal --character=character.json      repairs a copy, never the source
 blender -b character.blend -P anime-character-3d/scripts/collide.py -- --ok=Lapel+Coat     which parts go through each other
 ```
 

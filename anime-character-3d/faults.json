@@ -1,0 +1,109 @@
+[
+ {
+  "id": "broken-points",
+  "measure": "broken",
+  "limit": 0,
+  "repair": "clean",
+  "say": "Points without a place or faces without area: they make black spots and holes."
+ },
+ {
+  "id": "key-switched-on",
+  "measure": "switched_on",
+  "limit": 0.001,
+  "repair": "switch_off",
+  "say": "A shape key must be 0 at rest. Blender can switch a new one on."
+ },
+ {
+  "id": "inside-out",
+  "measure": "inside_out",
+  "limit": 0,
+  "repair": "turn_out",
+  "say": "A closed part looks inwards: light and outline turn round."
+ },
+ {
+  "id": "bun-keeps-height",
+  "measure": "height_change",
+  "part": "bun",
+  "limit": 0.01,
+  "repair": "keep_height",
+  "say": "A knot of hair must not rise or sink while the figure turns."
+ },
+ {
+  "id": "ponytail-keeps-height",
+  "measure": "height_change",
+  "part": "ponytail",
+  "limit": 0.01,
+  "repair": "keep_height",
+  "say": "A ponytail keeps its height and length from every side."
+ },
+ {
+  "id": "scarf-keeps-height",
+  "measure": "height_change",
+  "part": "scarf",
+  "limit": 0.01,
+  "repair": "keep_height",
+  "say": "Clothes keep their height from every side."
+ },
+ {
+  "id": "teeth-not-paper",
+  "measure": "flat",
+  "part": "teeth",
+  "limit": 0.15,
+  "side": "min",
+  "repair": "thicken",
+  "say": "Teeth are a solid wall, not a strip: a strip looks like paper."
+ },
+ {
+  "id": "teeth-low",
+  "measure": "height",
+  "part": "teeth",
+  "limit": 0.085,
+  "repair": "lower",
+  "say": "High teeth look like a denture. Each wall at most 8.5 % of the width of the face."
+ },
+ {
+  "id": "lid-not-stretched",
+  "measure": "stretched",
+  "part": "lash",
+  "keys": [
+   "blink?",
+   "smileEye?"
+  ],
+  "limit": 3.0,
+  "repair": "smooth_pose",
+  "say": "A closed eye is its own drawing. Pulled lashes stretch and get corners."
+ },
+ {
+  "id": "skin-not-folded",
+  "measure": "folded",
+  "part": "face",
+  "limit": 0.01,
+  "repair": "smooth_pose",
+  "say": "Skin that moves far over a short way folds over itself."
+ },
+ {
+  "id": "lash-on-skin",
+  "measure": "sunk",
+  "part": "lash",
+  "against": "face",
+  "limit": 0.25,
+  "repair": "push_out",
+  "say": "Lashes sink into the skin when they do not turn with the face."
+ },
+ {
+  "id": "layers-apart",
+  "measure": "crossing",
+  "limit": 0,
+  "repair": "push_out",
+  "say": "Clothes and hair lie on each other, nothing goes through. The outer part is pushed out."
+ },
+ {
+  "id": "teeth-at-lip",
+  "measure": "away",
+  "part": "teeth",
+  "against": "face",
+  "limit": 0.026,
+  "repair": "bring_near",
+  "say": "Teeth stand close behind the lips. Further back you look past their end into the dark mouth when she turns."
+ }
+]

@@ -1,6 +1,6 @@
 ---
 name: anime-character-3d
-description: Builds an own 3D anime character in Blender from drawings by understanding how a human figure is made (skull, eye sockets with real eyeballs and lids, nose with depth, lips round a real opening, teeth, tongue, ears, hair in strands, clothes in layers), gives her a face that can show feelings, clothes where every fabric moves in its own way and collides with the body, and checks every side against the drawings. Use it when the user wants a 3D anime character, "model this character", "make her 3D", a 3D figure from a character sheet, facial expressions, blink or mouth shapes for a 3D face, teeth and tongue, a coat, scarf, skirt, cape or hair that moves, clothes that go through the body, or wants a 3D character to match the drawings better. For flat drawn characters use illustrator-design. The third-party skill anime-character-modeling fits a ready-made licensed face to a picture, this one models the person itself.
+description: Builds an own 3D anime character in Blender from drawings by understanding how a person is made (skull, eyeballs in sockets with lids, nose, lips round a real opening, teeth, tongue, hair in strands, clothes in layers), with feelings, cloth that moves like its fabric and collides with the body, and a check of every side against the drawings. Heals itself - measures the finished model, repairs torn, flat, stretched, sunken or crossing parts, and learns new faults as tested rules. Use when the user wants a 3D anime character, "model this character", "make her 3D", a 3D figure from a character sheet, expressions, blink, teeth or mouth shapes for a 3D face, a coat, scarf, skirt or hair that moves, clothes that go through the body, or a 3D character closer to the drawings. For flat drawn characters use illustrator-design. The third-party skill anime-character-modeling fits a ready-made licensed face, this one models the person itself.
 ---
 
 # Anime character in 3D
@@ -17,7 +17,9 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 4. **Nothing goes through anything.** `scripts/collide.py` lists all pairs that cross, in every view. Zero visible crossings before the user sees her (`references/clothes.md`, "Layers").
 5. **Cloth gets its own material** as soon as she moves: `scripts/cloth.py`, one fabric for each piece (`references/cloth-movement.md`).
 6. **Check side by side.** Drawing above, model below, same size and same angle, all four sides, plus the face with at least six feelings, plus the moments of fastest movement. Look at large pictures. Fix, build, look again.
-7. **Show finished pictures only**: no clay, no test dolls, no placeholders. Say plainly what still differs from the drawings.
+7. **Let it heal.** `scripts/heal.py` stands at the end of every build: it measures the model against the rules in `faults.json`, repairs what it can, measures again and takes back every repair that does not help. What it leaves, you correct in the build script.
+8. **Learn.** A correction by the user or a fault that came back becomes a rule, proved with a broken and a right model before it counts (`references/healing.md`).
+9. **Show finished pictures only**: no clay, no test dolls, no placeholders. Say plainly what still differs from the drawings.
 
 ## Rules that decide the quality
 
@@ -35,4 +37,6 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 |---|---|
 | `scripts/collide.py` | `blender -b her.blend -P collide.py -- [--skip=Eye,Teeth] [--ok=A+B,...]` lists parts that go through each other and where |
 | `scripts/cloth.py` | cloth that keeps its designed shape at rest: fabrics, wind, body collision, sewn seams, hair chains. Import it in the character's own script |
+| `scripts/heal.py` | `check`, `heal`, `learn`, `list`, `forget`: the model checks and repairs itself, new faults become tested rules |
+| `scripts/healtest.py` | breaks a small right model in twelve ways and tests finding, healing and learning (about 10 s) |
 | `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks both on simple shapes (about 15 s) |

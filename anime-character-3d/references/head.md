@@ -29,5 +29,20 @@ Describe the face as depth `y(x, z)`: profile line in the middle (measured on th
 - Iris = own disc that lies on the ball (.01 to .02 in front), with the accepted drawing of the iris as picture. Gaze = the disc slides on the ball (keys left, right, up, down). Small iris for shock.
 - White with a drawn shade under the upper lid. Lashes and brows are own forms that stand out from the skin (more towards the tips), so they are seen from the side as well.
 
-## Blink
-Use the drawing's own rule for the closing lid: the upper edge moves down to the lower edge, the skin above follows less and less. The way between is a curve over the ball: add a helper key `blinkArc` = (true half-closed place) - (middle of open and closed) and drive it with `4b(1-b)`.
+## Blink: a closed eye is its own drawing
+Do not pull the open lashes down over the eye. They stretch, get corners and look wrong. Give every part of the lid **one form with the same points in each pose**, so that they flow into each other without a jump:
+
+| Part | open | asleep | laughing |
+|---|---|---|---|
+| Lash band (top and lower edge, 9 points each from inner to outer corner) | along the upper lid, thickest over the iris | one smooth thick curve that hangs down a little, thickest in the middle | the same band as an arch upwards |
+| 4 lash points (tip and broad root) | wing and tail at the outer corner | two below and one above at the outer end | three at the outer end, pointing up and out |
+| Lid fold | long thin line above the lid | short thin line, close above the inner half | short arch above the inner half |
+| Shade beside the nose | narrow at the inner corner | larger, up to the brow | larger, up to the brow |
+
+- Fold and shade are own thin forms. Painted on the skin they are squeezed together with it.
+- Both lids move to one meeting line: asleep it lies near the lower lid, laughing in the middle (the lower lid comes up).
+- The skin above unrolls over a long way (75 px, evenly). Over a short way it folds and tears. Below it ends before the cheek (38 px), or the blush is pulled out of shape.
+- All curves smooth, never straight pieces between a few points.
+- The way between is a curve over the ball: helper key = (true half-closed place) - (middle of open and closed), driven with `4b(1-b)`.
+- Look at the blink in steps 0, .3, .6, .85, 1 from the front and from three-quarter.
+- Laughing uses the laughing eye, not the sleeping one.
