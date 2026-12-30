@@ -29,3 +29,13 @@ The parts that show at once whether a figure was understood or copied. Build eac
 - The hollow gets the shade colour, two lines are enough (inside the rim, round the hollow).
 - **One place and one size for every view.** Drawings show the ear nearer to the face in three-quarter. Copying that makes it slide over the head while she turns.
 - The hairline round the ear is one calm curve: smooth the edge of the cap along itself, or it shows steps. No loose strand may start behind the ear and run through its hollow.
+
+## Boots and shoes: three parts, not a plate
+
+- **Leather**: shaft and foot are one cloth. The shaft is narrow above the ankle, then comes one thick fold all round, then the heel. The foot falls from the ankle to a low, round toe box. Let the shaft end well inside the foot, or its lower edge makes a dent.
+- **Sole**: a separate part, thick under the ball, thin and lifted over the arch, a little wider than the leather. Its outline closes round at toe and heel: many cuts near both ends, or corners appear.
+- **Heel**: its own block with a straight front, about a quarter of the length. The daylight between heel and ball is what makes it a boot.
+- The foot points 20 to 25 degrees outwards. A flat plate under the whole foot looks like a toy.
+- **Rim**: the trousers bulge just over it and go inside, about a tenth slimmer. The rim dips in front.
+- Back seam: no depth, marked once. Leather gets one or two long light streaks, narrow at the top, a drop below.
+- Compare front, side and back with the picture at the same scale, then look in grey from below.
