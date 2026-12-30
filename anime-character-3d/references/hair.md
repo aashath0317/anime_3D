@@ -79,6 +79,12 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 - Points are long, thin and curved, the notches high above them, lengths and distances uneven. Two points beside each other never have the same length.
 - About .1 of chin to eyes of volume over the skull, a little more at the sides.
 - **Lines only in the valleys between two strands** (`valley(...)`), as strong as the valley is deep, thinner towards the crown.
+- **Fringe**: 6 to 8 strands with big open gaps that sweep away from a parting. A small point in every gap makes a comb.
+- **Sides are full** (extra .05 of chin to eyes over the ears). A flick is the end of the surface that curls away only at its very tip (`late=8`), never a piece hanging beside the head.
+- **Over the ear** strands sweep backwards. **Behind the ear** two strands come forward under the lobe, so hair shows beside the neck from the front.
+- **Neck**: 7 or 8 big uneven points.
+- Few drawn lines, short and curved: narrow strands that swing over the others in an S (`sway`), and the start of the notches. No line from the points all the way to the crown.
+- **Shade in the depth** (`shade(...)`): places lying under their surroundings get the shade tone. That makes the dark wedges between the points and at the crown, nothing is painted.
 - What failed before: one single surface with many points (it tears into folds when the points get thin), short pieces laid over each other (roof tiles), extra locks stuck on top.
 
 ## Hair must hold in clay too
