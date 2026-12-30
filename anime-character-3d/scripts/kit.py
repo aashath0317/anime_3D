@@ -237,10 +237,10 @@ def keep_temple(face, start, end, keys=("blink", "smileEye", "eyesWide", "squint
         if k.name.startswith(tuple(keys)): q = np.array([p.co[:] for p in k.data]); k.data.foreach_set("co", (b + (q - b) * w).astype(np.float32).ravel())
 
 
-def match_points(A, B, soft=0.):
-    """returns f(points): moves every point A[i] exactly to B[i] and everything between them smoothly (thin plate in space). A, B: named points on a free base head and on the drawing (front gives x and height, side gives depth and height). Points beside the middle line are mirrored by the function. Use it for the face, not for the skull"""
-    A, B = np.asarray(A, float), np.asarray(B, float); m = np.abs(B[:, 0]) > 1e-6; F_ = np.array([-1, 1, 1]); A, B = np.r_[A, A[m] * F_], np.r_[B, B[m] * F_]; n = len(A); K_ = np.linalg.norm(A[:, None] - A[None], axis=2) + soft * np.eye(n); M = np.c_[np.ones(n), A]; W = np.linalg.solve(np.block([[K_, M], [M.T, np.zeros((4, 4))]]), np.r_[B - A, np.zeros((4, 3))])
-    return lambda p: p + np.concatenate([np.linalg.norm(c[:, None] - A[None], axis=2) @ W[:n] + np.c_[np.ones(len(c)), c] @ W[n:] for c in np.array_split(np.asarray(p, float), max(1, len(p) // 4000))])
+def match_points(A, B, soft=0., wide=0.):
+    """returns f(points): moves every point A[i] exactly to B[i] and everything between them smoothly (thin plate in space). A, B: named points on a free base head and on the drawing (front gives x and height, side gives depth and height). Points beside the middle line are mirrored by the function. Use it for the face, not for the skull. wide > 0 (about .15 of chin to eyes): every point pulls a round hill instead of a cone, needed when a few points move smooth skin; soft > 0: points need not be hit exactly"""
+    A, B = np.asarray(A, float), np.asarray(B, float); m = np.abs(B[:, 0]) > 1e-6; F_ = np.array([-1, 1, 1]); A, B = np.r_[A, A[m] * F_], np.r_[B, B[m] * F_]; n = len(A); ker = lambda p_: np.sqrt(((p_[:, None] - A[None]) ** 2).sum(2) + wide ** 2); K_ = ker(A) - soft * np.eye(n); M = np.c_[np.ones(n), A]; W = np.linalg.solve(np.block([[K_, M], [M.T, np.zeros((4, 4))]]), np.r_[B - A, np.zeros((4, 3))])
+    return lambda p: p + np.concatenate([ker(c) @ W[:n] + np.c_[np.ones(len(c)), c] @ W[n:] for c in np.array_split(np.asarray(p, float), max(1, len(p) // 4000))])
 def dome(v, S, c, lo=.04, hi=.30):
     """the skull above the brows as one smooth ball. S: rows height, half width, front y, back y, read from the front and side outline up to the top; c = centre (0, y, z) at the widest height. It starts with exactly the outline the head has just above c, so no step appears at the temples"""
     v = np.asarray(v, float); S = np.asarray(S, float); c = np.asarray(c, float); st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); T_ = {}
