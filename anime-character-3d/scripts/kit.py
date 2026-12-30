@@ -397,6 +397,9 @@ def fit_face_lines(head, profile, outline, hold=(), others=(), rounds=5, behind=
         if r == rounds: break
         g = match_points(np.r_[a, H], np.r_[a + (b - a) * .85, H], soft=.004, wide=wide); V = g(V); W = [g(q) for q in W]
     put(head, V); [put(o, q) for o, q in zip(others, W)]; return far
-def calm_face_light(o, centre, where, squash=(.5, 1, .5), up=.35):
+def calm_face_light(o, centre, where, squash=(.5, 1, .5), up=.35, attribute="fn"):
     """an anime face is almost all light: the light sees the face as one calm round form (normals of a flattened ball), underside of jaw and nose and the neck keep their own. where = 0..1 per point. Still real light: it moves when the lamp moves"""
-    v = co(o); n = np.zeros(len(v) * 3, np.float32); o.data.vertices.foreach_get("normal", n); n = n.reshape(-1, 3).astype(float); b = (v - np.asarray(centre, float)) * np.asarray(squash, float) + [0, 0, up]; b /= np.linalg.norm(b, axis=1)[:, None]; w = np.asarray(where(v), float)[:, None]; n = n * (1 - w) + b * w; n /= np.linalg.norm(n, axis=1)[:, None]; o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); o.data.normals_split_custom_set_from_vertices([tuple(q) for q in n]); return n
+    v = co(o); n = np.zeros(len(v) * 3, np.float32); o.data.vertices.foreach_get("normal", n); n = n.reshape(-1, 3).astype(float); b = (v - np.asarray(centre, float)) * np.asarray(squash, float) + [0, 0, up]; b /= np.linalg.norm(b, axis=1)[:, None]; w = np.asarray(where(v), float)[:, None]; n = n * (1 - w) + b * w; n /= np.linalg.norm(n, axis=1)[:, None]; o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+    if attribute: (o.data.attributes.get(attribute) or o.data.attributes.new(attribute, "FLOAT_VECTOR", "POINT")).data.foreach_set("vector", n.astype(np.float32).ravel())      # material(..., normals=attribute); the skin keeps its true normals
+    else: o.data.normals_split_custom_set_from_vertices([tuple(q) for q in n])
+    return n

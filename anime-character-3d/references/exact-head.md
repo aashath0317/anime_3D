@@ -77,4 +77,13 @@ Table values and measures taken by eye give a relative, not the person. When pic
 5. Lay drawing and model side by side on the same grid, correct, look again. Then three-quarter.
 6. Side and three-quarter drawings disagree about the depth of the eyes: from the side they are drawn wide, which would hide the far eye in three-quarter. Take the depth between both; far eye and a strip of skin beside it must stay visible at about 28 degrees.
 7. `kit.calm_face_light` and a lamp that turns only 80 % with the camera: the face stays clean from both sides.
+9. The light normals go into a point attribute that only the material reads (`calm_face_light(..., attribute="fn")`), never into the skin itself, or Blender's grey view shows false flat patches. Switch on backface culling in the grey view so the ink shell does not cover the skin; sink the shell softly at the nostrils, never cut a hole.
 8. Chin and jaw get one clear line from the front picture. Take the ink shell away inside the nostrils, two short strokes and the shade under the nose are enough.
+
+## Cute, not a triangle
+
+A drawn chin copied to the pixel becomes a wedge in 3D: the ink hides how straight it is.
+- **Jaw**: a round bow. Half widths in shares of the distance eye line to chin: .42 at .26 above the chin, .34 at .17, .29 at .13, .23 at .09, .17 at .05, .12 at .02. No straight stretch from ear to chin.
+- The chin is round from below too: the points beside it lie nearly as far forward as the middle.
+- **The middle of the face must not stand out like a muzzle.** Drawn profiles exaggerate nose and lips. Take only about two thirds of the way: nose tip .13 in front of the bridge, lips .02 behind the bridge, mouth corners and the cheeks beside them moved forward with them.
+- Judge both in Blender's grey view from the front and at 50 degrees. Anime colours hide them.
