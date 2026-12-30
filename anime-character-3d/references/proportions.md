@@ -1,0 +1,31 @@
+# Proportions of the whole figure
+
+Check these numbers **before** any clothes or details. A wrong proportion cannot be repaired by folds.
+
+## Head
+
+- Height of the figure in heads (chin to top of the hair): boy of 10 to 15 years about 6.5, older teenager or adult about 7 to 7.5, a real adult 7.5.
+- **The eyes sit just below the middle** between chin and top of the hair (.43 to .49 from the chin). Lower than that means the skull above is too tall: press together everything above the brows, skin, ears and hair with the same change, and keep the crown round. Pressing alone makes a flat top; raising only the middle makes a cone.
+- A thin body makes a head look too big. Compare shoulders and hips first, then change the head.
+
+## Body of a slender young man (measured, half widths in shares of the whole height)
+
+| Height | What | Half width | Depth |
+|---|---|---|---|
+| .87 | neck | .032 | .068 |
+| .80 | shoulder with arm | .149 | .10 |
+| .73 | chest without arms | .100 | .13 |
+| .64 | waist | .079 | .105 |
+| .48 | hip | .104 | .104 |
+| .42 | thigh, one leg | .047 | .097 |
+| .28 | knee, one leg | .031 | .068 |
+| .22 | calf, one leg | .035 | .073 |
+| .08 | ankle, one leg | .016 | .049 |
+
+- Crotch at .48, knee at .28, wrist of a hanging arm at about the crotch, upper arm and forearm equally long.
+- For a boy take about 88 % of these widths, then add the cloth: jacket 10 to 15 %, jeans 5 to 8 %. An anime neck is a little slimmer than a real one.
+- Shoulders of a boy with arms: about 1.5 times as wide as hips; a box with equal shoulders and hips looks like a child's toy.
+
+## How to check
+
+Generate or load a free human body, take its outline from the front and the side, bring it to the same height, and compare widths at these heights. Judging by eye missed shoulders that were a quarter too narrow.
