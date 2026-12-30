@@ -92,6 +92,41 @@ def drawn_line(name, P, on, r=.045, back=False, n=44, col=INKCOL):
     d = Vector((0, -1 if back else 1, 0)); q = [on.ray_cast(Vector((x, 99 if back else -99, z)), d)[0] for x, z in spline(P, n)]; q = [np.array(h) - np.array(d) * .015 for h in q if h is not None]
     return tube(name + " line", q, lambda t: r * (.15 + .85 * math.sin(math.pi * min(1, max(0, t))) ** .7), inkmat(col), 6, len(q), up=(.03, .12, .98)) if len(q) > 5 else None
 
+# ---- neck and shoulders as one skin
+NECK = dict(z=[.27, .19, .10, .03, 0, -.065, -.113, -.16, -.21, -.266, -.315, -.37], half=[.17, .184, .185, .182, .182, .189, .22, .28, .395, .515, .57, .58], front=[-.113, -.13, -.153, -.18, -.184, -.168, -.144, -.132, -.152, -.197, -.235, -.266], back=[.21, .21, .206, .216, .226, .252, .28, .31, .342, .374, .395, .403])
+def neck_shoulders(head, mat, chin=(0, 0, 0), wide=1., name="Neck", n=120, k=80, data=NECK):
+    """measured on a slender teenager, in shares of the head's height (chin to top of the hair). chin = the point of the chin's height with y = middle between forehead and back of the head.
+    Straight sides, a clear corner under the jaw, the middle of the neck under the ear, leaning forward, then a sudden slope into the shoulders. wide = 1.1 to 1.2 for a strong man, .9 for a girl. The upper end stands inside the head"""
+    q = lambda key: table(data["z"][::-1], data[key][::-1]); H, F, B = q("half"), q("front"), q("back"); V = []
+    for z in np.linspace(data["z"][0], data["z"][-1], n):
+        c = .04 + .056 * float(np.clip((-z - .065) / .226, 0, 1))
+        for a in np.linspace(0, 2 * math.pi, k + 1)[:-1]: s_, c_ = math.sin(a), math.cos(a); V.append(((H(z) * wide * np.sign(s_) * abs(s_) ** .94) * head + chin[0], (c + (F(z) - c if c_ > 0 else -(B(z) - c)) * np.sign(c_) * abs(c_) ** .95) * head + chin[1], z * head + chin[2]))
+    V = np.array(V); p = (V - np.array(chin)) / head; V[:, 1] += head * .026 * np.exp(-((p[:, 0] / .042) ** 2 + ((p[:, 2] + .23) / .035) ** 2)) * (p[:, 1] < 0); return mesh(name, V, grid(n, k), mat)
+
+# ---- clothes as layers of their own
+def cut_open(o, field):
+    """cuts openings into a closed cloth: field(points) < 0 is taken away (neck, open front, hem). Returns the points of the new edges"""
+    v = co(o); b = bmesh.new(); b.from_mesh(o.data); b.verts.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.verts[i] for i in np.where(np.asarray(field(v)) < 0)[0]], context="VERTS"); b.to_mesh(o.data); b.free(); n = {}
+    for p in o.data.polygons:
+        for e in p.edge_keys: n[e] = n.get(e, 0) + 1
+    return np.array(sorted({i for e, m in n.items() if m == 1 for i in e}), int)
+def fold_shade(o, folds, name="fs", back=False):
+    """drawn shades of folds as a soft field on the cloth (> 0 inside), so their edge is clean on a coarse net. folds = [(points (x, z), width, side: 1 below the line, -1 above), ...]; the line lies on the cloth, long, pointed at both ends"""
+    v, T = co(o), tree(o); F = np.full(len(v), -9.); d = Vector((0, -1 if back else 1, 0))
+    for P, w, side in folds:
+        Q = [T.ray_cast(Vector((x, 99 if back else -99, z)), d)[0] for x, z in spline(P, 60)]; Q = np.array([q for q in Q if q is not None])
+        if len(Q) < 9: continue
+        D = v[:, None] - Q[None]; r = np.linalg.norm(D, axis=2); k = r.argmin(1); g = np.gradient(Q, axis=0)[k]; g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9; s = np.sign(g[:, 0].mean() or 1) * side; h = -(D[np.arange(len(v)), k][:, 0] * -g[:, 2] + D[np.arange(len(v)), k][:, 2] * g[:, 0]) * s; t = k / (len(Q) - 1); F = np.maximum(F, np.where((k > 0) & (k < len(Q) - 1) & (r.min(1) < 3 * w), np.minimum(h, w * np.sin(math.pi * t) ** .8 - h) - .02 * w, -9))
+    o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", F.astype(np.float32)); return F
+def band_on_edge(o, points, centre, height, mat, inward=.42, thick=.12, open_front=True, name="Collar", line=.05, k=90):
+    """a collar that stands on the cut neck edge that is really there: points = indices of the edge, centre = (x, y) of the neck"""
+    v = co(o)[points]; a = np.arctan2(v[:, 0] - centre[0], -(v[:, 1] - centre[1])) % (2 * math.pi); i = np.argsort(a); v, a = v[i], a[i]; A = np.linspace(a[0], a[-1], k) if open_front else np.linspace(0, 2 * math.pi, k + 1)[:-1]; E = np.stack([np.interp(A, a, v[:, q], period=None if open_front else 2 * math.pi) for q in range(3)], 1)
+    for _ in range(6): E[1:-1] = (E[:-2] + 2 * E[1:-1] + E[2:]) / 4
+    V = []
+    for t, q in ((-.1, .1), (0, .7), (.25, 1.), (.7, .8), (1., .1), (1.02, -.8), (.6, -1.), (0, -1.1)):
+        for p in E: r = np.array([p[0] - centre[0], p[1] - centre[1], 0]); r /= np.linalg.norm(r); V.append(p + (np.array([0, 0, .95]) - r * inward) * height * t + r * thick * q)
+    return mesh(name, V, grid(8, k, not open_front), mat, line)
+
 # ---- short hair
 class ShortHair:
     """a cap close to the skull and large pointed locks. A = way round the head in degrees (0 = forehead, + = the figure's left), el = height angle"""

@@ -82,9 +82,13 @@ Do not pull the open lashes down over the eye. They stretch, get corners and loo
 - The front of the neck meets the jaw half way to the chin, or a gap shows from the side. It must stay below the floor of the mouth, or skin shows inside the open mouth.
 - Give each person an own picture for skin details (nose shade, lip). Taking over the picture of another figure brings its lips and nose along.
 
-## The neck is no pipe
+## Neck and shoulders are one skin (`kit.neck_shoulders`)
 
-- It **leans forward** from the shoulders to the head: its base stands further back than its top. A neck that stands upright looks like a doll's.
-- Width from the front about 55 to 60 % of the face, for a boy or man more than for a woman. Narrowest a little above the collar, a little wider under the skull. A strong flare at the top looks like a vase.
-- Downwards it runs out into the shoulder muscles, more at the back than in front.
-- Two thin lines from behind the jaw to the pit of the throat, and skin visible above the shirt: without them the head sits on the collar.
+Measured on a slender teenager, in shares of the head's height (chin to top of the hair):
+
+- **Under the chin there is a corner.** The underside of the jaw runs back almost level for about .19, then the neck goes down. One slanted line from chin to collar is the most common fault and makes a thick, shapeless throat.
+- **Straight sides from the front**, half width .18, down to about .07 below the chin. Then the slope into the shoulders begins suddenly: half width .28 at .16 below, .52 at .27 below. A slow curve makes an hourglass or a vase.
+- **From the side** it is about .40 deep under the jaw, its middle lies straight under the ear, and it leans: the back edge moves backwards on the way down.
+- Do not build a separate pipe and push it into the body. Neck, throat pit, collar bones and the slope of the shoulders belong to one surface; shirt and collar lie over it.
+- Lines: two neck muscles from behind the jaw to the pit of the throat, only their lower two thirds; collar bones from the pit outwards, thin. Shade under the jaw ends behind the jaw corner and is a soft field on the points, or its edge shows stairs.
+- Broader for a strong man, slimmer for a girl. The height stays the same.

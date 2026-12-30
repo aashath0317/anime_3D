@@ -49,3 +49,13 @@ Clothes built as boxes and tubes make a puppet. Put these forms into the numbers
 - **Leg**: full thigh, narrow knee, calf, narrow ankle. From the side the knee is in front, the calf bulges backwards and the ankle stands behind the knee. Straight tubes are the first thing a viewer calls wrong.
 - Upper arm and forearm are nearly equally thick in a jacket, the sleeve gathers above the cuff.
 - Check the body in grey from the side first: that view shows a box at once.
+
+## Right outline, still wrong: clothes painted on the body
+
+Lay three outlines over each other before correcting anything: the drawing, a real body, the model. If they agree and the figure still looks stiff, the fault is not the body but the clothes:
+
+- **Each garment is a layer of its own with room between.** Shirt first, then the jacket as an open shell. Shirt and jacket as one surface with two colours look like a printed doll.
+- Build the jacket closed (`one_cloth`), then open neck, front and hem with `cut_open`. Hem and cuffs are bands that pull the wide cloth together, the cloth hangs over them a little.
+- **The collar stands on the edge that is really there** (`band_on_edge`), lies close to the neck and falls forward to the open front as a V. A neck hole that is too wide turns it into a cape.
+- The jacket is as long as the hips, sleeves reach the wrist. Room: about 10 % wider than the body at the chest, more just above the hem.
+- **Folds are drawn shades** (`fold_shade`): long, thin, pointed at both ends, few. They start where cloth is pulled or pushed: armpit, inside of the elbow, above cuffs and hem, crotch as a small star, knee, ankle. Not the same curve everywhere, or they look like smiles.

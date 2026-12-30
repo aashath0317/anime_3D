@@ -29,3 +29,7 @@ Check these numbers **before** any clothes or details. A wrong proportion cannot
 ## How to check
 
 Generate or load a free human body, take its outline from the front and the side, bring it to the same height, and compare widths at these heights. Judging by eye missed shoulders that were a quarter too narrow.
+
+## Three outlines
+
+`drawing (grey) + real body (blue) + model (red)`, same chin and same sole. It shows in one picture whether proportions, clothes or details are at fault. In one test the outline fitted nearly everywhere, and hours of moving widths would have changed nothing.
