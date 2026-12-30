@@ -34,8 +34,11 @@ The parts that show at once whether a figure was understood or copied. Build eac
 
 - **Leather**: shaft and foot are one cloth. The shaft is narrow above the ankle, then comes one thick fold all round, then the heel. The foot falls from the ankle to a low, round toe box. Let the shaft end well inside the foot, or its lower edge makes a dent.
 - **Sole**: a separate part, thick under the ball, thin and lifted over the arch, a little wider than the leather. Its outline closes round at toe and heel: many cuts near both ends, or corners appear.
+- **Seen from below the sole has a foot shape**, never a plank with two equal sides: round heel, narrow in the middle on the INNER side, widest at the ball, the toe turned a little inwards. A good stylised shoe measures: heel 43, middle 41, ball 54 per cent of its length at 25, 37 and 70 per cent of the way. A slim boot: 29, 25, 39.
+- **The toe stays high**: from the ball to nine tenths of the length it hardly falls, then drops in a short round curve. A toe that falls in one long slope looks like a slipper.
+- **Sports shoes are layers**: base, toe cap, eyelet panel, heel cap, tongue, collar with a thick round rim, laces as tubes. Each panel lies on the one below with real thickness. The sole stands out all round and has rounded edges and one groove.
 - **Heel**: its own block with a straight front, about a quarter of the length. The daylight between heel and ball is what makes it a boot.
 - The foot points 20 to 25 degrees outwards. A flat plate under the whole foot looks like a toy.
 - **Rim**: the trousers bulge just over it and go inside, about a tenth slimmer. The rim dips in front.
 - Back seam: no depth, marked once. Leather gets one or two long light streaks, narrow at the top, a drop below.
-- Compare front, side and back with the picture at the same scale, then look in grey from below.
+- Compare front, side and back with the picture at the same scale, then look in grey **straight from below**: a wrong sole shows only there.
