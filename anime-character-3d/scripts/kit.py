@@ -149,7 +149,7 @@ class ShortHair:
         return ink(mesh(name, V.reshape(-1, 3), grid(n, k) + caps(n, k), s.mat), .042, s.col, np.repeat(np.clip((t - .05) / .15, 0, 1) * np.clip(.15 + (1 - t) / .18, 0, 1), k))
 
 class HairMass:
-    """short or half-long hair as a FEW BIG GROUPS (use this before ShortHair): a dark layer close to the head, one mass over it whose edge ends in points, a crown whose points stand out, one or two tufts.
+    """short or half-long hair as a FEW BIG GROUPS (use this before ShortHair): ONE hair that flows from the crown to the neck. The dark lower part and the light mass are the same hair in shade and in light: same thickness where they meet, no step, no drawn line there. The edge of the light ends in points, a crown whose points stand out, one or two tufts.
     parts = head and neck, centre = middle of the skull. Points are (A, z, lift[, lean]): A = way round in degrees (0 = forehead, + = the figure's left), z = real height, lift = how far the point stands off, lean = degrees it bends sideways"""
     def __init__(s, parts, centre, col=INKCOL):
         s.c = np.array(centre, float); s.col = col; T = tree(*parts); s.R = np.zeros((61, 43))
@@ -167,21 +167,21 @@ class HairMass:
         e = 0.
         for _ in range(30): e = .4 * e + .6 * math.degrees(math.asin(np.clip((z - s.c[2]) / (float(s.radius(A, e)) + off), -.99, .99)))
         return e
-    def shell(s, name, tips, notch, thick, mat, whorl=(180, 80), relief=.03, line=.042, ink_at=None, sharp=.9, gaps=(), ink_edge=True, K=900, n=46):
-        """one closed mass with a pointed edge. notch(A) = height of the edge between two points, thick(el) = thickness by height angle. sharp < 1 = full blades, > 1 = thin spikes. gaps = [(A, z), ...]: own places for notches; a notch close to a point gives a blade with one steep and one slanted side. ink_at = [A, ...]: the edge is drawn only near these points (a crown must not get a drawn ring)"""
+    def shell(s, name, tips, notch, thick, mat, whorl=(180, 80), relief=.03, line=.042, ink_at=None, sharp=.9, gaps=(), ink_edge=True, ink_from=.8, K=900, n=46):
+        """one closed mass with a pointed edge. notch(A) = height of the edge between two points, thick(el) = thickness by height angle. sharp < 1 = full blades, > 1 = thin spikes. gaps = [(A, z), ...]: own places for notches; a notch close to a point gives a blade with one steep and one slanted side. ink_edge = False or function(A) -> 0..1: no drawn edge where light and dark hair are the same hair. ink_at = [A, ...]: the edge is drawn only near these points (a crown must not get a drawn ring)"""
         w360 = lambda a: (a + 180) % 360 - 180; T = sorted(tuple(q) + (0,) * (4 - len(q)) for q in tips); T = [(T[-1][0] - 360,) + T[-1][1:]] + T + [(T[0][0] + 360,) + T[0][1:]]; Q = []
         for p, q in zip(T[:-1], T[1:]):
             g = [(x[0] + t, x[1]) for x in gaps for t in (-360, 0, 360) if p[0] < x[0] + t < q[0]]; m, zg = g[0] if g else ((p[0] + q[0]) / 2, notch(w360((p[0] + q[0]) / 2))); Q += [(p[0], s.height(w360(p[0]), p[1], .3 + p[2]), p[2], p[3], 1), (m, s.height(w360(m), zg, .3), 0, 0, 0)]
         Q.append((T[-1][0],) + Q[0][1:]); X, E, L, S, KD = map(np.array, zip(*Q)); A = np.unique(np.r_[np.linspace(-180, 180, K, endpoint=False), X[(X >= -180) & (X < 180)]]); k = np.clip(np.searchsorted(X, A, side="right") - 1, 0, len(X) - 2); u = (A - X[k]) / (X[k + 1] - X[k]); up = KD[k] == 0; f = np.where(up, u, 1 - u) ** sharp; tp = np.where(up, k + 1, k); no = np.where(up, k, k + 1)
         el = np.radians(E[no] + (E[tp] - E[no]) * f); Ae = np.radians(A + S[tp] * f ** 1.5); lf = L[tp] * f ** 1.6; dist = np.where(up, 1 - u, u); D1 = np.stack([np.sin(Ae) * np.cos(el), -np.cos(Ae) * np.cos(el), np.sin(el)], 1); D0 = s.dir(*whorl); W = np.arccos(np.clip(D1 @ D0, -1, 1)); V, N, t_ = [], [], []; m = len(A)
         for q in np.linspace(.03, 1, n):
-            d = (np.sin((1 - q) * W) / np.sin(W))[:, None] * D0 + (np.sin(q * W) / np.sin(W))[:, None] * D1; a, e = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); r = s.radius(a, e) + np.array([thick(x) for x in e]) * (1 - .45 * q ** 4) + lf * q ** 4.5 + relief * np.cos(dist * math.pi) * q ** 7; V.append(s.c + d * r[:, None]); N.append(d); t_.append(np.full(m, q))
+            d = (np.sin((1 - q) * W) / np.sin(W))[:, None] * D0 + (np.sin(q * W) / np.sin(W))[:, None] * D1; a, e = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); r = s.radius(a, e) + np.array([thick(x) for x in e]) + lf * q ** 4.5 + relief * np.cos(dist * math.pi) * q ** 7; V.append(s.c + d * r[:, None]); N.append(d); t_.append(np.full(m, q))
         for i, g in ((n - 1, .05), (n - 5, .13), (n - 13, .13)): c = V[i] - s.c; V.append(s.c + c * (1 - g / np.linalg.norm(c, axis=1)[:, None])); N.append(N[i]); t_.append(t_[i])
         o = mesh(name, np.concatenate(V), grid(n + 3, m) + [tuple(range(m))[::-1]], mat); P = o.data.polygons
         if sum(1 if p.normal @ (p.center - Vector(s.c)) > 0 else -1 for p in P[:(n - 1) * m]) < 0: o.data.flip_normals()
         o.data.attributes.new("fn", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.concatenate(N).astype(np.float32).ravel()); t_ = np.concatenate(t_); fade = np.ones(len(t_))
         if ink_at is not None: near = np.min([np.abs(w360(np.tile(A, n + 3) - a)) for a in ink_at], 0); fade = np.where(t_ > .72, np.clip(1.6 - near / 7, 0, 1), 1.)
-        if not ink_edge: fade = np.where(t_ > .86, 0, fade)
+        if ink_edge is not True: fade = np.where(t_ > ink_from, fade * (ink_edge(w360(np.tile(A, n + 3))) if callable(ink_edge) else 0), fade)
         return ink(o, line, s.col, fade)
     def neck_edge(s, skin, teeth, top, mat, axis=(0, .4), off=.045, line=.032, n=420, m=12):
         """the hair edge at the neck: one piece on the skin, teeth = [(A, z), ...] from ear to ear over 180 (tips and notches). The shell above ends higher with ink_edge=False"""
