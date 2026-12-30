@@ -148,6 +148,43 @@ class ShortHair:
         V = c[:, None] + S[:, None] * (np.cos(a)[None] * W[:, None])[..., None] + O[:, None] * (np.sign(z) * np.abs(z) ** .85 * np.where(z > 0, 1., .45))[None, :, None] * H[:, None, None]
         return ink(mesh(name, V.reshape(-1, 3), grid(n, k) + caps(n, k), s.mat), .042, s.col, np.repeat(np.clip((t - .05) / .15, 0, 1) * np.clip(.15 + (1 - t) / .18, 0, 1), k))
 
+class HairMass:
+    """short or half-long hair as a FEW BIG GROUPS (use this before ShortHair): a dark layer close to the head, one mass over it whose edge ends in points, a crown whose points stand out, one or two tufts.
+    parts = head and neck, centre = middle of the skull. Points are (A, z, lift[, lean]): A = way round in degrees (0 = forehead, + = the figure's left), z = real height, lift = how far the point stands off, lean = degrees it bends sideways"""
+    def __init__(s, parts, centre, col=INKCOL):
+        s.c = np.array(centre, float); s.col = col; T = tree(*parts); s.R = np.zeros((61, 38))
+        for i, A in enumerate(range(-180, 181, 6)):
+            for j, e in enumerate(range(-60, 91, 4)):
+                for g in (0, 2, -2, 4, -4, 7):
+                    d = s.dir(A, e + g); h = T.ray_cast(Vector(s.c + d * 99), Vector(-d))[0]
+                    if h is not None: s.R[i, j] = np.linalg.norm(np.array(h) - s.c); break
+        bad = s.R == 0; s.R[bad] = np.median(s.R[~bad]); n = np.r_[0:60, 0]
+        for _ in range(2): s.R = (np.roll(s.R[:-1], 1, 0)[n] + 2 * s.R + np.roll(s.R[:-1], -1, 0)[n]) / 4
+    @staticmethod
+    def dir(A, el): a, e = math.radians(A), math.radians(el); return np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)])
+    def radius(s, A, el): a = (np.asarray(A, float) + 180) % 360 / 6; e = (np.clip(el, -60, 87.9) + 60) / 4; i, j = np.floor(a).astype(int), np.minimum(np.floor(e).astype(int), 36); u, w = a - i, e - j; k = np.minimum(i + 1, 60); return (s.R[i, j] * (1 - w) + s.R[i, j + 1] * w) * (1 - u) + (s.R[k, j] * (1 - w) + s.R[k, j + 1] * w) * u
+    def height(s, A, z, off):
+        e = 0.
+        for _ in range(30): e = .4 * e + .6 * math.degrees(math.asin(np.clip((z - s.c[2]) / (float(s.radius(A, e)) + off), -.99, .99)))
+        return e
+    def shell(s, name, tips, notch, thick, mat, whorl=(180, 80), relief=.03, line=.042, ink_at=None, sharp=.9, K=900, n=46):
+        """one closed mass with a pointed edge. notch(A) = height of the edge between two points, thick(el) = thickness by height angle. sharp < 1 = full blades, > 1 = thin spikes. ink_at = [A, ...]: the edge is drawn only near these points (a crown must not get a drawn ring)"""
+        w360 = lambda a: (a + 180) % 360 - 180; T = sorted(tuple(q) + (0,) * (4 - len(q)) for q in tips); T = [(T[-1][0] - 360,) + T[-1][1:]] + T + [(T[0][0] + 360,) + T[0][1:]]; Q = []
+        for p, q in zip(T[:-1], T[1:]): m = (p[0] + q[0]) / 2; Q += [(p[0], s.height(w360(p[0]), p[1], .3 + p[2]), p[2], p[3], 1), (m, s.height(w360(m), notch(w360(m)), .3), 0, 0, 0)]
+        Q.append((T[-1][0],) + Q[0][1:]); X, E, L, S, KD = map(np.array, zip(*Q)); A = np.unique(np.r_[np.linspace(-180, 180, K, endpoint=False), X[(X >= -180) & (X < 180)]]); k = np.clip(np.searchsorted(X, A, side="right") - 1, 0, len(X) - 2); u = (A - X[k]) / (X[k + 1] - X[k]); up = KD[k] == 0; f = np.where(up, u, 1 - u) ** sharp; tp = np.where(up, k + 1, k); no = np.where(up, k, k + 1)
+        el = np.radians(E[no] + (E[tp] - E[no]) * f); Ae = np.radians(A + S[tp] * f ** 1.5); lf = L[tp] * f ** 1.6; dist = np.where(up, 1 - u, u); D1 = np.stack([np.sin(Ae) * np.cos(el), -np.cos(Ae) * np.cos(el), np.sin(el)], 1); D0 = s.dir(*whorl); W = np.arccos(np.clip(D1 @ D0, -1, 1)); V, N, t_ = [], [], []; m = len(A)
+        for q in np.linspace(.03, 1, n):
+            d = (np.sin((1 - q) * W) / np.sin(W))[:, None] * D0 + (np.sin(q * W) / np.sin(W))[:, None] * D1; a, e = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); r = s.radius(a, e) + np.array([thick(x) for x in e]) * (1 - .45 * q ** 4) + lf * q ** 3.2 + relief * np.cos(dist * math.pi) * q ** 1.4 * min(1, (1 - q) * 6 + .3); V.append(s.c + d * r[:, None]); N.append(d); t_.append(np.full(m, q))
+        for i, g in ((n - 1, .05), (n - 5, .13), (n - 13, .13)): c = V[i] - s.c; V.append(s.c + c * (1 - g / np.linalg.norm(c, axis=1)[:, None])); N.append(N[i]); t_.append(t_[i])
+        o = mesh(name, np.concatenate(V), grid(n + 3, m) + [tuple(range(m))[::-1]], mat); P = o.data.polygons
+        if sum(1 if p.normal @ (p.center - Vector(s.c)) > 0 else -1 for p in P[:(n - 1) * m]) < 0: o.data.flip_normals()
+        o.data.attributes.new("fn", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.concatenate(N).astype(np.float32).ravel()); t_ = np.concatenate(t_); fade = np.ones(len(t_))
+        if ink_at is not None: near = np.min([np.abs(w360(np.tile(A, n + 3) - a)) for a in ink_at], 0); fade = np.where(t_ > .72, np.clip(1.6 - near / 7, 0, 1), 1.)
+        return ink(o, line, s.col, fade)
+    def blade(s, P, w, mat, up=(0, 0, 1), name="Hair tuft"):
+        """a tuft with a thick root inside the hair and a sharp end"""
+        return ink(tube(name, P, lambda t: w * max(.004, min(1., .75 + t) * (1 - t) ** .95 * 1.2), mat, 18, 46, .55, up=up), .042, s.col, np.repeat(np.clip((np.linspace(0, 1, 46) - .1) / .2, 0, 1) * np.clip(.25 + (1 - np.linspace(0, 1, 46)) / .2, 0, 1), 18))
+
 # ---- face
 def warp(objs, f):
     """one soft change of space for skin, eyes, lids, mouth and teeth together, in every shape key: another face without parts that slide apart"""

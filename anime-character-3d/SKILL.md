@@ -37,7 +37,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 
 | Script | What it does |
 |---|---|
-| `scripts/kit.py` | **start here for a new figure**: two-tone colours, ink, body sections, tubes, one cloth over joints, drawn folds, short hair in locks, another face form. `kittest.py` tests it in seconds |
+| `scripts/kit.py` | **start here for a new figure**: two-tone colours, ink, body sections, tubes, one cloth over joints, neck and shoulders, clothes as layers, collars, drawn folds, hair in big groups, another face form. `kittest.py` tests it in seconds |
 | `scripts/collide.py` | `blender -b her.blend -P collide.py -- [--skip=Eye,Teeth] [--ok=A+B,...]` lists parts that go through each other and where |
 | `scripts/cloth.py` | cloth that keeps its designed shape at rest: fabrics, wind, body collision, sewn seams, hair chains. Import it in the character's own script |
 | `scripts/clay.py` | the bare head or body in grey from 7 sides, without colours, lines and hair |

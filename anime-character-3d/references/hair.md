@@ -30,15 +30,21 @@
 - **Strands beside the face:** two or three narrow locks of different length, never one wide band. A band hides the ear and looks like cloth.
 - The lower side edge of the front hair runs inwards under the strands. Cut off straight, it makes a step in the outline from the front.
 
-## Short hair (`kit.ShortHair`)
+## Short hair: few big groups (`kit.HairMass`)
 
-- Three layers: a cap close to the skull, then rows of large pointed locks from the neck upwards, then the fringe and three or four locks on top. The upper row covers the roots of the lower one.
-- All locks grow from one whorl at the back of the crown. About 25 locks for sides and back, 9 for the fringe.
-- Locks of different length and width, tips bent a little sideways and outwards. Equal locks look like roof tiles.
-- **Volume at the crown:** hair stands 15 to 20 % of the head's height above the skull there. Without it the head looks flat on top.
-- The locks beside the ear end above it or behind it, the ear stays free.
-- One tuft that stands up is enough. It needs a real root with width.
-- The shadow of the fringe on the forehead gets shorter towards the temple. Otherwise a square edge shows from the side.
+Thirty separate locks laid over each other look like roof tiles or a helmet, however good each lock is. Drawn anime hair is built the other way round:
+
+1. **A dark layer close to the head**, one flat dark colour. It runs down to the neck, round behind the ear, and gives depth without any shading.
+2. **One mass over it whose edge ends in points.** Seven points over the forehead, one in front of each ear, about five round the back. Between the points deep notches: over the forehead they reach half way up to the crown. The points are only at the edge, the inside stays empty.
+3. **A crown** over the whorl. Three or four of its points stand clearly off the outline, left and right at the widest place, one in front, one at the back. Its edge is drawn only near these points, never as a ring.
+4. **One tuft with a thick root**, perhaps a second small one at the front.
+
+- The points stand out at **different heights**: crown, side above the ear, back of the head. That makes the outline alive; the inside hardly matters.
+- Full blades (`sharp` .7 to .9) that lean a few degrees sideways, wide and narrow ones mixed. Straight equal triangles look like a paper crown.
+- Inside only 8 to 10 short lines that follow the hair, and a broken row of small lights, not a closed ring.
+- Relief between the groups very low (about 1 % of the head's width). More of it makes the outline draw a line in every groove.
+- Build it on the finished head form. Outlines of an open shell can be inside out: check that the faces look outwards.
+- `kit.ShortHair` (single locks) stays useful for one or two extra strands over the mass.
 
 ## Ponytail: one mass, not a bundle
 
