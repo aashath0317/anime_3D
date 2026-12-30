@@ -34,3 +34,9 @@ Only when this head is right come anime eyes, hair and clothes.
 - The outline shell and the drawn lines must not throw shadows (`visible_shadow = False`), otherwise the skin turns dark and patchy.
 - Take the normals for the shade from a softened copy of the head (about 26 relax steps, ears left out). The form stays, the shade gets few large, clean shapes.
 - Iris, pupil and lights are painted on the ball by their place on it, so they stay the same from every side.
+
+## The jaw line
+
+- The outline alone does not show where the face ends and the neck begins: from the side and turned, both have the same skin colour. Draw the jaw as its own black line, from under the ear lobe down to the corner of the jaw and forward to the chin.
+- Path in the side view, in shares of chin to eyes (depth behind the nose tip, height above the chin): (1.05, .59), (.99, .41), (.81, .26), (.66, .18), (.50, .12), (.32, .02).
+- It is a thin tube laid on the skin, thickest in the middle, running out at both ends, without a shadow. It keeps its place from every side, and from the front it joins the outline of the chin.
