@@ -69,6 +69,18 @@ Thirty separate locks laid over each other look like roof tiles or a helmet, how
 - Shade the loops as one form with the light from above, or the knot is one dark blot from behind.
 - **The hair edge at the neck is one continuous piece on the skin** that ends in teeth of different width and length, each with a slow and a steep side towards the middle. Single tufts leave the straight edge of the cap visible, and equal teeth look like a comb. Add three or four loose curved hairs.
 
+## Strand by strand along the flow (the best way)
+
+First the flow, then the hair. Render the bald head from front, side, back and above, and let the user (or a drawing) put on it: a dot for the crown, lines from there to the points, the outer edge. Read crown, points and notches as (way round, height).
+
+- **The crown is the pole of a globe**, it sits at the back of the top, not in the middle. Every strand is a slice from the pole to its own point: `kit.StrandHair`, `row(...)`.
+- Every strand is a closed solid form with a round back. Neighbours overlap a little and lie at different heights. Clay then shows real hair, and nothing needs to be drawn on it.
+- Three rows: neck (starts under the others), main row (fringe, two long locks before the ears, over the ears, back), and a few shorter ones on top, two or three of them standing off.
+- Points are long, thin and curved, the notches high above them, lengths and distances uneven. Two points beside each other never have the same length.
+- About .1 of chin to eyes of volume over the skull, a little more at the sides.
+- **Lines only in the valleys between two strands** (`valley(...)`), as strong as the valley is deep, thinner towards the crown.
+- What failed before: one single surface with many points (it tears into folds when the points get thin), short pieces laid over each other (roof tiles), extra locks stuck on top.
+
 ## Hair must hold in clay too
 
 - Drawn lines are not form. Every group of the mass is a soft long hill from the crown to its point, with a valley at each gap (relief about .03 of chin to eyes, growing with `q ** 1.7` from the crown). Then clay and colour show the same strands.

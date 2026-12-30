@@ -271,3 +271,31 @@ def depth_line(parts, P, view, width, mat=None, reach=.1, full=.035, least=.006,
         V = (X[:, None] + N[:, None] * (width * .1 + r[:, None, None] * np.sin(a)[None, :, None]) + B[:, None] * (r[:, None, None] * np.cos(a)[None, :, None])).reshape(-1, 3) * [s, 1, 1]; me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in V], [], [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j) for i in range(m - 1) for j in range(8)]); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; out.append(o)
         if mat: me.materials.append(mat)
     return out, dep
+
+
+class StrandHair(HairMass):
+    """hair strand by strand along its flow (best way, clay and colour). The crown is the pole of a globe, every strand is a slice from the pole to its own point: a closed solid form, side by side, each a little over the next. parts = head WITHOUT ears, centre = middle of the skull, crown = (A, height angle) of the place where all hair starts"""
+    def __init__(s, parts, centre, crown=(180, 84), col=INKCOL): HairMass.__init__(s, parts, centre, col); s.w = s.dir(*crown); e = np.array([0, -1., 0]); e -= s.w * (e @ s.w); s.e1 = e / np.linalg.norm(e); s.e2 = np.cross(s.e1, s.w); s.e2 *= np.sign(s.e2[0]) or 1
+    def pol(s, A, z, off=.3): d = s.dir(A, s.height((A + 180) % 360 - 180, z, off)); return math.acos(float(np.clip(d @ s.w, -1, 1))), math.atan2(float(d @ s.e2), float(d @ s.e1))
+    def strand(s, name, tip, left, right, mat, base=.12, h=.17, bend=0., over=.14, lift=0., root=.02, n=74, k=15):
+        """tip, left, right = pol(...) of the point and of the notches beside it. base = distance from the skin, h = height of its back, lift = how far the end stands off, bend > 0: the point curves to the figure's left. root = where it starts (angle from the crown)"""
+        tt, pt = tip; un = lambda p: pt + (p - pt + math.pi) % (2 * math.pi) - math.pi; (tl, pl), (tr, pr) = (left[0], un(left[1])), (right[0], un(right[1])); wd = pr - pl; pl -= over * wd; pr += over * wd; q = np.linspace(0, 1, n); th = root + (tt - root) * q; g = np.hanning(11); g /= g.sum()
+        ed = lambda t0, p0, pw: np.convolve(np.pad(np.where(th < t0, p0, p0 + (pt - p0) * np.clip((th - t0) / (tt - t0), 0, 1) ** pw), 5, mode="reflect", reflect_type="odd"), g, "valid"); L = ed(min(tl, tt * .97), pl, 1.22 * math.exp(-bend)); R = np.maximum(ed(min(tr, tt * .97), pr, 1.22 * math.exp(bend)), L + 1e-4); w = np.clip((R - L) / (pr - pl), 0, 1); u = np.linspace(-1, 1, k); V = []
+        for j, x in enumerate(np.r_[u, u[1:-1][::-1]]):
+            ph = (L + R) / 2 + (R - L) / 2 * x; d = np.cos(th)[:, None] * s.w + np.sin(th)[:, None] * (np.cos(ph)[:, None] * s.e1 + np.sin(ph)[:, None] * s.e2); a, e = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); V.append(s.c + d * (s.radius(a, e) + base + h * w ** .55 * np.clip(q / .1, .25, 1) * ((1 - abs(x) ** 2.4) if j < k else -.22 * (1 - x * x)) + lift * q ** 4.2)[:, None])
+        m = 2 * k - 2; V = np.stack(V, 1).reshape(-1, 3); o = mesh(name, V, grid(n, m) + [tuple(range(m))[::-1], tuple(range((n - 1) * m, n * m))], mat); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); dd = V - s.c; o.data.attributes.new("fn", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", s.light(dd / np.linalg.norm(dd, axis=1)[:, None]).astype(np.float32).ravel()); return o
+    def row(s, name, tips, gaps, mat, base=.12, **kw):
+        """tips = [(A, z, lift, bend)], gaps = [(A, z)] the notches between them, one more place or closed all round. Neighbours lie at four different heights, so valleys and overlaps appear"""
+        G = sorted(gaps); g = [s.pol(a, z) for a, z in G]; ga = [a for a, _ in G]; out = []
+        for i, (a, z, lf, bd) in enumerate(sorted(tips)): k = int(np.searchsorted(ga, a)); out.append(s.strand(name, s.pol(a, z), g[k - 1], g[k % len(g)], mat, base=base + (0, .075, .03, .09)[i % 4], lift=lf, bend=bd, **kw))
+        return out
+    def valley(s, strands, gap, start=.4, w=.017, full=.055):
+        """line between two strands, only where there is a valley, as strong as it is deep: (points, half widths) from the notch towards the crown, for tube(). None when there is no depth"""
+        T = tree(*strands); tg, pg = s.pol(*gap); P, D, p0 = [], [], pg
+        for t in np.linspace(tg * .985, tg * start, 58):
+            c = []
+            for x in np.linspace(-.11, .11, 15): d = math.cos(t) * s.w + math.sin(t) * (math.cos(p0 + x) * s.e1 + math.sin(p0 + x) * s.e2); h = T.ray_cast(Vector(s.c + d * 99), Vector(-d))[0]; c += [] if h is None else [(float(np.linalg.norm(np.array(h) - s.c)), d, p0 + x)]
+            if len(c) < 9: continue
+            j = min(range(len(c)), key=lambda i: c[i][0] + .25 * abs(c[i][2] - p0)); P.append(s.c + c[j][1] * (c[j][0] + .012)); D.append(min(max(q[0] for q in c[:j + 1]), max(q[0] for q in c[j:])) - c[j][0]); p0 = pg + float(np.clip(p0 * .55 + c[j][2] * .45 - pg, -.12, .12))
+        if len(P) < 20: return None
+        g = np.hanning(15); g /= g.sum(); sm = lambda x: np.convolve(np.pad(x, 7, mode="reflect", reflect_type="odd"), g, "valid"); P = np.array(P); t = np.linspace(0, 1, len(P)); r = w * np.clip(sm(np.maximum(0, D)) / full, 0, 1) ** .8 * np.clip((1 - t) / .55, 0, 1) ** .8 + 1e-5; return None if r.max() < w * .15 else (np.stack([sm(P[:, i]) for i in range(3)], 1), r)
