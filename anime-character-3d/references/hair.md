@@ -39,3 +39,10 @@
 - The locks beside the ear end above it or behind it, the ear stays free.
 - One tuft that stands up is enough. It needs a real root with width.
 - The shadow of the fringe on the forehead gets shorter towards the temple. Otherwise a square edge shows from the side.
+
+## Ponytail: one mass, not a bundle
+
+- Many thin strands side by side look like a smooth tube with frayed ends. Build **one full mass**, about as deep as it is wide (measure the depth on the side picture, the width on the back picture).
+- It leaves the tie upwards in a round arch, narrow at the tie, widest at two thirds, bends outwards once more lower down, and the end curls back.
+- Two large locks lie half sunken on the mass and give the long seams. One dark lock hangs in front of it, towards the neck. Two or three thin strands stand free with air between them and the mass.
+- **The points have different heights**: one long main point, the others clearly shorter. The taper of the main point is about a quarter of its length; shorter gives a corner like a spade, longer makes the lower half thin.
