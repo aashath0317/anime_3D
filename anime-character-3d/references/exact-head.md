@@ -65,3 +65,16 @@ Every new face grows from the same good bare head by named points (`kit.match_po
 - Less shade on a girl's face: start the dark tone much later than on cloth (.10 instead of .26 of the light), and let only the fringe throw a shadow, not the side strands.
 - Finished hair on a new head: same chin and eye line, then lay the skull below the hair with `kit.tuck_under` at the back and top only. On the forehead or round the ear it makes dents.
 - Show the bald head in clay and colour first, then with hair: hair hides a weak form.
+
+## Match a certain face, not only its type
+
+Table values and measures taken by eye give a relative, not the person. When pictures of the character exist:
+
+1. Bring front and side picture into the pixels of the head: same eye line, same chin, same middle. Enlarge both with a grid.
+2. Read targets: eye corners, top and bottom of the opening, iris, nostrils, mouth, tint, brow from the front; nose tip, bridge, lips, mouth corner, chin from the side.
+3. Set the named points **to these places** (absolute, not "a little narrower").
+4. `kit.fit_face_lines`: profile from the side at about 23 rows, outline from the front below the ears at about 13 rows. Five rounds leave less than one pixel.
+5. Lay drawing and model side by side on the same grid, correct, look again. Then three-quarter.
+6. Side and three-quarter drawings disagree about the depth of the eyes: from the side they are drawn wide, which would hide the far eye in three-quarter. Take the depth between both; far eye and a strip of skin beside it must stay visible at about 28 degrees.
+7. `kit.calm_face_light` and a lamp that turns only 80 % with the camera: the face stays clean from both sides.
+8. Chin and jaw get one clear line from the front picture. Take the ink shell away inside the nostrils, two short strokes and the shade under the nose are enough.

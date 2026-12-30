@@ -382,3 +382,21 @@ def tuck_under(o, covers, centre, gap=.12, where=None, spread=160):
     for _ in range(spread): m = np.maximum(m, mean(m) * .995)
     for _ in range(spread // 4): m = .5 * m + .5 * mean(m)
     m *= np.clip(w * 4, 0, 1); put(o, v - u * m[:, None]); return m
+def fit_face_lines(head, profile, outline, hold=(), others=(), rounds=5, behind=None, wide=.12):
+    """lays a head exactly on the lines of a drawing, row by row, after the named points (`match_points`) are set. profile = [(z, y of the front edge)] from the side picture, outline = [(z, half width)] from the front picture, below the ears only. hold = points that must not move (eyes, cheeks). behind = function(z) -> largest y that still belongs to the face, so the neck is not taken for the jaw. others = objects that move along (eyeballs). Returns the largest distance left"""
+    V = co(head); F = [tuple(p.vertices) for p in head.data.polygons]; W = [co(o) for o in others]; H = np.asarray(hold, float).reshape(-1, 3); far = 0.
+    for r in range(rounds + 1):
+        T = BVHTree.FromPolygons([Vector(q) for q in V], F); a, b = [], []
+        for z, y in profile:
+            q = T.ray_cast(Vector((.001, -99, z)), Vector((0, 1, 0)))[0]
+            if q is not None: a.append((0, q.y, z)); b.append((0, y, z))
+        for z, w in outline:
+            n = np.where((np.abs(V[:, 2] - z) < .035) & (V[:, 1] < (99 if behind is None else behind(z))))[0]
+            if len(n): n = n[np.abs(V[n, 0]).argmax()]; a.append((abs(V[n, 0]), V[n, 1], V[n, 2])); b.append((w, V[n, 1], V[n, 2]))
+        a, b = np.array(a), np.array(b); far = float(np.abs(a - b).max())
+        if r == rounds: break
+        g = match_points(np.r_[a, H], np.r_[a + (b - a) * .85, H], soft=.004, wide=wide); V = g(V); W = [g(q) for q in W]
+    put(head, V); [put(o, q) for o, q in zip(others, W)]; return far
+def calm_face_light(o, centre, where, squash=(.5, 1, .5), up=.35):
+    """an anime face is almost all light: the light sees the face as one calm round form (normals of a flattened ball), underside of jaw and nose and the neck keep their own. where = 0..1 per point. Still real light: it moves when the lamp moves"""
+    v = co(o); n = np.zeros(len(v) * 3, np.float32); o.data.vertices.foreach_get("normal", n); n = n.reshape(-1, 3).astype(float); b = (v - np.asarray(centre, float)) * np.asarray(squash, float) + [0, 0, up]; b /= np.linalg.norm(b, axis=1)[:, None]; w = np.asarray(where(v), float)[:, None]; n = n * (1 - w) + b * w; n /= np.linalg.norm(n, axis=1)[:, None]; o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); o.data.normals_split_custom_set_from_vertices([tuple(q) for q in n]); return n
