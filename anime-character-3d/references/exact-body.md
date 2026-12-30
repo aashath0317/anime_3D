@@ -7,6 +7,7 @@ Same way as the head (`references/exact-head.md`): a real body first, pulled ont
 3. **Pose first**: turn upper arm, forearm and hand at their joints into the pose of the drawing. Pulling a wrong pose into place stretches everything.
 4. **Slice by slice** (`kit.slices`): at every height torso, arms and legs are separate curves. Compare each with its own piece of the outline: outer and inner edge from the front, front and back edge from the side. Pull with `kit.match_points`, about seven rounds.
 5. **The armpit is a point of its own**: the highest height with air between arm and torso. Without it the chest is pulled out sideways.
+   **No free piece between two measuring points.** Where nothing is measured the form swells: a chest bump just below the armpit came from a gap of 4 % of the body height. Measure at least every 1.5 %, most of all beside the armpit, the crotch, elbow and knee, where arm and torso or both legs come apart. Afterwards print the width of drawing and model every 1 %: the difference stays under 0.3 % of the height, and the line from armpit to waist only gets narrower, never wider again.
 6. **Hands and feet are never stretched**: turned, moved, scaled as a whole and bent at their joints, blended in at wrist and ankle (see below).
 7. **Plain skin** with `kit.calm`, which keeps the volume. Usual smoothing makes chest and seat shrink.
 8. **Head and neck**: the neck is one tube that runs up into the head.
