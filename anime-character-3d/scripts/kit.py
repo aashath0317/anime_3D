@@ -336,3 +336,40 @@ def round_tip(P, a, b, r, strength=.85):
     """gives a toe or finger a round tip: the points are laid on a capsule from a to b with radius r, more and more towards the tip. Takes away sharp nail edges"""
     P = np.array(P, float); a, b = np.asarray(a, float), np.asarray(b, float); u = (b - a) / np.linalg.norm(b - a); e = b - u * r; t = np.clip((P - a) @ (e - a) / ((e - a) @ (e - a)), 0, 1); on = a + t[:, None] * (e - a); d = P - on; w = np.clip((t - .05) / .5, 0, 1); w = w * w * (3 - 2 * w) * strength
     return P + (on + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * r - P) * w[:, None]
+
+# ---- clothes laid on a drawing: clean edges, real folds, a border between two parts of one cloth
+def clean_edge(o, n=25):
+    """a cut edge (cut_open on a remeshed cloth) is a staircase. Averages the edge points along the edge only, the cloth behind stays. Returns the edge points"""
+    c = {}
+    for p in o.data.polygons:
+        for e in p.edge_keys: c[e] = c.get(e, 0) + 1
+    E = np.array([e for e, m in c.items() if m == 1]).reshape(-1, 2); v = co(o); d = np.maximum(np.bincount(E.ravel(), minlength=len(v)), 1)[:, None]; b = np.unique(E)
+    for _ in range(n): S = np.zeros_like(v); np.add.at(S, E[:, 0], v[E[:, 1]]); np.add.at(S, E[:, 1], v[E[:, 0]]); v[b] = .5 * v[b] + .5 * (S / d)[b]
+    put(o, v); return b
+def real_folds(o, folds, calm=40, gain=2.4, small=3, name="fn"):
+    """folds as real form, so light and not paint makes the shade. folds = [(view "front" | "back" | "side", points (x or y, z), width, depth), ...]; a path with a negative x lies on one side only, others on both; "side" is always on both. A valley with a rounded ridge above it, thin at both ends.
+    Writes the attribute `name`: normals of the calm big form plus the folds. Give it to the light, then a coat has one clear shade and clear folds instead of blots. Returns the valley paths for thin lines"""
+    E = np.array([e.vertices[:] for e in o.data.edges]); v = co(o); T = tree(o); mv = np.zeros(len(v)); out = []
+    def N_(): a = np.zeros(len(v) * 3, np.float32); o.data.vertices.foreach_get("normal", a); return a.reshape(-1, 3).astype(float)
+    def soft(N, n):
+        for _ in range(n): s = N.copy(); np.add.at(s, E[:, 0], N[E[:, 1]]); np.add.at(s, E[:, 1], N[E[:, 0]]); N = s / np.maximum(1e-9, np.linalg.norm(s, axis=1))[:, None]
+        return N
+    N0 = N_(); B = soft(N0, calm)
+    for view, P, w, dep in folds:
+        for sx in ((1,) if view != "side" and min(a for a, _ in P) < 0 else (1, -1)):
+            Q = []
+            for a, z in spline(P, 50):
+                h = T.ray_cast(Vector((sx * 99, a, z)), Vector((-sx, 0, 0)))[0] if view == "side" else T.ray_cast(Vector((sx * a, -99 if view == "front" else 99, z)), Vector((0, 1 if view == "front" else -1, 0)))[0]
+                if h is not None: Q.append(h[:])
+            if len(Q) < 8: print("real_folds: path beside the cloth", view, P[0]); continue
+            Q = np.array(Q); d = v[:, None] - Q[None]; L = np.linalg.norm(d, axis=2); k = L.argmin(1); r = L.min(1); g = np.gradient(Q, axis=0); g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9; c = np.cross(g[k], N0); q = np.einsum("ij,ij->i", c, d[np.arange(len(v)), k]); s = q * np.sign(c[:, 2].mean() or 1); e = np.sin(np.pi * np.clip(k / (len(Q) - 1), .02, .98)) ** .6
+            mv += dep * e * (-np.exp(-(r / (.55 * w)) ** 2) + .75 * np.exp(-((s - w) / (.8 * w)) ** 2 - (np.sqrt(np.maximum(r * r - q * q, 0)) / (.8 * w)) ** 2)) * (r < 4 * w); out.append(Q)
+    put(o, v + N0 * mv[:, None]); n = B + gain * (soft(N_(), small) - soft(N0, small)); n /= np.linalg.norm(n, axis=1)[:, None]; o.data.attributes.new(name, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", n.astype(np.float32).ravel()); return out
+def part_border(o, inner, lift, name="border", calm=14):
+    """the seam between two parts of one joined cloth (sleeve on a body): where the outer part leaves the form of the inner one. inner = tree(body) taken BEFORE joining. Writes the distance to the seam, > 0 on the outer part; colour by its sign, black line where it is smaller than half the line width. A border drawn with straight limits breaks at the armpit"""
+    from mathutils.kdtree import KDTree
+    v = co(o); E = np.array([e.vertices[:] for e in o.data.edges]); f = np.array([(lambda h: (np.array(p) - np.array(h[0])) @ np.array(h[1]))(inner.find_nearest(Vector(p))) for p in v]); c = np.maximum(np.bincount(E.ravel(), minlength=len(v)), 1)
+    for _ in range(calm): S = np.zeros(len(v)); np.add.at(S, E[:, 0], f[E[:, 1]]); np.add.at(S, E[:, 1], f[E[:, 0]]); f = .4 * f + .6 * S / c
+    f -= lift; a, b = E[:, 0], E[:, 1]; x = f[a] * f[b] < 0
+    if not x.any(): raise RuntimeError("part_border: no seam found, lift is too large or inner is not the body")
+    t = (f[a] / (f[a] - f[b] + 1e-12))[x][:, None]; C = v[a[x]] * (1 - t) + v[b[x]] * t; K_ = KDTree(len(C)); [K_.insert(Vector(p), i) for i, p in enumerate(C)]; K_.balance(); d = np.sign(f) * np.array([K_.find(Vector(p))[2] for p in v]); o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", d.astype(np.float32)); return d

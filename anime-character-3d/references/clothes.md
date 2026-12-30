@@ -59,3 +59,17 @@ Lay three outlines over each other before correcting anything: the drawing, a re
 - **The collar stands on the edge that is really there** (`band_on_edge`), lies close to the neck and falls forward to the open front as a V. A neck hole that is too wide turns it into a cape.
 - The jacket is as long as the hips, sleeves reach the wrist. Room: about 10 % wider than the body at the chest, more just above the hem.
 - **Folds are drawn shades** (`fold_shade`): long, thin, pointed at both ends, few. They start where cloth is pulled or pushed: armpit, inside of the elbow, above cuffs and hem, crotch as a small star, knee, ankle. Not the same curve everywhere, or they look like smiles.
+
+## Dress a body from a drawing (the way that worked best)
+
+1. **One scale.** Bring figure and head to the same unit: pixels between eye line and chin in the drawing against the head model. Then every edge of the drawing is a place in 3D.
+2. **Read tables, not impressions.** For each garment at 10 to 15 heights: half width from the front, front and back edge from the side. Enlarge the drawing with a grid. Level slices from these tables lie on the outline at once.
+3. **Skin only where it shows**: hands of the finished body turned into the pose, neck and throat cut off just below the shirt. Skin that runs on under a shirt shines through.
+4. **Layers**: shirt, trousers, open jacket, bands (hem, cuffs, collar), welts, shoes. Give shells real thickness, then edges get their line.
+5. **Leave air between sleeve and body below the armpit**, wider than two voxels, or both melt together and the seam breaks.
+6. Seam of the sleeve with `kit.part_border`, cut edges with `kit.clean_edge`.
+7. **Folds are form** (`kit.real_folds`): the light then makes the shade, right from every side and in clay. Lines only in the valleys. This replaces painted fold shades. Few folds, not mirrored smiles: slanted, running from the pushed side.
+8. **Look at the clay for ghosts**: where legs join the hips a step can look like a second garment under the trousers. Smooth the whole hip, keep crotch folds short and shallow.
+9. Same line weight on head and clothes, or the face looks pale beside the body.
+10. Count crossings of all neighbouring layers. Hands against trousers is the usual one: they must hang clear.
+
