@@ -7,7 +7,23 @@ Same way as the head (`references/exact-head.md`): a real body first, pulled ont
 3. **Pose first**: turn upper arm, forearm and hand at their joints into the pose of the drawing. Pulling a wrong pose into place stretches everything.
 4. **Slice by slice** (`kit.slices`): at every height torso, arms and legs are separate curves. Compare each with its own piece of the outline: outer and inner edge from the front, front and back edge from the side. Pull with `kit.match_points`, about seven rounds.
 5. **The armpit is a point of its own**: the highest height with air between arm and torso. Without it the chest is pulled out sideways.
-6. **Hands and feet are never stretched**: turned, moved and scaled as a whole, blended in at wrist and ankle.
+6. **Hands and feet are never stretched**: turned, moved, scaled as a whole and bent at their joints, blended in at wrist and ankle (see below).
 7. **Plain skin** with `kit.calm`, which keeps the volume. Usual smoothing makes chest and seat shrink.
 8. **Head and neck**: the neck is one tube that runs up into the head.
 9. Lay both over each other from front, side and back, then look from turned sides.
+
+## Relaxed hands
+A straight, spread hand looks like a doll. A hanging hand is relaxed:
+- The palm leans a little away from the leg (about 8 degrees), the fingers come back towards it.
+- Every finger bends at its own three joints (`kit.bend_chain`, axis = the line of the knuckles). Middle joint most, first joint least; each finger from index to little finger 2 to 3 degrees more. The free base hand is already slightly bent, so add only about 8 / 17 / 11 degrees for the index finger.
+- Fingers lie nearly parallel, only a small fan (4 to -3 degrees).
+- The thumb hangs down in front of the palm with clear air between them. It does not stick out.
+- When an arm was posed in several turns, each joint needs exactly the same turns, every one with its own rotation. One wrong rotation tears the hand.
+- The wrist gets its own slices: no bump before it, no dent behind it.
+
+## Feet
+- Flat on the floor, turned out about 14 degrees. Heel and toes are checked against the side view, not only the front.
+- Drawn feet are often seen a little from above. Take direction and length from them, not the slanted sole.
+- Toes are short and round and lie flat (`kit.round_tip`). The big toe is about half as wide again as the others. Nails of a base mesh make sharp edges on a plain figure.
+
+Look at hands and feet enlarged, drawing above and model below. In a picture of the whole body these faults are too small to see.

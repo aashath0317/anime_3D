@@ -325,3 +325,14 @@ def calm(o, weight, n=20):
     for _ in range(n):
         for f in (1., -1.04): S = np.zeros_like(V); np.add.at(S, E[:, 0], V[E[:, 1]]); np.add.at(S, E[:, 1], V[E[:, 0]]); V = V + (S / c - V) * w * f
     put(o, V)
+def bend_chain(P, joints, axis, degrees, soft=.09, own=None):
+    """bends a finger (or toe) at its own joints. P = points, joints = chain from knuckle to tip, axis = the line of the knuckles, degrees = one angle per joint, own = mask of the points of this finger. Returns new points and new joints. Every joint turns with its own rotation, the skin blends over `soft`"""
+    P = np.array(P, float); J = np.array(joints, float); m = np.ones(len(P), bool) if own is None else np.asarray(own); Q = P[m]; k = np.asarray(axis, float) / np.linalg.norm(axis)
+    def turn(p, c, a): d = p - c; C, S = np.cos(a)[:, None], np.sin(a)[:, None]; return c + d * C + np.cross(np.broadcast_to(k, d.shape), d) * S + (d @ k)[:, None] * k * (1 - C)
+    for i, g in enumerate(degrees):
+        u = J[i + 1] - J[i]; t = np.clip(((Q - J[i]) @ (u / np.linalg.norm(u)) + soft) / (2 * soft), 0, 1); a = np.radians(g); Q = turn(Q, J[i], a * t * t * (3 - 2 * t)); J[i + 1:] = turn(J[i + 1:], J[i], np.full(len(J) - i - 1, a))
+    P[m] = Q; return P, J
+def round_tip(P, a, b, r, strength=.85):
+    """gives a toe or finger a round tip: the points are laid on a capsule from a to b with radius r, more and more towards the tip. Takes away sharp nail edges"""
+    P = np.array(P, float); a, b = np.asarray(a, float), np.asarray(b, float); u = (b - a) / np.linalg.norm(b - a); e = b - u * r; t = np.clip((P - a) @ (e - a) / ((e - a) @ (e - a)), 0, 1); on = a + t[:, None] * (e - a); d = P - on; w = np.clip((t - .05) / .5, 0, 1); w = w * w * (3 - 2 * w) * strength
+    return P + (on + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * r - P) * w[:, None]
