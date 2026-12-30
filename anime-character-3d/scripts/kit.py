@@ -362,7 +362,10 @@ def real_folds(o, folds, calm=40, gain=2.4, small=3, name="fn"):
                 h = T.ray_cast(Vector((sx * 99, a, z)), Vector((-sx, 0, 0)))[0] if view == "side" else T.ray_cast(Vector((sx * a, -99 if view == "front" else 99, z)), Vector((0, 1 if view == "front" else -1, 0)))[0]
                 if h is not None: Q.append(h[:])
             if len(Q) < 8: print("real_folds: path beside the cloth", view, P[0]); continue
-            Q = np.array(Q); d = v[:, None] - Q[None]; L = np.linalg.norm(d, axis=2); k = L.argmin(1); r = L.min(1); g = np.gradient(Q, axis=0); g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9; c = np.cross(g[k], N0); q = np.einsum("ij,ij->i", c, d[np.arange(len(v)), k]); s = q * np.sign(c[:, 2].mean() or 1); e = np.sin(np.pi * np.clip(k / (len(Q) - 1), .02, .98)) ** .6
+            Q = np.array(Q); k = np.linalg.norm(v[:, None] - Q[None], axis=2).argmin(1); m_ = len(Q) - 1; r = np.full(len(v), 1e9); pt = np.zeros_like(v); u = np.zeros(len(v))
+            for k0 in (np.clip(k - 1, 0, m_ - 1), np.clip(k, 0, m_ - 1)):      # exact nearest place on the line between its points: a long fold gets no ripples like a ladder
+                ab = Q[k0 + 1] - Q[k0]; h = np.clip(np.einsum("ij,ij->i", v - Q[k0], ab) / np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-12), 0, 1); x = Q[k0] + ab * h[:, None]; l = np.linalg.norm(v - x, axis=1); b = l < r; r[b] = l[b]; pt[b] = x[b]; u[b] = (k0 + h)[b]
+            g = np.gradient(Q, axis=0); g = np.stack([np.interp(u, np.arange(len(Q)), g[:, i]) for i in range(3)], 1); g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9; c = np.cross(g, N0); q = np.einsum("ij,ij->i", c, v - pt); s = q * np.sign(c[:, 2].mean() or 1); e = np.sin(np.pi * np.clip(u / m_, .02, .98)) ** .6
             mv += dep * e * (-np.exp(-(r / (.55 * w)) ** 2) + .75 * np.exp(-((s - w) / (.8 * w)) ** 2 - (np.sqrt(np.maximum(r * r - q * q, 0)) / (.8 * w)) ** 2)) * (r < 4 * w); out.append(Q)
     put(o, v + N0 * mv[:, None]); n = B + gain * (soft(N_(), small) - soft(N0, small)); n /= np.linalg.norm(n, axis=1)[:, None]; o.data.attributes.new(name, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", n.astype(np.float32).ravel()); return out
 def part_border(o, inner, lift, name="border", calm=14):
@@ -411,3 +414,11 @@ def edge_line(o, centre, start=-90., end=-34., width=.046, mat=None, inside=None
     for _ in range(calm): e = np.r_[[P[1] * [-1, 1, 1]], P, [2 * P[-1] - P[-2]]]; P = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
     d = P[:, [0, 2]] - c; d /= np.linalg.norm(d, axis=1)[:, None]; P[:, [0, 2]] += d * width * .5; L = np.r_[P[::-1] * [-1, 1, 1], P[1:]]; t = np.abs(np.linspace(-1, 1, len(L))); r = width * .52 * np.interp(t, [0, .25, .6, .85, 1], [1.05, 1.15, 1., .5, .02]); g = np.gradient(L, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; s = np.cross(g, [0, -1, 0]); s /= np.linalg.norm(s, axis=1)[:, None]; w = np.cross(s, g); a = np.linspace(0, 2 * np.pi, 9)[:-1]
     x = mesh(name, (L[:, None] + s[:, None] * (np.cos(a)[None] * r[:, None])[..., None] + w[:, None] * (np.sin(a)[None] * r[:, None])[..., None]).reshape(-1, 3), grid(len(L), 8), mat or inkmat()); x.visible_shadow = False; return x
+def swept_ring(name, front, side, back, mat, centre=(0, 0), n=220, m=72, wave=0., line=0.):
+    """one cloth round a body (scarf, cowl, hood edge): a closed profile swept round, given in front, at the side and behind as [(distance from the centre, z), ...] with the same number of points in the same order: inner edge, top, upper roll, crease, lower roll, underside. Read them from the front and the side picture; the crease lies deeper than both rolls. wave = height of soft irregular waves"""
+    def prof(P): P = np.array(P, float); k = len(P); q = spline(np.r_[P[-3:], P, P[:4]], (k + 6) * 24 + 1)[72:72 + k * 24 + 1]; t = np.linspace(0, 1, m + 1)[:-1]; u = np.linspace(0, 1, len(q)); return np.stack([np.interp(t, u, q[:, i]) for i in (0, 1)], 1)
+    if not len(front) == len(side) == len(back): raise ValueError("swept_ring: the three profiles need the same number of points")
+    f, s, b = prof(front), prof(side), prof(back); V = []
+    for i in range(n):
+        a = 2 * math.pi * i / n; c, d = math.cos(a), math.sin(a); e = f if c > 0 else b; w = abs(c) ** 1.7; z = s[:, 1] * (1 - w) + e[:, 1] * w + wave * (.58 * math.sin(3 * a + .8) + .42 * math.sin(5 * a)) * (.5 + .5 * np.sin(np.linspace(0, 2 * np.pi, m))); V.append(np.stack([centre[0] + s[:, 0] * np.sign(d) * abs(d) ** .92, centre[1] - e[:, 0] * np.sign(c) * abs(c) ** .95, z], 1))
+    return mesh(name, np.concatenate(V), [(i * m + j, i * m + (j + 1) % m, ((i + 1) % n) * m + (j + 1) % m, ((i + 1) % n) * m + j) for i in range(n) for j in range(m)], mat, line)

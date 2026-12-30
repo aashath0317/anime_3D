@@ -73,3 +73,16 @@ Lay three outlines over each other before correcting anything: the drawing, a re
 9. Same line weight on head and clothes, or the face looks pale beside the body.
 10. Count crossings of all neighbouring layers. Hands against trousers is the usual one: they must hang clear.
 
+## Long coat with sash and scarf
+
+- **Coat, skirt of the coat and sleeves are one closed cloth** from one table (neck to hem), then neck, front, hem and slit are cut. The waist is in the table; the sash only lies on it.
+- Move the cut points exactly onto front edge, hem line and slit before `clean_edge`, or a slanted hem keeps steps.
+- **Hem**: drawings show it low in front in the front view and low behind in the side view. In 3D both cannot be true. Let it hang nearly level, a little higher at the sides.
+- Border bands as a distance field: the smallest distance to front edge, hem and slit, one colour under a fixed width, a thin line beside it. The inside of the shell gets the lining colour.
+- **Lapels and collar are own pieces laid on the coat** between two curves read from the front. Corners stay straight lines between points; a spline rounds them.
+- Folds of the skirt: three long shallow folds on each side, wide as a hand, no line in them. They only shape the shade.
+- **Sash**: band, knot as an own form at the side, two ends of different length. Each end lies in front of everything below it (measure coat, shirt and trousers together, take the foremost point of each row).
+- **Scarf**: `kit.swept_ring` from three profiles. A scarf made for another body tears when it is pushed; build it new.
+- Skin of the forearm ends inside the cuff, a high shirt collar ends inside the scarf, the ponytail is moved behind the back of the coat.
+- The hands hang beside the wide skirt, not in it: turn the wrist outwards before moving the arm.
+
