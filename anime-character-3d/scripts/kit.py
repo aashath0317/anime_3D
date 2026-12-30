@@ -235,3 +235,15 @@ def keep_temple(face, start, end, keys=("blink", "smileEye", "eyesWide", "squint
     B = face.data.shape_keys.key_blocks; b = np.array([q.co[:] for q in B[0].data]); w = np.clip((end - np.abs(b[:, 0])) / (end - start), 0, 1); w = (w * w * (3 - 2 * w))[:, None]
     for k in B[1:]:
         if k.name.startswith(tuple(keys)): q = np.array([p.co[:] for p in k.data]); k.data.foreach_set("co", (b + (q - b) * w).astype(np.float32).ravel())
+
+
+def match_points(A, B, soft=0.):
+    """returns f(points): moves every point A[i] exactly to B[i] and everything between them smoothly (thin plate in space). A, B: named points on a free base head and on the drawing (front gives x and height, side gives depth and height). Points beside the middle line are mirrored by the function. Use it for the face, not for the skull"""
+    A, B = np.asarray(A, float), np.asarray(B, float); m = np.abs(B[:, 0]) > 1e-6; F_ = np.array([-1, 1, 1]); A, B = np.r_[A, A[m] * F_], np.r_[B, B[m] * F_]; n = len(A); K_ = np.linalg.norm(A[:, None] - A[None], axis=2) + soft * np.eye(n); M = np.c_[np.ones(n), A]; W = np.linalg.solve(np.block([[K_, M], [M.T, np.zeros((4, 4))]]), np.r_[B - A, np.zeros((4, 3))])
+    return lambda p: p + np.concatenate([np.linalg.norm(c[:, None] - A[None], axis=2) @ W[:n] + np.c_[np.ones(len(c)), c] @ W[n:] for c in np.array_split(np.asarray(p, float), max(1, len(p) // 4000))])
+def dome(v, S, c, lo=.04, hi=.30):
+    """the skull above the brows as one smooth ball. S: rows height, half width, front y, back y, read from the front and side outline up to the top; c = centre (0, y, z) at the widest height. It starts with exactly the outline the head has just above c, so no step appears at the temples"""
+    v = np.asarray(v, float); S = np.asarray(S, float); c = np.asarray(c, float); st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); T_ = {}
+    for k in (1, 2, 3): z = S[:, 0] - c[2]; r = np.abs(S[:, k] - (0 if k == 1 else c[1])); a = np.arctan2(z, r); q = np.linspace(a[0], np.pi / 2, 600); y = np.interp(q, a, np.hypot(z, r)); h = np.hanning(41); T_[k] = (q, np.convolve(np.pad(y, 20, mode="edge"), h / h.sum(), "valid"))
+    d = v - c; r = np.linalg.norm(d, axis=1); d = d / np.maximum(r, 1e-9)[:, None]; h = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9); el = np.arctan2(d[:, 2], h); az = np.arctan2(np.abs(d[:, 0]), -d[:, 1]); y = np.where(d[:, 1] < 0, np.interp(el, *T_[2]), np.interp(el, *T_[3])); t = ((np.abs(d[:, 0]) / h / np.interp(el, *T_[1])) ** 2 + (np.abs(d[:, 1]) / h / y) ** 2) ** -.5
+    g = (el > lo) & (el < hi) & (r > .6 * t); q = np.linspace(0, np.pi, 91); a = np.r_[az[g], -az[g], 2 * np.pi - az[g]]; W = np.exp(-((q[:, None] - a[None]) / .13) ** 2); m = (W * np.tile(r[g] / t[g], 3)).sum(1) / W.sum(1); t = t * (1 + (np.interp(az, q, m) - 1) * (1 - st(el, .15, 1.2))); return v + d * ((t - r) * st(el, lo, hi) * st(r / t, .5, .7))[:, None]
