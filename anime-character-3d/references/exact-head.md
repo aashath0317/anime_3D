@@ -26,3 +26,11 @@ When the user wants the head of a drawing, do not bend an older character toward
 - Show it in the same clay as the bare head, from eight sides. Colours, lashes and hair only after the clay is right.
 
 Only when this head is right come anime eyes, hair and clothes.
+
+## Shade on the new head
+
+- Plain soft clay hides what a viewer needs. Show the head twice: clay in one strong side light with real shadows, and in two flat skin tones with eyes, lashes and brows.
+- One light from the front above and a little to the side makes the shade, no painted shadow.
+- The outline shell and the drawn lines must not throw shadows (`visible_shadow = False`), otherwise the skin turns dark and patchy.
+- Take the normals for the shade from a softened copy of the head (about 26 relax steps, ears left out). The form stays, the shade gets few large, clean shapes.
+- Iris, pupil and lights are painted on the ball by their place on it, so they stay the same from every side.
