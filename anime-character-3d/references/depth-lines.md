@@ -6,7 +6,7 @@ A line shows where depth happens. The render knows the depth of every point, so 
 
 - **Edge**: one form lies in front of another, the depth jumps. More depth, thicker line. A step below .035 units gets none.
 - **Fold**: the surface sinks in. One smooth pen stroke, thin at a free end, full where it grows out of an edge.
-- **Jaw**: turned, the skin bends softly into the neck and the depth never jumps. The tool finds the face by itself (skin that looks to the front, up to where it turns away) and draws the border wherever the neck steps back behind it.
+- **Jaw**: turned, the skin bends softly into the neck and the depth never jumps. The tool cuts through the jaw, finds where its bend ends and draws there, wherever the neck steps back behind it.
 - **Ear**: its folds, inside a box round the ear.
 
 ## What stays drawn

@@ -143,6 +143,14 @@ else:
         away=g<0; lab=parts(away); root=np.bincount(lab[away]).argmax(); away&=lab==root      # small hollows (under nose and lip) belong to the face
         nose=v[:,1].argmin(); lab=parts(~away); face=~away&(lab==lab[nose]); rim=np.zeros(n,bool); m=face[E[:,0]]!=face[E[:,1]]; rim[E[m].ravel()]=True
         zone=np.where(face,0.,1.); zone=np.where(rim|(face&(g<.15)&(g>-.15)),np.clip(.5-g/.3,0,1),zone); zone[face]=np.minimum(zone[face],.499); print("FACE",int(face.sum()),v[face].min(0).round(2),v[face].max(0).round(2))
+        # the border at the jaw lies exactly where the bend of the jaw ends (kit.jaw_edge), not where the skin leaves the front view: that line sags towards the neck
+        try:
+            sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import kit
+            rd,en=(q/U for q in kit.jaw_edge(h,unit=U)); T=kit.tree(h); di=en[-1]-en[-12]; di/=np.linalg.norm(di)
+            for _ in range(10):                                # behind the corner the border goes on in the same direction towards the ear: no step in the depth there, so the line fades by itself
+                x=np.array(T.find_nearest(Vector((en[-1]+di*.1)*U))[0])/U; rd=np.r_[rd,[x+rd[-1]-en[-1]]]; en=np.r_[en,[x]]
+            q=v*[1,1,1]; q[:,0]=np.abs(q[:,0]); near=np.where((q[:,2]<2.2)&(q[:,2]>-.6)&(q[:,1]<.6))[0]; ds=np.linalg.norm(q[near][:,None]-en[None],axis=2); j=ds.argmin(1); dm=ds.min(1); up=rd-en; up/=np.maximum(np.linalg.norm(up,axis=1),1e-6)[:,None]; sd=((q[near]-en[j])*up[j]).sum(1); inside=(j<len(en)-1)&(dm<.45); zone[near[inside]]=np.clip(.5-sd[inside]/.16,0,1); print("JAW EDGE",len(en),en[-1].round(2))
+        except Exception as x: print("JAW EDGE not found, using the front view:",x)
         ear=(np.abs(v[:,0])>EAR[0])&(v[:,1]>EAR[1])&(v[:,1]<EAR[2])&(v[:,2]>EAR[3])&(v[:,2]<EAR[4]); zone[ear]=-1.
         at=h.data.attributes.new("zone","FLOAT","POINT"); at.data.foreach_set("value",zone.astype(np.float32))
 

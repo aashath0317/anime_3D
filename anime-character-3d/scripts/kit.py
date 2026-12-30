@@ -414,6 +414,39 @@ def edge_line(o, centre, start=-90., end=-34., width=.046, mat=None, inside=None
     for _ in range(calm): e = np.r_[[P[1] * [-1, 1, 1]], P, [2 * P[-1] - P[-2]]]; P = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
     d = P[:, [0, 2]] - c; d /= np.linalg.norm(d, axis=1)[:, None]; P[:, [0, 2]] += d * width * .5; L = np.r_[P[::-1] * [-1, 1, 1], P[1:]]; t = np.abs(np.linspace(-1, 1, len(L))); r = width * .52 * np.interp(t, [0, .25, .6, .85, 1], [1.05, 1.15, 1., .5, .02]); g = np.gradient(L, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; s = np.cross(g, [0, -1, 0]); s /= np.linalg.norm(s, axis=1)[:, None]; w = np.cross(s, g); a = np.linspace(0, 2 * np.pi, 9)[:-1]
     x = mesh(name, (L[:, None] + s[:, None] * (np.cos(a)[None] * r[:, None])[..., None] + w[:, None] * (np.sin(a)[None] * r[:, None])[..., None]).reshape(-1, 3), grid(len(L), 8), mat or inkmat()); x.visible_shadow = False; return x
+def jaw_edge(head, centre=(0, -.35, 1.15), last=112, n=120, end=.45, unit=1.):
+    """where the bend of the jaw ENDS: cuts the head like a cake round a vertical line through its middle. In every cut the skin comes down the cheek, bends round the jaw and runs on to the neck. Returns (ridge, end): the strongest bend and the place where it is over, points on the skin from the chin to the corner of the jaw, figure's left side. Chin at the origin, distance chin to eyes 2.73 units, face to -Y"""
+    T = tree(head); c = np.array(centre, float) * unit; sm = lambda x, s: (lambda g: np.stack([np.convolve(np.pad(x[:, i], s // 2, mode="reflect", reflect_type="odd"), g / g.sum(), "valid") for i in range(x.shape[1])], 1))(np.hanning(s)); A, B = [], []
+    for f in np.radians(np.linspace(0, last, n)):
+        h = np.array([math.sin(f), -math.cos(f), 0]); P = []
+        for e in np.radians(np.linspace(18, -86, 210)):
+            d = Vector(h * math.cos(e) + np.array([0, 0, math.sin(e)])); o, q = Vector(c), None
+            for _ in range(14):                                # through mouth and teeth to the outer skin
+                x = T.ray_cast(o, d)
+                if x[0] is None or (x[0] - Vector(c)).length > 2.7 * unit: break
+                if x[1].dot(d) > 0: q = x[0]
+                o = x[0] + d * .002 * unit
+            if q is None:
+                if P: break
+                continue
+            if P and np.linalg.norm(np.array(q) - P[-1]) > .35 * unit: break
+            P.append(np.array(q))
+        if len(P) < 30: break
+        P = np.array(P); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; m = int(l[-1] / (.02 * unit)); s = np.linspace(0, l[-1], m); P = np.stack([np.interp(s, l, P[:, i]) for i in range(3)], 1); Q = sm(P, 13); a = np.unwrap(np.arctan2(np.gradient(Q[:, 2]), np.gradient(Q @ h))); k = sm(-np.gradient(a, .02)[:, None], 17)[:, 0]; near = np.abs(P[:, 2]) < .5 * unit if not A else np.linalg.norm(P - A[-1], axis=1) < .22 * unit; ok = near & (np.arange(m) > 8) & (np.arange(m) < m - 8)
+        if not ok.any(): break
+        i = int(np.where(ok, k, -9).argmax()); j = i
+        if k[i] < .35 or (A and i > 0 and not near[i]): break
+        while j < m - 2 and k[j] > end * k[i]: j += 1
+        if B and np.linalg.norm(P[j] - B[-1]) > .3 * unit: break
+        A.append(P[i]); B.append(P[j])
+    out = []
+    m = int(np.array(B)[:, 2].argmax()) + 1 if np.ptp(np.array(B)[:, 2]) > .3 * unit else len(B)      # the corner is the highest place, behind it the line would hook back
+    for P in (A[:m], B[:m]): P = np.array(P); w = min(25, len(P) - 1); P = np.r_[P[1:w + 1][::-1] * [-1, 1, 1], P]; P = sm(sm(P, 41), 21)[w:]; P[0, 0] = 0; out.append(np.array([np.array(T.find_nearest(Vector(p))[0]) for p in P]))
+    return out
+def jaw_line(head, mat=None, width=.046, name="Jaw line", **kw):
+    """a drawn jaw line that lies on the skin exactly where the bend of the jaw ends, from corner to corner, thick at the side of the chin, thin at both ends"""
+    E = jaw_edge(head, **kw)[1]; T = tree(head); L = np.r_[E[::-1] * [-1, 1, 1], E[1:]]; L = spline(L[::3], 260); N = np.array([np.array(T.find_nearest(Vector(p))[1]) for p in L]); L = np.array([np.array(T.find_nearest(Vector(p))[0]) for p in L]); g = np.gradient(L, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; S = np.cross(g, N); S /= np.linalg.norm(S, axis=1)[:, None]; t = np.abs(np.linspace(-1, 1, len(L))); r = width / 2 * np.interp(t, [0, .15, .45, .8, 1], [.85, 1.1, 1., .5, .02]); a = np.linspace(0, 2 * np.pi, 9)[:-1]
+    V = L[:, None] + S[:, None] * (np.cos(a)[None] * r[:, None])[..., None] + N[:, None] * (np.sin(a)[None] * r[:, None] * .7 + r[:, None] * .25)[..., None]; o = mesh(name, V.reshape(-1, 3), grid(len(L), 8) + caps(len(L), 8), mat or inkmat()); o.visible_shadow = False; return o
 def swept_ring(name, front, side, back, mat, centre=(0, 0), n=220, m=72, wave=0., line=0.):
     """one cloth round a body (scarf, cowl, hood edge): a closed profile swept round, given in front, at the side and behind as [(distance from the centre, z), ...] with the same number of points in the same order: inner edge, top, upper roll, crease, lower roll, underside. Read them from the front and the side picture; the crease lies deeper than both rolls. wave = height of soft irregular waves"""
     def prof(P): P = np.array(P, float); k = len(P); q = spline(np.r_[P[-3:], P, P[:4]], (k + 6) * 24 + 1)[72:72 + k * 24 + 1]; t = np.linspace(0, 1, m + 1)[:-1]; u = np.linspace(0, 1, len(q)); return np.stack([np.interp(t, u, q[:, i]) for i in (0, 1)], 1)

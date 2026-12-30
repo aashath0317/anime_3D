@@ -32,7 +32,7 @@ First choice: let the depth draw the lines (`depth-lines.md`). The rules below a
 
 - **One line weight** for face, hair and cloth (about .013 of the distance eye line to chin). Different weights make the face look pale and the hair heavy.
 - **Every line has one source.** Outline shell or drawn line, never both at the same place: a drawn chin beside the shell gives a double chin line, a drawn crease on a scarf doubles the edge of the roll.
-- **Jaw**: `kit.edge_line` puts the line on the real edge of the jaw. From the front it is the outline, turned it runs along the ridge towards the ear and fades before the earlobe.
+- **Jaw**: the line lies exactly where the bend of the jaw **ends** (`kit.jaw_line`, measured by `kit.jaw_edge` in 120 cuts), flat on the skin. The edge seen from the front (`kit.edge_line`, older) sags towards the neck between chin and corner and floats at the chin. Check it in grey from 45 degrees, a little from below. With `edge_line` the line lies on the outline of the front view. From the front it is the outline, turned it runs along the ridge towards the ear and fades before the earlobe.
 - **Creases make sparks**: the shell pokes through at nostrils, mouth corners and eyelids. Over the lips let it run on a smoothed copy of the skin, leave it out at the two mouth corners, sink it softly inside the eye opening and at the nostrils. Too wide a sunk area makes thin extra lines and gaps in the profile.
 - **Lower lash line** lies on the edge of the lid, never inside the white.
 - **Folds of cloth**: smooth the middle line of every drawn fold, lay it back on the cloth, make it thin at both ends. Shade comes from the light on calmed normals, painted masks have ragged edges.
