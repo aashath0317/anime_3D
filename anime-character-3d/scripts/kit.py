@@ -307,3 +307,21 @@ class StrandHair(HairMass):
         M = np.isfinite(R).astype(float); X = np.where(M > 0, np.nan_to_num(R), 0.); g = np.exp(-.5 * (np.arange(cols // 2 + 1)[None] * np.clip(wide * 1.25 / np.maximum(np.sin(th), .06), 0, .9)[:, None]) ** 2); f = lambda A: np.fft.irfft(np.fft.rfft(A, axis=1) * g, cols, axis=1); d = np.exp(-.5 * ((th[:, None] - th[None]) / wide) ** 2); B = (d @ f(X)) / np.maximum(d @ f(M), 1e-3)
         for o in strands:
             v = co(o) - s.c; r0 = np.linalg.norm(v, axis=1); u = v / r0[:, None]; i = np.clip((np.arccos(np.clip(u @ s.w, -1, 1)) - th[0]) / (th[1] - th[0]), 0, rows - 1.001); j = (np.arctan2(u @ s.e2, u @ s.e1) + np.pi) / (2 * np.pi) * cols; a, b = i.astype(int), j.astype(int); x, y = i - a, j - b; b, c = b % cols, (b + 1) % cols; m = (B[a, b] * (1 - y) + B[a, c] * y) * (1 - x) + (B[a + 1, b] * (1 - y) + B[a + 1, c] * y) * x; o.data.attributes.new("dp", "FLOAT", "POINT").data.foreach_set("value", (r0 - m).astype(np.float32))
+
+
+def slices(o, z):
+    """closed curves of a mesh at height z, each as points. Torso, arms and legs come apart by themselves: a curve across x = 0 is the torso, the others are limbs. The highest z with air between torso and arm is the armpit"""
+    V = co(o); E = np.array([e.vertices[:] for e in o.data.edges]); A, B = V[E[:, 0], 2] - z, V[E[:, 1], 2] - z; ids = np.where(A * B < 0)[0]; pos = {int(k): n for n, k in enumerate(ids)}; t = A[ids] / (A[ids] - B[ids]); X = V[E[ids, 0]] + (V[E[ids, 1]] - V[E[ids, 0]]) * t[:, None]; par = list(range(len(ids)))
+    def fd(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for p in o.data.polygons:
+        g = [pos[o.data.loops[i].edge_index] for i in p.loop_indices if o.data.loops[i].edge_index in pos]
+        for a in g[1:]: par[fd(a)] = fd(g[0])
+    r = np.array([fd(a) for a in range(len(ids))]); return [X[r == k] for k in np.unique(r)] if len(ids) else []
+def calm(o, weight, n=20):
+    """smooths small bumps and keeps the volume (forward and back step). weight = array per vertex or function(points) -> 0..1. Plain smoothing makes a chest shrink"""
+    V = co(o); E = np.array([e.vertices[:] for e in o.data.edges]); w = np.asarray(weight(V) if callable(weight) else weight, float)[:, None]; c = np.maximum(np.bincount(E.ravel(), minlength=len(V)), 1)[:, None]
+    for _ in range(n):
+        for f in (1., -1.04): S = np.zeros_like(V); np.add.at(S, E[:, 0], V[E[:, 1]]); np.add.at(S, E[:, 1], V[E[:, 0]]); V = V + (S / c - V) * w * f
+    put(o, V)
