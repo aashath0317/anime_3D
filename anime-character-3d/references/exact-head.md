@@ -16,12 +16,13 @@ When the user wants the head of a drawing, do not bend an older character toward
 - **Nostrils**: a real base has them, facing down. Give them depth where they are. A new hole at another place tears the skin.
 - **Neck**: two muscles run from behind the ears to the pit of the throat, with a hollow on their inner side.
 
-## Laying the lesson into an anime face
+## From the bare head to an anime head
 
-- Same method, few points: eye corners, lids, middle of the eye, brow bone, cheekbone, and fixed points all round. Everything in the face moves with one field, in every feeling.
-- With few points use `match_points(..., wide=.4)` (about .15 of chin to eyes). Without it every point pulls a small cone and the skin gets lumpy.
-- The outer corner of the eye goes in and back until the cheek lies outside it in the turned view. That gives the outline its three steps: brow, eye, cheekbone.
-- Raised brows sink into a new brow bone: lay them on the skin again in every feeling.
-- Build the hair after the skull, so it follows the new form.
+**Grow the anime head from the good bare head. Never bend an old, weaker face towards it**: its bumps and seams stay, in clay and in colour, however well the numbers fit.
+
+- Move the bare head and its eyeballs together with one soft field: `match_points(..., soft=.004, wide=.3)` with about 50 named points, most of them fixed or moved only a little.
+- What makes it young and drawn (shares of chin to eyes): eye opening about 1.7 times as high and 1.15 times as wide, mostly outwards; nose tip 5 % further back and a little higher, wings a third narrower; mouth a quarter narrower, lips thinner; chin and front of the jaw narrower by 3 %. Skull, ears, back of the jaw and neck stay.
+- Too much at the jaw looks pinched, too little skin under a bigger eye gives bags: bring the skin under the lid forward and relax it. Relax the nostrils to a hint.
+- Show it in the same clay as the bare head, from eight sides. Colours, lashes and hair only after the clay is right.
 
 Only when this head is right come anime eyes, hair and clothes.
