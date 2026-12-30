@@ -46,3 +46,11 @@
 - It leaves the tie upwards in a round arch, narrow at the tie, widest at two thirds, bends outwards once more lower down, and the end curls back.
 - Two large locks lie half sunken on the mass and give the long seams. One dark lock hangs in front of it, towards the neck. Two or three thin strands stand free with air between them and the mass.
 - **The points have different heights**: one long main point, the others clearly shorter. The taper of the main point is about a quarter of its length; shorter gives a corner like a spade, longer makes the lower half thin.
+
+## Knot, band and neck edge
+
+- **A knot is hair folded over, not a ball**: three fat loops leave the tie, go up and over and come down on the start of the tail. The middle one is the highest, the outer ones lean out about 60 degrees. Lines and lights run along each loop, never across.
+- One thin loose loop beside it, close to the knot, is enough.
+- **A wound band** of two strands lies where knot and tail meet. Lay it by rays on the tail that is really there, a little behind the loops. A band placed by guess sinks into the hair.
+- Shade the loops as one form with the light from above, or the knot is one dark blot from behind.
+- **The hair edge at the neck is one continuous piece on the skin** that ends in teeth of different width and length, each with a slow and a steep side towards the middle. Single tufts leave the straight edge of the cap visible, and equal teeth look like a comb. Add three or four loose curved hairs.
