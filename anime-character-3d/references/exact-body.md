@@ -20,6 +20,9 @@ A straight, spread hand looks like a doll. A hanging hand is relaxed:
 - The thumb hangs down in front of the palm with clear air between them. It does not stick out.
 - When an arm was posed in several turns, each joint needs exactly the same turns, every one with its own rotation. One wrong rotation tears the hand.
 - The wrist gets its own slices: no bump before it, no dent behind it.
+- Forearm and wrist are measured in **both** views, from the elbow to the hand. In the side view the arm lies in front of the body, so an automatic outline misses its back edge: read both edges on an enlarged grid. A wrist that is right from the front can still be far too thin from the side.
+- From the side the wrist is about 0.65 as wide as the palm at the knuckles, and the forearm widens steadily towards the elbow. A thin wrist makes the whole hand look slim.
+- Measure on real slices (`kit.slices`), not on the nearest points: on a coarse mesh those give widths that are too small.
 
 ## Feet
 - Flat on the floor, turned out about 14 degrees. Heel and toes are checked against the side view, not only the front.
