@@ -77,7 +77,7 @@ Do not pull the open lashes down over the eye. They stretch, get corners and loo
 
 - A boy, a man, a child: change the **space**, not single points (`kit.warp`): wider jaw, broader chin, lower eyes, longer nose. Skin, eyes, lids, mouth, teeth and ears take the same change in every shape, so nothing slides apart. Small numbers: 4 to 12 % is already another person.
 - Boy or man: thick straight brows a little closer to the eyes, short lashes without single points, no lip colour, a flat mouth line, a wider neck.
-- The line of the closed mouth goes through in the middle. If it gets thinner than half, it looks broken from afar.
+- The closed mouth is one line or two short lines with a clear gap (see "A drawn face"); a line that only gets thin in the middle looks broken.
 - **An eye shape ends before the temple** (`kit.keep_temple`): a lid that pulls the skin beside the ear leaves dark specks when the eye closes.
 - The front of the neck meets the jaw half way to the chin, or a gap shows from the side. It must stay below the floor of the mouth, or skin shows inside the open mouth.
 - Give each person an own picture for skin details (nose shade, lip). Taking over the picture of another figure brings its lips and nose along.
@@ -92,3 +92,22 @@ Measured on a slender teenager, in shares of the head's height (chin to top of t
 - Do not build a separate pipe and push it into the body. Neck, throat pit, collar bones and the slope of the shoulders belong to one surface; shirt and collar lie over it.
 - Lines: two neck muscles from behind the jaw to the pit of the throat, only their lower two thirds; collar bones from the pit outwards, thin. Shade under the jaw ends behind the jaw corner and is a soft field on the points, or its edge shows stairs.
 - Broader for a strong man, slimmer for a girl. The height stays the same.
+
+## A drawn face, not a round one
+
+A face can have the right size and still look like a doll, because its lower half is one round U. Drawn faces are built from straight and bent parts. Half widths measured on a boy, eye line 2.73 above the chin:
+
+| Height above the chin | round face | drawn face |
+|---|---|---|
+| 1.2 to 1.8 (cheek) | 1.50 to 1.69 | 1.54 to 1.74, nearly straight down |
+| .9 to 1.2 (**jaw corner**, at mouth height) | 1.35 | 1.31, here the direction changes |
+| .5 | 1.01 | .89 |
+| .35 | .85 | .69 |
+| .1 (chin) | .48 | .37 |
+
+- Cheek straight, corner, nearly straight line, small chin. `kit.jaw` does this inside `kit.warp`, so mouth and teeth follow. Do not judge by eye: measure both at the same heights, the factor is drawing divided by model.
+- **Eyes** look younger and softer when they are taller, not wider: iris a little higher than wide. About 10 % is enough.
+- **Nose from the front**: one short line on the ridge with a small shade on one side, painted on the skin. No triangle, no nostrils. The same line reads right in three-quarter view, so no extra line is needed that depends on the view.
+- **Closed mouth**: two short lines with a gap in the middle, thicker in their middle than at the ends. Below it one very small shade.
+- A boy: only one thin line under the eye, no single lower lashes; brows as thick as the upper lid line or thicker, close to the eye.
+- Check afterwards: side view unchanged, laughing, shouting and closed eyes still clean.

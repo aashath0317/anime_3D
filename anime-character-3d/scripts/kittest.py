@@ -28,5 +28,7 @@ lo = K.co(M.shell("Hair shade", [(a, -1.6, 0) for a in range(-160, 181, 40)], la
 fnv = np.zeros(len(o.data.vertices) * 3, np.float32); o.data.attributes["fn"].data.foreach_get("vector", fnv); fnv = fnv.reshape(-1, 3); zz = K.co(o); lit = lambda sun: (fnv @ np.array(sun)) > .1; ok("the shade of the hair follows the light", lit((0, -1, 0))[zz[:, 1] < -1.5].mean() > .95 and lit((0, 1, 0))[zz[:, 1] < -1.5].mean() < .05)
 h.shape_key_add(name="Basis"); s = h.shape_key_add(name="blinkL"); [setattr(p, "co", p.co - p.co.__class__((0, 0, .3))) for p in s.data]; K.keep_temple(h, 1.5, 1.8); D = np.array([(a.co - b.co).length for a, b in zip(s.data, h.data.shape_keys.key_blocks[0].data)]); x = np.abs(K.co(h)[:, 0]); ok("the lid leaves the temple alone", D[x > 1.8].max() < 1e-5 and D[x < 1.4].min() > .29)
 K.warp([h], lambda v: v * [1.1, 1, 1]); ok("a new face form reaches every shape", abs(max(p.co.x for p in s.data) - 2.64) < .02)
+fz = np.array([.1, .2, .35, .5, .7, .9, 1.2, 1.5, 1.8]); U = np.stack([[.48, .67, .85, 1.01, 1.21, 1.35, 1.50, 1.61, 1.69], -np.ones(9) * 1.6, fz], 1); want = [.37, .50, .69, .89, 1.12, 1.31, 1.54, 1.62, 1.74]; Jv = K.jaw(U, 0, 2.73, -.7, .9)[:, 0]; ok("a measured round face gets the measured drawn jaw", np.abs(Jv - want).max() < .06, np.abs(Jv - want).max().round(3))
+B_ = U + [0, 9, 0]; ok("the back of the head keeps its form", np.allclose(K.jaw(B_, 0, 2.73, -.7, .9), B_))
 print(bad, "faults, kit")
 if bad: raise SystemExit(1)

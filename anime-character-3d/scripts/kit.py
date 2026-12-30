@@ -205,6 +205,11 @@ def warp(objs, f):
     for o in objs:
         for k in (o.data.shape_keys.key_blocks if o.data.shape_keys else []): k.data.foreach_set("co", np.asarray(f(np.array([q.co[:] for q in k.data])), np.float32).ravel())
         put(o, f(co(o)))
+JAW = dict(z=[-.37, -.07, .02, .055, .13, .18, .26, .33, .42, .51, .62, 2.6], young=[.84, .82, .80, .79, .82, .875, .93, .98, 1.03, 1.015, 1., 1.])
+def jaw(v, chin, eye, front, back, factors=JAW["young"], zs=JAW["z"]):
+    """gives a round face a jaw: straight cheeks, a corner at the height of the mouth, nearly straight lines to a small chin. Heights in shares of chin -> eyes. chin, eye = heights; the change fades out between y = front (full) and back (none). Use it inside warp(), so that skin, mouth and teeth go together.
+    factors < 1 make the face narrower there: measure half widths on the drawing and on the model at the same heights, the factor is drawing / model"""
+    v = np.asarray(v, float).copy(); q = (v[:, 2] - chin) / (eye - chin); w = np.clip((back - v[:, 1]) / (back - front), 0, 1); v[:, 0] *= 1 + w * (table(zs, factors)(q) - 1); return v
 def keep_temple(face, start, end, keys=("blink", "smileEye", "eyesWide", "squint")):
     """eye shapes fade out between |x| = start and end: a lid that pulls the temple leaves dark specks beside the ear"""
     B = face.data.shape_keys.key_blocks; b = np.array([q.co[:] for q in B[0].data]); w = np.clip((end - np.abs(b[:, 0])) / (end - start), 0, 1); w = (w * w * (3 - 2 * w))[:, None]
