@@ -149,7 +149,7 @@ class ShortHair:
         return ink(mesh(name, V.reshape(-1, 3), grid(n, k) + caps(n, k), s.mat), .042, s.col, np.repeat(np.clip((t - .05) / .15, 0, 1) * np.clip(.15 + (1 - t) / .18, 0, 1), k))
 
 class HairMass:
-    """short or half-long hair as a FEW BIG GROUPS (use this before ShortHair): ONE hair that flows from the crown to the neck. The dark lower part and the light mass are the same hair in shade and in light: same thickness where they meet, no step, no drawn line there. The edge of the light ends in points, a crown whose points stand out, one or two tufts.
+    """short or half-long hair as a FEW BIG GROUPS (use this before ShortHair): ONE hair that flows from the crown to the neck. Give every part the SAME material, material("Hair", light, dark, .1, normals="fn"): only the light makes the shade, never a second hair colour. Same thickness where parts meet, no step, no drawn line there. The edge of the light ends in points, a crown whose points stand out, one or two tufts.
     parts = head and neck, centre = middle of the skull. Points are (A, z, lift[, lean]): A = way round in degrees (0 = forehead, + = the figure's left), z = real height, lift = how far the point stands off, lean = degrees it bends sideways"""
     def __init__(s, parts, centre, col=INKCOL):
         s.c = np.array(centre, float); s.col = col; T = tree(*parts); s.R = np.zeros((61, 43))
@@ -160,6 +160,9 @@ class HairMass:
                     if h is not None: s.R[i, j] = np.linalg.norm(np.array(h) - s.c); break
         bad = s.R == 0; s.R[bad] = np.median(s.R[~bad]); n = np.r_[0:60, 0]
         for _ in range(2): s.R = (np.roll(s.R[:-1], 1, 0)[n] + 2 * s.R + np.roll(s.R[:-1], -1, 0)[n]) / 4
+    def light(s, d):
+        """normals for the light: the round head, with small points along the strands, so the border of the shade is drawn like hair. The same on every part, one material for all of them"""
+        a = np.degrees(np.arctan2(d[:, 0], -d[:, 1])); return d + np.array([0, 0, 1.]) * (.06 + .13 * (1 - 2 * np.abs((a / 13 + .35 * np.sin(np.radians(a * 3))) % 2 - 1)))[:, None]
     @staticmethod
     def dir(A, el): a, e = math.radians(A), math.radians(el); return np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)])
     def radius(s, A, el): a = (np.asarray(A, float) + 180) % 360 / 6; e = (np.clip(el, -80, 87.9) + 80) / 4; i, j = np.floor(a).astype(int), np.minimum(np.floor(e).astype(int), 41); u, w = a - i, e - j; k = np.minimum(i + 1, 60); return (s.R[i, j] * (1 - w) + s.R[i, j + 1] * w) * (1 - u) + (s.R[k, j] * (1 - w) + s.R[k, j + 1] * w) * u
@@ -175,7 +178,7 @@ class HairMass:
         Q.append((T[-1][0],) + Q[0][1:]); X, E, L, S, KD = map(np.array, zip(*Q)); A = np.unique(np.r_[np.linspace(-180, 180, K, endpoint=False), X[(X >= -180) & (X < 180)]]); k = np.clip(np.searchsorted(X, A, side="right") - 1, 0, len(X) - 2); u = (A - X[k]) / (X[k + 1] - X[k]); up = KD[k] == 0; f = np.where(up, u, 1 - u) ** sharp; tp = np.where(up, k + 1, k); no = np.where(up, k, k + 1)
         el = np.radians(E[no] + (E[tp] - E[no]) * f); Ae = np.radians(A + S[tp] * f ** 1.5); lf = L[tp] * f ** 1.6; dist = np.where(up, 1 - u, u); D1 = np.stack([np.sin(Ae) * np.cos(el), -np.cos(Ae) * np.cos(el), np.sin(el)], 1); D0 = s.dir(*whorl); W = np.arccos(np.clip(D1 @ D0, -1, 1)); V, N, t_ = [], [], []; m = len(A)
         for q in np.linspace(.03, 1, n):
-            d = (np.sin((1 - q) * W) / np.sin(W))[:, None] * D0 + (np.sin(q * W) / np.sin(W))[:, None] * D1; a, e = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); r = s.radius(a, e) + np.array([thick(x) for x in e]) + lf * q ** 4.5 + relief * np.cos(dist * math.pi) * q ** 7; V.append(s.c + d * r[:, None]); N.append(d); t_.append(np.full(m, q))
+            d = (np.sin((1 - q) * W) / np.sin(W))[:, None] * D0 + (np.sin(q * W) / np.sin(W))[:, None] * D1; a, e = np.degrees(np.arctan2(d[:, 0], -d[:, 1])), np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); r = s.radius(a, e) + np.array([thick(x) for x in e]) + lf * q ** 4.5 + relief * np.cos(dist * math.pi) * q ** 7; V.append(s.c + d * r[:, None]); N.append(s.light(d)); t_.append(np.full(m, q))
         for i, g in ((n - 1, .05), (n - 5, .13), (n - 13, .13)): c = V[i] - s.c; V.append(s.c + c * (1 - g / np.linalg.norm(c, axis=1)[:, None])); N.append(N[i]); t_.append(t_[i])
         o = mesh(name, np.concatenate(V), grid(n + 3, m) + [tuple(range(m))[::-1]], mat); P = o.data.polygons
         if sum(1 if p.normal @ (p.center - Vector(s.c)) > 0 else -1 for p in P[:(n - 1) * m]) < 0: o.data.flip_normals()
@@ -189,7 +192,7 @@ class HairMass:
         for a, z0 in zip(A, np.interp(A, X, Y)):
             d = np.array([math.sin(math.radians(a)), -math.cos(math.radians(a)), 0])
             for t in np.linspace(0, 1, m): z = max(top, z0 + .25) * (1 - t) + z0 * t; h = T.ray_cast(Vector((axis[0], axis[1], z)) + Vector(d) * 99, Vector(-d))[0]; V.append(np.array(h) + d * off * (1 if t > .15 else -.4)); W.append(np.clip((t - .55) / .25, 0, 1))
-        o = mesh("Hair neck edge", V, grid(n, m, False), mat); P = o.data.polygons
+        o = mesh("Hair neck edge", V, grid(n, m, False), mat); P = o.data.polygons; d = np.array(V) - s.c; o.data.attributes.new("fn", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", s.light(d / np.linalg.norm(d, axis=1)[:, None]).astype(np.float32).ravel())
         if sum(1 if p.normal @ (p.center - Vector((axis[0], axis[1], p.center.z))) > 0 else -1 for p in P) < 0: o.data.flip_normals()
         return ink(o, line, s.col, W)
     def blade(s, P, w, mat, up=(0, 0, 1), name="Hair tuft"):

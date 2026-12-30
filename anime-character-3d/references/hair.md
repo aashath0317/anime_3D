@@ -34,11 +34,13 @@
 
 Thirty separate locks laid over each other look like roof tiles or a helmet, however good each lock is. Drawn anime hair is built the other way round:
 
-1. **It is one hair, and the dark part is its shade.** From the crown to the neck the outline is one continuous line. The lower part behind the ears is dark because the upper hair shades it, not because it is another layer:
-   - both parts have the same thickness where they meet; downwards the hair thins out evenly to the neck,
-   - behind the ears the border is only a change of colour in big points, **no black line and no step**. Otherwise the light part sits on the head like a helmet,
-   - only over the forehead, in front of the ear and at one or two points beside it does hair really hang free; there the edge gets its line and its distance.
-2. **The light ends in points.** Seven points over the forehead, one in front of each ear, about five round the back. Between the points deep notches: over the forehead they reach half way up to the crown. The points are only at the edge, the inside stays empty.
+1. **It is one hair with one colour.** From the crown to the neck the outline is one continuous line, and every part has the same material. What is dark is dark because the light does not reach it. A lower part painted dark by hand looks like a second wig, and it stays dark even when the light comes from there.
+   - Parts have the same thickness where they meet; downwards the hair thins out evenly to the neck.
+   - Behind the ears no black line and no step between parts.
+   - Only over the forehead, in front of the ear and at one or two points beside it does hair really hang free; there the edge gets its line and its distance.
+   - The shade needs normals of the round head (`fn`), not of every small groove, with small points along the strands (`light`), so its border looks like hair.
+   - Test: move the light. The shade must move with it.
+2. **The free edges end in points.** Seven points over the forehead, one in front of each ear, about five round the back. Between the points deep notches: over the forehead they reach half way up to the crown. The points are only at the edge, the inside stays empty.
 3. **A crown** over the whorl. Three or four of its points stand clearly off the outline, left and right at the widest place, one in front, one at the back. Its edge is drawn only near these points, never as a ring.
 4. **One tuft with a thick root**, perhaps a second small one at the front.
 
