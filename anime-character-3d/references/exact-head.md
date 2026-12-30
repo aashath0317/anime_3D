@@ -35,8 +35,13 @@ Only when this head is right come anime eyes, hair and clothes.
 - Take the normals for the shade from a softened copy of the head (about 26 relax steps, ears left out). The form stays, the shade gets few large, clean shapes.
 - Iris, pupil and lights are painted on the ball by their place on it, so they stay the same from every side.
 
-## The jaw line
+## Lines only where depth happens
 
-- The outline alone does not show where the face ends and the neck begins: from the side and turned, both have the same skin colour. Draw the jaw as its own black line, from under the ear lobe down to the corner of the jaw and forward to the chin.
-- Path in the side view, in shares of chin to eyes (depth behind the nose tip, height above the chin): (1.05, .59), (.99, .41), (.81, .26), (.66, .18), (.50, .12), (.32, .02).
-- It is a thin tube laid on the skin, thickest in the middle, running out at both ends, without a shadow. It keeps its place from every side, and from the front it joins the outline of the chin.
+A line means: here one form drops away or goes behind another. Do not place lines by feeling, measure the depth: `kit.depth_line(parts, path, view, width)`.
+
+- It measures how far the skin bends away beside the path. No depth, no line. Much depth, full line. So every line grows and fades by itself, and it keeps its place from every side.
+- **Small folds** (ear, lower lip, neck muscle): measure close, `reach=.1`, about .04 of chin to eyes.
+- **The edge of a big form** (jaw over neck): measure wide and one-sided, `reach=.5, least=.085, full=.15, step=True`. A round cheek bends away on both sides alike and gets no line. At the jaw one side stays and the other drops to the neck: that difference is the depth. Measured close, the jaw has none. Measured wide without `step`, cheeks get scratches or the jaw loses its line.
+- Good paths: jaw (ear lobe, corner of the jaw, chin), groove inside the ear rim, edge of the ear bowl, notch of the ear, under the lower lip, front edge of the neck muscles.
+- Real depth is not always worth a line. At the nose wings and over the upper lip lines make an anime face old and fussy, there the shade is enough. Flat cheeks and temples get none.
+- The jaw line runs, in shares of chin to eyes (depth behind the nose tip, height above the chin), through (1.05, .59), (.99, .41), (.81, .26), (.66, .18), (.50, .12), (.32, .02). Without it face and neck run into each other from the side.

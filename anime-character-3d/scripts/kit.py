@@ -247,3 +247,27 @@ def dome(v, S, c, lo=.04, hi=.30):
     for k in (1, 2, 3): z = S[:, 0] - c[2]; r = np.abs(S[:, k] - (0 if k == 1 else c[1])); a = np.arctan2(z, r); q = np.linspace(a[0], np.pi / 2, 600); y = np.interp(q, a, np.hypot(z, r)); h = np.hanning(41); T_[k] = (q, np.convolve(np.pad(y, 20, mode="edge"), h / h.sum(), "valid"))
     d = v - c; r = np.linalg.norm(d, axis=1); d = d / np.maximum(r, 1e-9)[:, None]; h = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9); el = np.arctan2(d[:, 2], h); az = np.arctan2(np.abs(d[:, 0]), -d[:, 1]); y = np.where(d[:, 1] < 0, np.interp(el, *T_[2]), np.interp(el, *T_[3])); t = ((np.abs(d[:, 0]) / h / np.interp(el, *T_[1])) ** 2 + (np.abs(d[:, 1]) / h / y) ** 2) ** -.5
     g = (el > lo) & (el < hi) & (r > .6 * t); q = np.linspace(0, np.pi, 91); a = np.r_[az[g], -az[g], 2 * np.pi - az[g]]; W = np.exp(-((q[:, None] - a[None]) / .13) ** 2); m = (W * np.tile(r[g] / t[g], 3)).sum(1) / W.sum(1); t = t * (1 + (np.interp(az, q, m) - 1) * (1 - st(el, .15, 1.2))); return v + d * ((t - r) * st(el, lo, hi) * st(r / t, .5, .7))[:, None]
+
+
+def depth_line(parts, P, view, width, mat=None, reach=.1, full=.035, least=.006, name="Depth line", ends=.15, n=120, mirror=True, step=False):
+    """a drawn line only where depth happens. step = True for the edge of a big form (jaw over neck): counts only how much more the skin drops on one side than on the other, a round cheek drops the same on both and gets no line. P = path on the skin, seen from the front (x, z) or from the side (y, z). Beside the path, at the distance reach, it measures how far the skin drops or rises against the skin on the path (the bend of the form). No line under least, full width from full on, so the line grows and fades with the depth. Lies on the skin, throws no shadow, same from every side. Returns (objects, depth along the path)"""
+    T = tree(*parts); P = np.asarray(P, float); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; q = np.linspace(0, l[-1], n); g = np.hanning(19); g /= g.sum(); sm = lambda x: np.convolve(np.pad(x, 9, mode="reflect", reflect_type="odd"), g, "valid"); C = np.stack([sm(np.interp(q, l, P[:, i])) for i in (0, 1)], 1); X, N = [], []
+    for a, z in C:
+        h = T.ray_cast(Vector((a, -99, z)), Vector((0, 1, 0))) if view == "front" else T.ray_cast(Vector((99, a, z)), Vector((-1, 0, 0)))
+        if h[0] is None:
+            if not X: continue
+            h = T.find_nearest(X[-1])
+        X.append(h[0]); N.append(h[1])
+    X, N = np.array(X), np.array(N); X, N = (np.stack([sm(A[:, i]) for i in range(3)], 1) for A in (X, N)); N /= np.linalg.norm(N, axis=1)[:, None]; m = len(X); tg = np.gradient(X, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]; B = np.cross(tg, N); dep = np.zeros(m)
+    for i in range(m):
+        h = []
+        for s in (1, -1):
+            k = T.ray_cast(Vector(X[i] + s * B[i] * reach + N[i] * reach * 1.5), Vector(-N[i]))[0]; h.append(-reach * 1.5 if k is None else float((np.array(k) - X[i]) @ N[i]))
+        dep[i] = abs(h[0] - h[1]) if step else max(abs(h[0]), abs(h[1]))
+    dep = np.maximum(0, sm(dep)); t = np.linspace(0, 1, m); r = width / 2 * np.clip((dep - least) / (full - least), 0, 1) ** .7 * np.clip(t / ends, 0, 1) * np.clip((1 - t) / ends, 0, 1); out = []; a = np.linspace(0, 2 * np.pi, 9)[:-1]
+    if r.max() < width * .06: return out, dep
+    r = np.maximum(r, 1e-5)
+    for s in ((1, -1) if mirror else (1,)):
+        V = (X[:, None] + N[:, None] * (width * .1 + r[:, None, None] * np.sin(a)[None, :, None]) + B[:, None] * (r[:, None, None] * np.cos(a)[None, :, None])).reshape(-1, 3) * [s, 1, 1]; me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in V], [], [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j) for i in range(m - 1) for j in range(8)]); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; out.append(o)
+        if mat: me.materials.append(mat)
+    return out, dep
