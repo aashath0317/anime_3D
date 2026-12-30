@@ -1,5 +1,21 @@
 # Hair
 
+
+## Tied hair has two flows (best way, front, side and back right together)
+
+1. **Combed hair** runs from the hairline to the tie. **Front hair** falls from the crown into fringe and side locks and lies over it. A cap with a sheet on top never looks right: it has an edge at the temple and is bald in grey.
+2. Read the outer form first: half width on the front picture, front and back depth on the side picture, every half unit of height. All strands lie on this one form, so every view keeps its outline.
+3. Then read notches and points. A strand is notch - point - notch. Fringe: 8 to 10 broad strands with long swept points, 5 or 6 thin ones under the gaps, **one** big open gap, one point between the eyes.
+4. The upper half is calm: strands show only towards their points. Lines up to the crown look like an umbrella.
+5. Side locks need depth from the front too, not only width from the side: three or four behind each other, from the cheek to the outer edge, otherwise the ears show and the locks look like strings.
+6. Hairline: keep clear of the ear, end on the skin, small uneven tufts at the neck.
+7. The front hair throws no shadow on the face.
+8. Light: groups of 2 to 4 thin streaks of different length at one height. Single diamonds look like stickers.
+
+Tool: `kit.TiedHair` (`combed`, `strand`).
+
+## More rules
+
 - Order: smooth cap on the skull -> crown under the fringe -> fringe -> side strands -> ponytail with tie and knot -> nape.
 - Fringe: 5 to 8 large closed strands with clean points. Each strand is one closed form; two flat sheets or automatic outlines break at the tips.
 - Ponytail: one broad main strand, two edge strands, two inner layers, one or two own tips, two thin wisps. It leaves the tie upwards, swings away from the head, is widest at two thirds and ends in few points.
