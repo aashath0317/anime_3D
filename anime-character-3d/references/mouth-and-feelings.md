@@ -55,3 +55,13 @@ Knowledge used in our own words from the drawing guides on animeoutline.com (mou
 - **Lip shade:** a soft darker band above the upper lip and a lighter one on the lower lip, thin at both ends, laid on the skin of each mouth shape.
 - An outline across the cheek beside an open mouth is right for front and three-quarter, and wrong from the side: leave it out there.
 - Pictures made by AI are right from one angle only. Take single ideas from them (shade, line), never the whole mouth; judge the form from front, three-quarter and side.
+
+## The look at rest: brows and upper lash
+
+The character of a face sits in about ten pixels round the eyes. Lay a grid over the front picture and over the model at the same scale before changing anything.
+
+- **Brow**: nearly one straight slope. Strict = the inner end is low and close to the lid fold, the outer half stays calm. An inner end that bends down like a hook looks worried.
+- **Upper lash covers the top of the iris.** Skin between lash and iris makes a wide, surprised eye.
+- **The light spot in the iris stays whole** below the lash. A lash that cuts it, or a flat brow over a half covered iris, looks sleepy.
+- Small second points at the outer and inner end of the lash give it life.
+- Check front, 35 degrees and side together: the slope of a brow looks steeper on the far side.
