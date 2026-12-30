@@ -210,6 +210,26 @@ def jaw(v, chin, eye, front, back, factors=JAW["young"], zs=JAW["z"]):
     """gives a round face a jaw: straight cheeks, a corner at the height of the mouth, nearly straight lines to a small chin. Heights in shares of chin -> eyes. chin, eye = heights; the change fades out between y = front (full) and back (none). Use it inside warp(), so that skin, mouth and teeth go together.
     factors < 1 make the face narrower there: measure half widths on the drawing and on the model at the same heights, the factor is drawing / model"""
     v = np.asarray(v, float).copy(); q = (v[:, 2] - chin) / (eye - chin); w = np.clip((back - v[:, 1]) / (back - front), 0, 1); v[:, 0] *= 1 + w * (table(zs, factors)(q) - 1); return v
+# form lines of a bare head, read from a drawing with lines on the surface. Shares of the height chin -> eyes, depth 0 = tip of the nose: height, middle line, front/side border (half width, depth)
+FORM = np.array([[.24, -2.35, .64, -1.73], [.44, -2.36, .77, -1.67], [.64, -2.35, .90, -1.63], [.84, -2.51, 1.0, -1.61], [1.04, -2.49, 1.07, -1.61], [1.23, -2.63, 1.13, -1.63], [1.43, -2.59, 1.19, -1.64], [1.63, -2.91, 1.25, -1.63], [1.83, -2.99, 1.33, -1.59], [2.03, -2.85, 1.45, -1.44], [2.23, -2.70, 1.56, -1.24], [2.43, -2.58, 1.63, -1.10], [2.63, -2.48, 1.65, -1.05], [2.83, -2.45, 1.66, -1.09], [3.03, -2.50, 1.64, -1.18], [3.22, -2.55, 1.60, -1.31], [3.42, -2.55, 1.54, -1.45], [3.62, -2.52, 1.51, -1.46], [3.82, -2.48, 1.52, -1.38], [4.02, -2.43, 1.55, -1.25]]); FORM = np.stack([FORM[:, 0] / 2.73, (FORM[:, 1] + 3) / 2.73, FORM[:, 2] / 2.73, (FORM[:, 3] + 3) / 2.73], 1)
+def form_error(face, chin, eye, nose, col=2):
+    """how far the face stands in front of (-) or behind (+) the lines at the border of front and side, per height, in shares of chin -> eyes. nan = no surface there. col=0: the same on the middle line"""
+    T, u = tree(face), eye - chin; out = []
+    for z, ym, x, y in FORM: h = T.ray_cast(Vector((0 if col == 0 else x * u, -99, chin + z * u)), Vector((0, 1, 0)))[0]; out.append((z, np.nan if h is None else (h.y - nose) / u - (ym if col == 0 else y)))
+    return np.array(out)
+def to_form(face, parts, chin, eye, nose, back):
+    """bends a flat face back to the lines: nothing on the middle line, most at the border of front and side, nothing behind y = back. The front outline does not change. parts = everything that sits in the face (eyes, lids, mouth, teeth, ears) goes with it, in every shape"""
+    e = form_error(face, chin, eye, nose); ok_ = ~np.isnan(e[:, 1]); u = eye - chin; z = e[ok_, 0]; d = -e[ok_, 1]; D = table(np.r_[z[0] - .3, z, z[-1] + .35], np.r_[0, d, 0]); X = table(np.r_[z[0] - .3, FORM[:, 0][ok_], z[-1] + .35], np.r_[FORM[ok_, 2][0], FORM[ok_, 2], FORM[ok_, 2][-1]])
+    def f(v): v = np.asarray(v, float).copy(); q = (v[:, 2] - chin) / u; a = np.abs(v[:, 0]) / u / X(q); w = np.clip((back - v[:, 1]) / (back - nose) * 2.4, 0, 1); v[:, 1] += D(q) * u * np.where(a < 1, a ** 2, 1 + .15 * np.clip(a - 1, 0, 1)) * w * w * (3 - 2 * w); return v
+    warp([face] + [p for p in parts if p is not face], f); return form_error(face, chin, eye, nose)
+def form_lines(face, chin, eye, nose, r=.02, mid=0.):
+    """draws the lines on the bare head to look at it: red middle line, blue rings, orange border of front and side. mid = y of the middle of the head. Compare front, 35 degrees and side with a drawing"""
+    T, u = tree(face), eye - chin; hit = lambda p, d: T.ray_cast(Vector(p) - Vector(d) * 99, Vector(d))[0]; ring = lambda a, z: hit((0, mid, chin + z * u), (-math.sin(a), math.cos(a), 0)); L = [("red", (.75, .05, .06), [ring(0, z) for z in np.linspace(.02, 1.9, 120)])]
+    L += [("blue", (.1, .15, .8), [ring(a, z) for a in np.linspace(-1.5, 1.5, 100)]) for z in (.11, .37, .6, .81, 1., 1.19, 1.37, 1.57)]; L += [("orange", (.95, .42, .05), [hit((s * np.interp(z, FORM[:, 0], FORM[:, 2]) * u, 0, chin + z * u), (0, 1, 0)) for z in np.linspace(FORM[0, 0], FORM[-1, 0], 80)]) for s in (-1, 1)]; o = []
+    for n, c, P in L:
+        P = [np.array(p) for p in P if p is not None]
+        if len(P) > 5: m = bpy.data.materials.get("Form " + n) or material("Form " + n, "#%02X%02X%02X" % tuple(int(q ** (1 / 2.2) * 255) for q in c)); m.diffuse_color = (*c, 1); o.append(tube("Form line " + n, P, lambda t: r, m, 6, len(P), up=(.31, .22, .92)))
+    return o
 def keep_temple(face, start, end, keys=("blink", "smileEye", "eyesWide", "squint")):
     """eye shapes fade out between |x| = start and end: a lid that pulls the temple leaves dark specks beside the ear"""
     B = face.data.shape_keys.key_blocks; b = np.array([q.co[:] for q in B[0].data]); w = np.clip((end - np.abs(b[:, 0])) / (end - start), 0, 1); w = (w * w * (3 - 2 * w))[:, None]
