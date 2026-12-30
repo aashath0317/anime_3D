@@ -40,9 +40,12 @@ Thirty separate locks laid over each other look like roof tiles or a helmet, how
 4. **One tuft with a thick root**, perhaps a second small one at the front.
 
 - The points stand out at **different heights**: crown, side above the ear, back of the head. That makes the outline alive; the inside hardly matters.
-- Full blades (`sharp` .7 to .9) that lean a few degrees sideways, wide and narrow ones mixed. Straight equal triangles look like a paper crown.
+- **The fringe has a parting**, a little beside the middle. Blades left of it lean left, right of it lean right. Each blade has one steep and one slanted side: put the notch close to one of the two points (`gaps`). Wide and narrow blades and high and low notches alternate. Straight equal triangles look like a paper crown.
+- The points beside and behind the ears curl outwards only in their last fifth, otherwise their ends look cut off from the front.
+- The mass is thickest at the height of the temples, or the head looks narrow under the crown.
+- **The neck needs its own edge** (`neck_edge`): the shell ends straight and without a drawn line above the neck, one piece on the skin carries the teeth. A shell that is measured from the middle of the head frays there.
 - Inside only 8 to 10 short lines that follow the hair, and a broken row of small lights, not a closed ring.
-- Relief between the groups very low (about 1 % of the head's width). More of it makes the outline draw a line in every groove.
+- Relief between the groups very low (about 1 % of the head's width) and only near the edge. Otherwise the outline draws a line through the whole hair in every groove.
 - Build it on the finished head form. Outlines of an open shell can be inside out: check that the faces look outwards.
 - `kit.ShortHair` (single locks) stays useful for one or two extra strands over the mass.
 
