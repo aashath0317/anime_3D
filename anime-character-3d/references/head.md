@@ -81,3 +81,10 @@ Do not pull the open lashes down over the eye. They stretch, get corners and loo
 - **An eye shape ends before the temple** (`kit.keep_temple`): a lid that pulls the skin beside the ear leaves dark specks when the eye closes.
 - The front of the neck meets the jaw half way to the chin, or a gap shows from the side. It must stay below the floor of the mouth, or skin shows inside the open mouth.
 - Give each person an own picture for skin details (nose shade, lip). Taking over the picture of another figure brings its lips and nose along.
+
+## The neck is no pipe
+
+- It **leans forward** from the shoulders to the head: its base stands further back than its top. A neck that stands upright looks like a doll's.
+- Width from the front about 55 to 60 % of the face, for a boy or man more than for a woman. Narrowest a little above the collar, a little wider under the skull. A strong flare at the top looks like a vase.
+- Downwards it runs out into the shoulder muscles, more at the back than in front.
+- Two thin lines from behind the jaw to the pit of the throat, and skin visible above the shirt: without them the head sits on the collar.

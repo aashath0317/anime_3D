@@ -39,3 +39,13 @@ Order from inside to outside: body, shirt, trousers, coat, lapels, scarf, sash, 
 - Ribbed collar, cuffs and hem are bands of their own that bulge a little, with thin lines all round.
 - Trousers: hips and both legs one cloth, smoothed strongly at the crotch, or dark dents stay there. Folds only at knee and hem. The hem ends in a plain closed edge that sinks over the shoe.
 - Trainers: upper, white middle sole, coloured sole; the foot turned outwards about 17 degrees, the toe lifted a little.
+
+## There is a body inside the clothes
+
+Clothes built as boxes and tubes make a puppet. Put these forms into the numbers of the sections before any fold:
+
+- **Torso from the side is an S**: the chest is furthest forward at the height of the armpits, the shoulder blades are furthest back a little higher, the back is hollow at the waist, the seat goes back again. A torso with the same depth everywhere looks like a barrel.
+- **From the front**: a slope from the neck to the shoulder point, widest just below it, narrower at the waist. The arm starts lower than the shoulder line, or the shoulder gets a bump.
+- **Leg**: full thigh, narrow knee, calf, narrow ankle. From the side the knee is in front, the calf bulges backwards and the ankle stands behind the knee. Straight tubes are the first thing a viewer calls wrong.
+- Upper arm and forearm are nearly equally thick in a jacket, the sleeve gathers above the cuff.
+- Check the body in grey from the side first: that view shows a box at once.
