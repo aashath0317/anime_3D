@@ -25,3 +25,14 @@ Front view and side view of the same head, same scale: the front gives the half 
 - Do not guess the direction of a correction from one turned picture. In one test the guess was to push the cheekbone forward; the lines showed that it had to go back.
 - Do not squeeze the eyes to make room in the turned view: iris and lashes get out of shape. First the head, then an eye that fits into it.
 - Middle line right, front outline right, turned view wrong = depth between them is wrong.
+
+## Clean ink on a finished head
+
+- **One line weight** for face, hair and cloth (about .013 of the distance eye line to chin). Different weights make the face look pale and the hair heavy.
+- **Every line has one source.** Outline shell or drawn line, never both at the same place: a drawn chin beside the shell gives a double chin line, a drawn crease on a scarf doubles the edge of the roll.
+- **Jaw**: `kit.edge_line` puts the line on the real edge of the jaw. From the front it is the outline, turned it runs along the ridge towards the ear and fades before the earlobe.
+- **Creases make sparks**: the shell pokes through at nostrils, mouth corners and eyelids. Over the lips let it run on a smoothed copy of the skin, leave it out at the two mouth corners, sink it softly inside the eye opening and at the nostrils. Too wide a sunk area makes thin extra lines and gaps in the profile.
+- **Lower lash line** lies on the edge of the lid, never inside the white.
+- **Folds of cloth**: smooth the middle line of every drawn fold, lay it back on the cloth, make it thin at both ends. Shade comes from the light on calmed normals, painted masks have ragged edges.
+- **Shadow of the head**: a calm copy just inside the head throws it (jaw on neck). The real nose and lids would throw blots on the face.
+- Check close up: face from the front, at 28 degrees and from the side, the ear, the scarf. At the size of the whole head these faults cannot be seen.

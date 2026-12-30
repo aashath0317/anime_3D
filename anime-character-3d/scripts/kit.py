@@ -403,3 +403,11 @@ def calm_face_light(o, centre, where, squash=(.5, 1, .5), up=.35, attribute="fn"
     if attribute: (o.data.attributes.get(attribute) or o.data.attributes.new(attribute, "FLOAT_VECTOR", "POINT")).data.foreach_set("vector", n.astype(np.float32).ravel())      # material(..., normals=attribute); the skin keeps its true normals
     else: o.data.normals_split_custom_set_from_vertices([tuple(q) for q in n])
     return n
+def edge_line(o, centre, start=-90., end=-34., width=.046, mat=None, inside=None, calm=70, name="Jaw line", n=110):
+    """a drawn line on the real edge of a form (jaw), so it falls together with the outline from the front and stays on the ridge from every other side: never a second line beside the outline. centre = (x, z) of the bow, angles in degrees in the front view (-90 = straight down, the chin), inside = mask function of the points (face without neck and ears). Mirrored at x = 0, thin at both ends, throws no shadow"""
+    v = co(o); m = (v[:, 0] > -.01) & (np.ones(len(v), bool) if inside is None else np.asarray(inside(v), bool)); v = v[m]; c = np.asarray(centre, float); P = []
+    for a in np.radians(np.linspace(start, end, n)): d = np.array([math.cos(a), math.sin(a)]); q = (v[:, [0, 2]] - c) @ d; P.append(v[q > q.max() - .006].mean(0))
+    P = np.array(P); P[0, 0] = 0
+    for _ in range(calm): e = np.r_[[P[1] * [-1, 1, 1]], P, [2 * P[-1] - P[-2]]]; P = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
+    d = P[:, [0, 2]] - c; d /= np.linalg.norm(d, axis=1)[:, None]; P[:, [0, 2]] += d * width * .5; L = np.r_[P[::-1] * [-1, 1, 1], P[1:]]; t = np.abs(np.linspace(-1, 1, len(L))); r = width * .52 * np.interp(t, [0, .25, .6, .85, 1], [1.05, 1.15, 1., .5, .02]); g = np.gradient(L, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; s = np.cross(g, [0, -1, 0]); s /= np.linalg.norm(s, axis=1)[:, None]; w = np.cross(s, g); a = np.linspace(0, 2 * np.pi, 9)[:-1]
+    x = mesh(name, (L[:, None] + s[:, None] * (np.cos(a)[None] * r[:, None])[..., None] + w[:, None] * (np.sin(a)[None] * r[:, None])[..., None]).reshape(-1, 3), grid(len(L), 8), mat or inkmat()); x.visible_shadow = False; return x
