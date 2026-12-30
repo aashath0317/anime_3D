@@ -12,7 +12,11 @@
 7. The front hair throws no shadow on the face.
 8. Light: groups of 2 to 4 thin streaks of different length at one height. Single diamonds look like stickers.
 
-Tool: `kit.TiedHair` (`combed`, `strand`).
+9. **The ponytail is one swing.** Its strands start at the tie, go over the top and fall. A tail that starts at a second band under a knot looks like a cap on a tube. Give it a middle line with thickness and width, full right after the bend (half thickness about .7), and points at very different heights, most of them behind the shoulder.
+10. **Loops of the knot are small and lie beside the swing**, lower than its top. Two loops higher than the middle look like ears from the front. No daylight between knot and head: put a dark core there.
+11. Pictures of a knot contradict each other (loops and band from behind, a plain arch from the side). Take the version that two of three pictures show.
+
+Tool: `kit.TiedHair` (`combed`, `strand`, `swing`).
 
 ## More rules
 
