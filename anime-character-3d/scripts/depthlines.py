@@ -1,0 +1,171 @@
+"""Lines from depth: the render measures how deep everything lies and draws the ink itself. No line is searched or placed by hand.
+Edge = the depth jumps. Fold = the surface sinks in. Jaw = the skin turns away and the neck lies behind it. More depth, thicker line; no depth, no line.
+The face is drawn, not measured: eyes, brows, mouth and nostrils stay drawn parts, depth lines there make a face old.
+
+1) blender -b figure.blend --python-exit-code 1 -P depthlines.py -- measure OUT [options]      colour picture without lines + measured picture for each view
+2) python depthlines.py draw OUT [--style=thin|normal|few] [--back=D4D9DD]                      needs: pip install numpy opencv-python scikit-image
+3) python depthlines.py test                                                                    checks the rules on simple shapes
+
+options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 (pixels)   --head=Head
+  --unit=1       size of one unit in the scene; the distance from chin to eye line is 2.73 units, chin at the origin, face looks along -Y
+  --remove=...   names (beginnings, comma) of old hand lines and outline shells that are taken out; a name ending with * at the front (*outline) counts from the end
+  --drawn=...    names of flat drawn parts (eyes, brows, mouth, seams, light spots): visible, but not measured. A sewn seam has no depth, so mark it once on the cloth
+  --hair=Hair    beginning of the material names of hair: strands that only touch get no line      --crown=NAME  top of the hair, has no edge against other hair
+  --rig=NAME     empty that carries the lights and turns with the camera      --ear=1.45,-.08,.95,1.6,3.1  box of the ear: |x| over, y from, to, z from, to
+Nothing is saved into the .blend file."""
+import sys,math,json,os,glob
+import numpy as np
+try: import bpy
+except ImportError: bpy=None
+STYLES=dict(thin=dict(width=.032,hi=1.9,lo=.95,least=.40,step=.09),normal=dict(width=.050,hi=1.9,lo=.95,least=.40,step=.09),few=dict(width=.046,hi=3.4,lo=1.5,least=.75,step=.09)); S=STYLES["thin"]
+A=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]; O=dict(x[2:].split("=",1) for x in A if x.startswith("--") and "=" in x); INK=np.array([10,12,20.])
+
+if bpy is None:
+    import cv2
+    from skimage.morphology import skeletonize
+    def sh(a,dx,dy): return np.roll(a,(dy,dx),(0,1))
+    def strokes(e,k,u,edge,gap=.45,least=.40,grow=.30):
+        """thin marks -> pen strokes: traced, joined over small gaps, smoothed, thin at a free end, full where they grow out of an edge"""
+        s=skeletonize(cv2.dilate(e.astype(np.uint8),np.ones((3,3),np.uint8))>0); P=set(zip(*np.where(s))); nb=lambda p:[(p[0]+a,p[1]+b) for a,b in ((0,1),(1,0),(0,-1),(-1,0),(1,1),(1,-1),(-1,1),(-1,-1)) if (p[0]+a,p[1]+b) in P]; L=[]; deg={p:len(nb(p)) for p in P}
+        for st in sorted(P,key=lambda p:deg[p]!=1):
+            if st not in P: continue
+            c=[st]; P.discard(st)
+            while True:
+                q=nb(c[-1])
+                if not q: break
+                if len(c)>4: d=np.subtract(c[-1],c[-min(len(c),9)]); q.sort(key=lambda z:-np.dot(np.subtract(z,c[-1]),d)/np.linalg.norm(np.subtract(z,c[-1])))
+                c.append(q[0]); P.discard(q[0]); [P.discard(z) for z in q[1:]]
+            if len(c)>5: L.append(np.array(c,float)[:,::-1])
+        L=[l[2:-2] if len(l)>14 else l for l in L]; m=max(4,int(.18*u)); end=lambda l,t:(l[0],l[0]-l[min(m,len(l)-1)]) if t==0 else (l[-1],l[-1]-l[-min(m,len(l)-1)-1])
+        while True:                                                # join pieces of one fold
+            best=None
+            for i in range(len(L)):
+                for j in range(i+1,len(L)):
+                    for a_ in (0,1):
+                        for b_ in (0,1):
+                            p,d=end(L[i],a_); q,f=end(L[j],b_); g=q-p; n=np.hypot(*g)
+                            if n>gap*u: continue
+                            d=d/(np.hypot(*d)+1e-6); f=f/(np.hypot(*f)+1e-6); g_=g/(n+1e-6)
+                            if d@f<-.75 and (n<.06*u or (d@g_>.75 and -f@g_>.75)) and (best is None or n<best[0]): best=(n,i,j,a_,b_)
+            if best is None: break
+            _,i,j,a_,b_=best; x=L[i] if a_ else L[i][::-1]; y=L[j][::-1] if b_ else L[j]; L=[l for t,l in enumerate(L) if t not in (i,j)]+[np.r_[x,y]]
+        C=np.zeros(e.shape,np.uint8); H,V=e.shape
+        for l in L:
+            t=np.r_[0,np.cumsum(np.hypot(*np.diff(l,axis=0).T))]; T=t[-1]
+            if T<least*u: continue
+            n=max(24,int(T/1.5)); t2=np.linspace(0,T,n); l=np.stack([np.interp(t2,t,l[:,i]) for i in (0,1)],1); sg=min(.13*u,T*.12)/(T/n); w=int(3*sg)+1; g=np.exp(-np.arange(-w,w+1)**2/2/sg**2); g/=g.sum(); sm=lambda x:np.convolve(np.pad(x,w,mode="reflect",reflect_type="odd"),g,"valid") if w<n else x; l=np.stack([sm(l[:,0]),sm(l[:,1])],1); val=[k[int(np.clip(y,0,H-1)),int(np.clip(x,0,V-1))] for x,y in l[2:-2]]; W0=S["width"]*u*np.clip(.16+(np.percentile(val,70)-.7)/3.2,.2,.72); free=[1,1]
+            for z in (0,1):                                        # a fold that starts at an edge grows out of it
+                p,d=end(l,z); d=d/(np.hypot(*d)+1e-6)
+                for r in np.arange(0,grow*u,1.):
+                    x,y=(p+d*r).astype(int)
+                    if not (0<=x<V and 0<=y<H): break
+                    if edge[y,x]: free[z]=0; ext=p+d*np.linspace(1,max(r,2),max(2,int(r)))[:,None]; l=np.r_[ext[::-1],l] if z==0 else np.r_[l,ext]; break
+            t=np.linspace(0,1,len(l)); f=(np.clip(t/.38,0,1) if free[0] else 1.)*(np.clip((1-t)/.38,0,1) if free[1] else 1.); rad=np.maximum(W0*.5*(f*np.ones(len(l)))**.75,.35)
+            for (x,y),q in zip(l,rad): cv2.circle(C,(int(round(x*16)),int(round(y*16))),max(1,int(round(q*16))),255,-1,cv2.LINE_AA,4)
+        return C/255.
+    def lines(d,pid,zone,u):
+        """d = depth in units (chin to eye line = 2.73), pid = part number (0 nothing, 1 head, 300 crown of the hair, more = hair), zone on the head (0 face, 1 turned away and neck, -1 ear), u = pixels per unit. Returns how much ink lies on every pixel, 0..1"""
+        pid=pid.astype(int).copy(); solid=pid>0; d=np.where(solid,d,130.)
+        # 1. jumps: a neighbour lies further back than the straight continuation of this surface
+        J=np.zeros_like(d); Jo=J.copy(); part=np.zeros(d.shape,bool)
+        for dx,dy in ((1,0),(0,1),(1,1),(1,-1)):
+            for s in (1,-1):
+                a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
+        quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
+        W=np.zeros_like(d)
+        e=(J>.035)|part; n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
+        if not e.any(): e[0,0]=True                            # a close-up without any edge still has folds
+        q,lab=cv2.distanceTransformWithLabels((~e).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); val=np.zeros(lab.max()+1,np.float32); thin=np.ones_like(d)                                    # a thin hair gets a thin line, never thicker than half of itself
+        for p_ in np.unique(pid[e]):
+            if p_<300: continue
+            o_=pid==p_; ys=np.where(o_.any(1))[0]; xs=np.where(o_.any(0))[0]; c_=np.s_[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]; m_=int(.10*u); t_=cv2.dilate(np.where(o_[c_],q[c_],0).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*m_+1,2*m_+1))); thin[c_]=np.where(o_[c_],np.clip(t_/(.085*u),.28,1),thin[c_])
+        val[lab[e]]=np.interp(J[e],(.035,.07,.14,.30),(.45,.62,.80,1.))*thin[e]; w=cv2.GaussianBlur(val[lab],(0,0),.06*u); f=cv2.GaussianBlur(S["width"]*w*u*.5-q,(0,0),max(.012*u,.8)); W=np.clip(f+.5,0,1)          # one width that changes softly, and no staircase
+        # jaw: the border where the skin turns under, with the neck lying behind it. How far behind is measured below the line; no depth, no line
+        un=(pid==1)&(zone>.5); up=(pid==1)&~un&(zone>-.5); e=un&(sh(up,1,0)|sh(up,-1,0)|sh(up,0,1)|sh(up,0,-1)); step=np.zeros_like(d); Y,X=np.mgrid[:d.shape[0],:d.shape[1]].astype(np.float32); at=lambda f,px,py:cv2.remap(f.astype(np.float32),X+px.astype(np.float32),Y+py.astype(np.float32),cv2.INTER_LINEAR)
+        z_=cv2.GaussianBlur(np.where(pid==1,np.clip(zone,0,1),.5).astype(np.float32),(0,0),.05*u); gx=cv2.Sobel(z_,cv2.CV_32F,1,0); gy=cv2.Sobel(z_,cv2.CV_32F,0,1); l_=np.hypot(gx,gy)+1e-9; gx/=l_; gy/=l_; skin=(pid==1).astype(np.float32); d0=(d-100).astype(np.float32)
+        for r_ in (.12,.2,.3,.4,.5):                              # how far the skin behind lies deeper than this form would go on by itself
+            r=r_*u; ahead=at(d0,gx*r,gy*r); behind=at(d0,-gx*r,-gy*r); ok_=(at(skin,gx*r,gy*r)>.99)&(at(skin,-gx*r,-gy*r)>.99); step=np.maximum(step,np.where(ok_,ahead-d0-np.maximum(d0-behind,0),0))
+        big=cv2.distanceTransform((J<=.12).astype(np.uint8),cv2.DIST_L2,5); ear_=cv2.distanceTransform((~((pid==1)&(zone<-.5))).astype(np.uint8),cv2.DIST_L2,5); e&=(step>S["step"])&(big>S["width"]*u*1.3)&(ear_>.12*u); n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(e.astype(np.uint8),np.ones((5,5),np.uint8)),connectivity=8); e&=(st[:,2:4].max(1)>=.4*u)[l]
+        if e.any(): W=np.maximum(W,strokes(e,1.2+cv2.dilate(np.where(e,step,0).astype(np.float32),np.ones((9,9),np.uint8))*3.5,u,edge,grow=.80))
+        # 2. valleys inside one surface: folds
+        sg=max(.055*u,2.); near=cv2.dilate(((J>.035)|part|~solid).astype(np.uint8),np.ones((3,3),np.uint8)); ok=1.-near; G=lambda a:cv2.GaussianBlur(a.astype(np.float32),(0,0),sg); c=np.where(solid,d,0); base=d[solid].min(); g=G((c-base)*ok)/np.maximum(G(ok),1e-3)
+        far=cv2.distanceTransform((near==0).astype(np.uint8),cv2.DIST_L2,5)>2.2*sg
+        gx=cv2.Sobel(g,cv2.CV_32F,1,0,ksize=3)/8*u; gy=cv2.Sobel(g,cv2.CV_32F,0,1,ksize=3)/8*u; xx=cv2.Sobel(gx,cv2.CV_32F,1,0,ksize=3)/8*u; yy=cv2.Sobel(gy,cv2.CV_32F,0,1,ksize=3)/8*u; xy=cv2.Sobel(gx,cv2.CV_32F,0,1,ksize=3)/8*u
+        tr=(xx+yy)/2; dt=np.sqrt(((xx-yy)/2)**2+xy**2); k=-(tr-dt); a=.5*np.arctan2(2*xy,xx-yy)+np.pi/2; nx,ny=np.cos(a),np.sin(a); Y,X=np.mgrid[:d.shape[0],:d.shape[1]].astype(np.float32); at=lambda f,s:cv2.remap(f,X+(nx*s).astype(np.float32),Y+(ny*s).astype(np.float32),cv2.INTER_LINEAR)
+        k=(k/(1+gx**2+gy**2)**1.5).astype(np.float32); ridge=(k>=at(k,1.2))&(k>at(k,-1.2))&far&solid&~quiet; hi,lo=ridge&(k>S["hi"]),ridge&(k>S["lo"])
+        n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(lo.astype(np.uint8),np.ones((2,2),np.uint8)),connectivity=8); keep=np.zeros(n,bool); keep[np.unique(l[hi])]=True; keep[0]=False; keep&=st[:,4]>=.45*u*2; keep&=st[:,2:4].max(1)>=.3*u; e=lo&keep[l]
+        W=np.maximum(W,strokes(e,k,u,edge,least=S["least"]))
+        return W
+
+    def unpack(m): c=m[...,1]; pid=np.rint(c/4).astype(int); return (m[...,2]+m[...,0])/16,pid,np.where(pid==1,c-4,0)
+    def draw(out):
+        from concurrent.futures import ThreadPoolExecutor
+        global S
+        S=STYLES[O.get("style","thin")]; h=O.get("back","D4D9DD"); bg=np.array([int(h[i:i+2],16) for i in (4,2,0)],float); info=json.load(open(os.path.join(out,"views.json")))
+        def one(k):
+            W=cv2.resize(lines(*unpack(np.load(os.path.join(out,f"measure {k}.npy"))),info[k]*2),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]; b=cv2.imdecode(np.fromfile(os.path.join(out,f"colour {k}.png"),np.uint8),-1).astype(np.float32); a=b[...,3:]/255; f=b[...,:3]*a*(1-W)+INK*W; al=1-(1-a)*(1-W)
+            for n,p in (("lines",f+bg*(1-al)),("clear",np.dstack([f/np.maximum(al,1e-3),al*255])),("ink only",np.repeat(255*(1-W),3,2))): cv2.imencode(".png",np.clip(p,0,255).astype(np.uint8))[1].tofile(os.path.join(out,f"{n} {k}.png"))
+            print("DRAWN",k)
+        with ThreadPoolExecutor(3) as p: list(p.map(one,info))
+    def test():
+        bad=[]; u=100.; n=600; Y,X=np.mgrid[:n,:n].astype(np.float32); x,y=(X-n/2)/u,(Y-n/2)/u; ck=lambda t,ok,*v:(print("ok  " if ok else "FAIL",t,*[round(float(q),3) for q in v]),None if ok else bad.append(t))
+        run=lambda d,p,z=None: lines(d.astype(np.float64),p,np.zeros_like(d) if z is None else z,u); r=np.hypot(x,y); one=np.ones((n,n),int)*5
+        ball=np.where(r<2,100-np.sqrt(np.maximum(4-r*r,0)),130); W=run(ball,np.where(r<2,5,0)); ck("a round ball gets its outline and nothing inside",W[(r>1.96)&(r<1.99)].mean()>.4 and W[r<1.8].max()<.05,W[(r>1.96)&(r<1.99)].mean(),W[r<1.8].max())
+        W=run(100+x*1.2+y*.7,one); ck("a slanted flat wall gets no line",W[20:-20,20:-20].max()<.05,W[20:-20,20:-20].max())
+        t=[run(100+q*(x>0),one)[200:400,200:400].sum(1).mean() for q in (.01,.05,.4)]; ck("no step no line, a deeper step a thicker line",t[0]<.05 and t[1]>.4 and t[2]>t[1]*1.3,*t)
+        g=.12*np.exp(-(y/.09)**2)*(np.abs(x)<1.6)*np.maximum(np.cos(np.clip(x/1.6,-1,1)*np.pi/2),0)**.5; W=run(100+g,one); c=W[:,150:450]; ck("a groove is one stroke in its middle",(c.max(0)>.5).mean()>.9 and np.abs(c.argmax(0)-n/2).max()<4 and W[:240].max()<.05,(c.max(0)>.5).mean(),np.abs(c.argmax(0)-n/2).max())
+        w=[W[:,int(300+q*100)].sum() for q in (0,1.25)]; ck("a stroke is thin at its free end",w[1]<w[0]*.85,*w)
+        half=lambda a,b:np.where(x<0,a,b); W1=run(np.full((n,n),100.),half(301,302)); W2=run(np.full((n,n),100.),half(5,6)); ck("hair that only touches hair gets no line, cloth on cloth a thin one",W1[100:500,250:350].max()<.05 and W2[100:500,250:350].max()>.3,W1[100:500,250:350].max(),W2[100:500,250:350].max())
+        face=100+.10*np.exp(-(y/.09)**2); W=run(face,np.ones((n,n),int)); ck("the same groove in the face stays quiet",W[20:-20,20:-20].max()<.05,W[20:-20,20:-20].max())
+        s=np.where(y>0,1.,0.); jaw=100+np.where(y>0,np.minimum(y*1.2,.5),0); W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); cheek=100+y*y*.12; V=run(cheek,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); ck("a jaw with the neck behind it gets a line, a soft cheek none",W[280:320,150:450].max(0).mean()>.5 and V[20:-20,20:-20].max()<.05,W[280:320,150:450].max(0).mean(),V[20:-20,20:-20].max())
+        print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
+    if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
+else:
+    from mathutils import Vector,Matrix
+    D=bpy.data; U=float(O.get("unit",1)); EAR=[float(q) for q in O.get("ear","1.45,-.08,.95,1.6,3.1").split(",")]
+    def over(kind):
+        m=D.materials.new(kind); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); N=t.nodes.new; L=t.links.new; e=N("ShaderNodeEmission"); o=N("ShaderNodeOutputMaterial"); L(e.outputs[0],o.inputs[0]); c=N("ShaderNodeCombineXYZ"); L(c.outputs[0],e.inputs[0])
+        k=N("ShaderNodeCameraData"); 
+        def M(op,a,b=0.):
+            z=N("ShaderNodeMath"); z.operation=op; L(a,z.inputs[0]); z.inputs[1].default_value=b; return z.outputs[0]
+        q=M("MULTIPLY",k.outputs["View Z Depth"],16./U); L(M("FRACT",q),c.inputs[0]); L(M("FLOOR",q),c.inputs[2])      # depth in two parts: the render keeps only 11 bits, one number alone makes steps like height lines
+        i=N("ShaderNodeObjectInfo"); a=N("ShaderNodeAttribute"); a.attribute_name="zone"; g=N("ShaderNodeMath"); g.operation="MULTIPLY_ADD"; L(i.outputs["Object Index"],g.inputs[0]); g.inputs[1].default_value=4.; L(a.outputs["Fac"],g.inputs[2]); L(g.outputs[0],c.inputs[1]); return m
+    def zones(h):
+        # the head finds its own face: skin that looks to the front, up to where it turns away. The border at the bottom is the jaw. No point is placed by hand
+        n=len(h.data.vertices); v=np.empty(n*3); h.data.vertices.foreach_get("co",v); v=v.reshape(-1,3)/U; N_=np.empty(n*3); h.data.vertices.foreach_get("normal",N_); N_=N_.reshape(-1,3); g=-N_[:,1]*math.cos(math.radians(14))+N_[:,2]*math.sin(math.radians(14)); E=np.empty(len(h.data.edges)*2,int); h.data.edges.foreach_get("vertices",E); E=E.reshape(-1,2); cn=np.maximum(np.bincount(E.ravel(),minlength=n),1)
+        for _ in range(14): g=.5*g+.5*(np.bincount(E[:,0],g[E[:,1]],n)+np.bincount(E[:,1],g[E[:,0]],n))/cn
+        def parts(m):
+            lab=np.arange(n); e=E[m[E].all(1)]
+            while True:
+                q=np.minimum(lab[e[:,0]],lab[e[:,1]]); w=lab.copy(); np.minimum.at(w,e[:,0],q); np.minimum.at(w,e[:,1],q); w=w[w]
+                if (w==lab).all(): return lab
+                lab=w
+        away=g<0; lab=parts(away); root=np.bincount(lab[away]).argmax(); away&=lab==root      # small hollows (under nose and lip) belong to the face
+        nose=v[:,1].argmin(); lab=parts(~away); face=~away&(lab==lab[nose]); rim=np.zeros(n,bool); m=face[E[:,0]]!=face[E[:,1]]; rim[E[m].ravel()]=True
+        zone=np.where(face,0.,1.); zone=np.where(rim|(face&(g<.15)&(g>-.15)),np.clip(.5-g/.3,0,1),zone); zone[face]=np.minimum(zone[face],.499); print("FACE",int(face.sum()),v[face].min(0).round(2),v[face].max(0).round(2))
+        ear=(np.abs(v[:,0])>EAR[0])&(v[:,1]>EAR[1])&(v[:,1]<EAR[2])&(v[:,2]>EAR[3])&(v[:,2]<EAR[4]); zone[ear]=-1.
+        at=h.data.attributes.new("zone","FLOAT","POINT"); at.data.foreach_set("value",zone.astype(np.float32))
+
+    def measure(out):
+        sc=bpy.context.scene; cam=sc.camera; os.makedirs(out,exist_ok=True); names=lambda k,d="":[q for q in O.get(k,d).split(",") if q]; hit=lambda o,L:any(o.name.endswith(q[1:]) if q[0]=="*" else o.name.startswith(q) for q in L); drawn=names("drawn"); gone=names("remove"); rig=D.objects.get(O.get("rig","")); head=D.objects.get(O.get("head","Head")); hair=O.get("hair","Hair"); crown=O.get("crown")
+        for o in [o for o in sc.objects if o.type=="MESH"]:
+            if hit(o,drawn): continue
+            if hit(o,gone): D.objects.remove(o); continue
+            for m in [m for m in o.modifiers if m.type=="SOLIDIFY" and m.use_flip_normals]: o.modifiers.remove(m)      # outline shells
+        M_=sorted((o for o in sc.objects if o.type=="MESH"),key=lambda o:o.name)
+        if len(M_)>290: raise SystemExit("Error: more than 290 parts, join some first")
+        for i,o in enumerate(M_): ma=o.data.materials[0] if o.data.materials else None; o.pass_index=1 if head and (o==head or o.name.startswith("Eye")) else 300 if o.name==crown else i+2+(300 if ma and ma.name.startswith(hair) else 0)
+        if head: zones(head)
+        ov=over("Measure"); vl=bpy.context.view_layer; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; sc.view_settings.view_transform="Standard"; cam.data.type="ORTHO"; cam.data.clip_end=500*U; H=int(O.get("height",2120)); info={}
+        P=[o.matrix_world@Vector(c) for o in M_ if not o.hide_render for c in o.bound_box]; lo=Vector([min(q[i] for q in P) for i in range(3)]); hi=Vector([max(q[i] for q in P) for i in range(3)]); wide=2*max(abs(lo.x),abs(hi.x),abs(lo.y),abs(hi.y))
+        if O.get("frame","whole")=="head": size,z,w=7.6*U,1.7*U,H
+        else: size=(hi.z-lo.z)*1.06; z=(hi.z+lo.z)/2; w=int(H*min(1,wide*1.08/size))
+        for d in [float(q) for q in O.get("views","0,-35,-90,180").split(",")]:
+            k=f"{O.get('frame','whole')} {d:g}"; x=math.radians(d); cam.location=Vector((0,0,z))+Vector((math.sin(x),-math.cos(x),0))*100*U; cam.rotation_euler=(math.pi/2,0,x); lx=x*.8 if abs(d)<=90 else x-math.copysign(math.radians(18),d)
+            if rig: rig.rotation_euler=(0,0,lx); [setattr(q.inputs[1],"default_value",Matrix.Rotation(lx,3,"Z")@Vector((-.36,-.62,.70)).normalized()) for m in D.materials if m.use_nodes for q in m.node_tree.nodes if q.name=="Sun"]
+            f=r.image_settings; r.resolution_x,r.resolution_y=w,H; r.resolution_percentage=100; cam.data.sensor_fit="AUTO"; cam.data.ortho_scale=size; f.file_format="PNG"; f.color_mode="RGBA"; f.color_depth="8"; r.filepath=os.path.join(out,f"colour {k}.png"); bpy.ops.render.render(write_still=True); info[k]=max(w,H)/size*U
+            hid=[o for o in M_ if hit(o,drawn) and not o.hide_render]; [setattr(o,"hide_render",True) for o in hid]; keep=(r.filter_size,sc.eevee.taa_render_samples); vl.material_override=ov; r.filter_size=.01; sc.eevee.taa_render_samples=1; r.resolution_percentage=200; f.file_format="OPEN_EXR"; f.color_mode="RGB"; f.color_depth="32"; e=os.path.join(out,"measure.exr"); r.filepath=e; bpy.ops.render.render(write_still=True)
+            i=D.images.load(e); i.colorspace_settings.name="Non-Color"; q=np.empty(i.size[0]*i.size[1]*4,np.float32); i.pixels.foreach_get(q); np.save(os.path.join(out,f"measure {k}.npy"),q.reshape(i.size[1],i.size[0],4)[::-1,:,:3][...,::-1]); D.images.remove(i); os.remove(e)
+            vl.material_override=None; r.filter_size,sc.eevee.taa_render_samples=keep; [setattr(o,"hide_render",False) for o in hid]; print("MEASURED",k)
+        json.dump(info,open(os.path.join(out,"views.json"),"w"))
+    if A and A[0]=="measure": measure(os.path.abspath(A[1]))

@@ -1,0 +1,25 @@
+# Lines that draw themselves from the depth
+
+A line shows where depth happens. The render knows the depth of every point, so it can draw the ink itself. This is the standard for a finished figure: `scripts/depthlines.py`, style `thin`. Placing lines by hand is only for the few things below.
+
+## What it draws
+
+- **Edge**: one form lies in front of another, the depth jumps. More depth, thicker line. A step below .035 units gets none.
+- **Fold**: the surface sinks in. One smooth pen stroke, thin at a free end, full where it grows out of an edge.
+- **Jaw**: turned, the skin bends softly into the neck and the depth never jumps. The tool finds the face by itself (skin that looks to the front, up to where it turns away) and draws the border wherever the neck steps back behind it.
+- **Ear**: its folds, inside a box round the ear.
+
+## What stays drawn
+
+- **The face**: eyes, brows, mouth, nostrils. There is real depth at nose and eyes, but a line there gives eye bags and a hard nose. Only the big edges of the face count.
+- **Seams**: sewn, flat, no depth. Mark them once on the cloth (`--drawn`).
+
+## Rules learned on the way
+
+- Depth saved as one number makes steps like height lines on a map (the render keeps 11 bits). Save it in two parts.
+- Raw marks look rough and broken. Trace them, join pieces of the same fold, smooth them, draw a stroke with a thin end.
+- Hair strands that only touch get no line. The crown over the side hair gets no edge. A thin hair gets a thin line, or fine neck hair becomes a dark clump.
+- The line width changes softly along an outline, never in steps.
+- Comparing old and new lines: take **all** hand lines out of the new picture, or the comparison lies.
+- Look at chin, ear and neck hair enlarged. Faults there cannot be seen at the size of the figure.
+- The lines are in the finished picture, not in the 3D window. Style `thin` for a fine face, `normal` for a strong drawing, `few` for calm clothes.

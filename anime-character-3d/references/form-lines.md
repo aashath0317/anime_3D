@@ -28,6 +28,8 @@ Front view and side view of the same head, same scale: the front gives the half 
 
 ## Clean ink on a finished head
 
+First choice: let the depth draw the lines (`depth-lines.md`). The rules below are for lines placed by hand and for the view in the 3D window.
+
 - **One line weight** for face, hair and cloth (about .013 of the distance eye line to chin). Different weights make the face look pale and the hair heavy.
 - **Every line has one source.** Outline shell or drawn line, never both at the same place: a drawn chin beside the shell gives a double chin line, a drawn crease on a scarf doubles the edge of the roll.
 - **Jaw**: `kit.edge_line` puts the line on the real edge of the jaw. From the front it is the outline, turned it runs along the ridge towards the ear and fades before the earlobe.
