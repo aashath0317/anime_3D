@@ -373,3 +373,12 @@ def part_border(o, inner, lift, name="border", calm=14):
     f -= lift; a, b = E[:, 0], E[:, 1]; x = f[a] * f[b] < 0
     if not x.any(): raise RuntimeError("part_border: no seam found, lift is too large or inner is not the body")
     t = (f[a] / (f[a] - f[b] + 1e-12))[x][:, None]; C = v[a[x]] * (1 - t) + v[b[x]] * t; K_ = KDTree(len(C)); [K_.insert(Vector(p), i) for i, p in enumerate(C)]; K_.balance(); d = np.sign(f) * np.array([K_.find(Vector(p))[2] for p in v]); o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", d.astype(np.float32)); return d
+def tuck_under(o, covers, centre, gap=.12, where=None, spread=160):
+    """lays a form just below what covers it (skull under finished hair, body under a coat): measured on rays from the centre, moved inwards only, spread softly so no dent remains. covers = trees, where = 0..1 per point (function of the points): keep face, ears and forehead out. Returns how far each point moved"""
+    v = co(o); c = np.asarray(centre, float); d = v - c; l = np.linalg.norm(d, axis=1); u = d / np.maximum(l, 1e-9)[:, None]; near = np.full(len(v), 1e9); w = np.ones(len(v)) if where is None else np.asarray(where(v), float)
+    for T in covers: near = np.minimum(near, [(lambda h: h[3] if h[0] is not None else 1e9)(T.ray_cast(Vector(c), Vector(p))) for p in u])
+    m = np.maximum(l - (near - gap), 0) * w; E = np.array([e.vertices[:] for e in o.data.edges]); n = np.maximum(np.bincount(E.ravel(), minlength=len(v)), 1)
+    def mean(x): S = np.zeros(len(v)); np.add.at(S, E[:, 0], x[E[:, 1]]); np.add.at(S, E[:, 1], x[E[:, 0]]); return S / n
+    for _ in range(spread): m = np.maximum(m, mean(m) * .995)
+    for _ in range(spread // 4): m = .5 * m + .5 * mean(m)
+    m *= np.clip(w * 4, 0, 1); put(o, v - u * m[:, None]); return m

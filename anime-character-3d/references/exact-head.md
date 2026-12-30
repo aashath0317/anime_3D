@@ -45,3 +45,23 @@ A line means: here one form drops away or goes behind another. Do not place line
 - Good paths: jaw (ear lobe, corner of the jaw, chin), groove inside the ear rim, edge of the ear bowl, notch of the ear, under the lower lip, front edge of the neck muscles.
 - Real depth is not always worth a line. At the nose wings and over the upper lip lines make an anime face old and fussy, there the shade is enough. Flat cheeks and temples get none.
 - The jaw line runs, in shares of chin to eyes (depth behind the nose tip, height above the chin), through (1.05, .59), (.99, .41), (.81, .26), (.66, .18), (.50, .12), (.32, .02). Without it face and neck run into each other from the side.
+
+## Boy or girl from the same head
+
+Every new face grows from the same good bare head by named points (`kit.match_points`), never from another character's face. All numbers in shares of the distance eye line to chin:
+
+| | Boy | Girl |
+|---|---|---|
+| Eye opening | .23 high, .33 wide | .19 to .22 high, .36 wide, set a little further apart (.02), outer corner higher than the inner |
+| Upper lash | plain, even, .025 thick | bold, .04 thick, ends in a wing behind the corner that points up; two short lower lashes outside |
+| Brow bone | visible | set back by .03, forehead round |
+| Nose | short, bridge visible | narrower, tip .02 further back, nostrils nearly closed |
+| Mouth | .32 wide | .31 wide, corners level or a touch up, small tint under the lower lip |
+| Jaw | corner at the height of the mouth | no corner: one curve from ear to chin, chin .06 narrower |
+| Neck | | a sixth slimmer, back of the neck too |
+
+- Narrow the chin, **not the cheeks beside the mouth**. If these go in as well, the mouth stands out like a muzzle and the face looks starved.
+- Hanging mouth corners by one or two pixels already make a sad face. Check the corner in colour.
+- Less shade on a girl's face: start the dark tone much later than on cloth (.10 instead of .26 of the light), and let only the fringe throw a shadow, not the side strands.
+- Finished hair on a new head: same chin and eye line, then lay the skull below the hair with `kit.tuck_under` at the back and top only. On the forehead or round the ear it makes dents.
+- Show the bald head in clay and colour first, then with hair: hair hides a weak form.
