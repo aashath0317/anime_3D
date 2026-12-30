@@ -68,3 +68,12 @@ Thirty separate locks laid over each other look like roof tiles or a helmet, how
 - **A wound band** of two strands lies where knot and tail meet. Lay it by rays on the tail that is really there, a little behind the loops. A band placed by guess sinks into the hair.
 - Shade the loops as one form with the light from above, or the knot is one dark blot from behind.
 - **The hair edge at the neck is one continuous piece on the skin** that ends in teeth of different width and length, each with a slow and a steep side towards the middle. Single tufts leave the straight edge of the cap visible, and equal teeth look like a comb. Add three or four loose curved hairs.
+
+## Hair must hold in clay too
+
+- Drawn lines are not form. Every group of the mass is a soft long hill from the crown to its point, with a valley at each gap (relief about .03 of chin to eyes, growing with `q ** 1.7` from the crown). Then clay and colour show the same strands.
+- The crown is no second shell: in clay it looks like a cap of roof tiles. Let 6 to 8 thick locks grow out of the one mass near the crown. Their root lies inside the mass, they lie on it and only the last third stands off. The two at the sides and the one at the back stand off most.
+- The skull for the hair is the head without its ears: pull the ears flat on a copy, otherwise the hair bulges over them.
+- The edge at the neck starts under the mass, comes out softly and gets thin at its points, so there is no step.
+- Outline and drawn lines are objects of their own that throw no shadow. The fringe itself throws its real shadow on the forehead.
+
