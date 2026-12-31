@@ -580,3 +580,92 @@ class TiedHair:
                     for t in s.av: h = t.ray_cast(Vector((P[a, j, 0], 99, P[a, j, 2])), Vector((0, -1, 0)))[0]; f[a] = max(f[a], h.y + .05 - P[a, j, 1]) if h and P[a, j, 1] > 0 else f[a]
             f = np.max([np.pad(f, 12, mode="edge")[t:t + n] for t in range(25)], 0); g = np.hanning(25); P[..., 1] += np.convolve(np.pad(f, 12, mode="edge"), g / g.sum(), "valid")[:, None]; o = outward(mesh(name, P.reshape(-1, 3), grid(n, m) + caps(n, m), mat)); o.data.attributes.new("fn", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", N.reshape(-1, 3).astype(np.float32).ravel()); out.append(o)
         return out
+
+
+# ---- layers of clothes, combed-back hair, beard, ear (learned on a grown man in vest, rolled sleeves and boots)
+def cut_line(o, field, calm=14, jump=4.):
+    """like cut_open, but cuts exactly where field(points) is 0: every crossed edge gets a point on the line, points close to it move onto it. No teeth, whatever the mesh. jump = a bigger difference than this along one edge is a border between two rules of the field, not a line"""
+    f = np.asarray(field(co(o)), float); b = bmesh.new(); b.from_mesh(o.data); lay = b.verts.layers.float.new("f"); snap = {}
+    for q, x in zip(b.verts, f): q[lay] = x
+    hit = lambda e: e.verts[0][lay] * e.verts[1][lay] < 0 and abs(e.verts[0][lay] - e.verts[1][lay]) < jump
+    for e in b.edges:
+        if hit(e):
+            p, q = e.verts; t = p[lay] / (p[lay] - q[lay])
+            for w, s, r in ((p, t, q), (q, 1 - t, p)):
+                if s < .42 and (w not in snap or s < snap[w][0]): snap[w] = (s, r.co.copy(), w.co.copy())
+    for w, (s, c1, c0) in snap.items(): w.co = c0 + (c1 - c0) * s; w[lay] = 0.
+    for e in list(b.edges):
+        if hit(e): p, q = e.verts; w = bmesh.utils.edge_split(e, p, p[lay] / (p[lay] - q[lay]))[1]; w[lay] = 0.
+    bmesh.ops.connect_verts(b, verts=[q for q in b.verts if q[lay] == 0.]); bmesh.ops.delete(b, geom=[q for q in b.verts if q[lay] < -1e-6], context="VERTS"); bmesh.ops.triangulate(b, faces=[p for p in b.faces if len(p.verts) > 4])
+    for _ in range(3): bmesh.ops.delete(b, geom=[p for p in b.faces if sum(e.is_boundary for e in p.edges) >= len(p.edges) - 1], context="FACES"); bmesh.ops.delete(b, geom=[q for q in b.verts if not q.link_faces], context="VERTS")
+    b.verts.layers.float.remove(lay); b.to_mesh(o.data); b.free(); o.data.update(); return clean_edge(o, calm)
+def binding(o, mat, r=.06, where=None, out=0., least=30, name="Border"):
+    """a narrow sewn border along every open edge of a cloth: it hides the cut and gives the edge thickness. where(points) picks edges. Call it BEFORE the cloth gets its thickness. Returns the borders"""
+    b = bmesh.new(); b.from_mesh(o.data); b.normal_update(); nb = {}; seen = set(); res = []
+    for e in b.edges:
+        if e.is_boundary: p, q = e.verts; nb.setdefault(p, []).append(q); nb.setdefault(q, []).append(p)
+    for p0 in list(nb):
+        if p0 in seen: continue
+        L = [p0]; seen.add(p0)
+        while True:
+            q = next((x for x in nb[L[-1]] if x not in seen), None)
+            if q is None: break
+            L.append(q); seen.add(q)
+        if len(L) < least: continue
+        P, N = (np.array([getattr(q, a)[:] for q in L]) for a in ("co", "normal")); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[P, P[:1]], axis=0), axis=1))]; n = max(60, int(d[-1] / (1.15 * r))); t = np.linspace(0, d[-1], n, endpoint=False); w = np.hanning(9); w /= w.sum()
+        sm = lambda A: np.stack([np.convolve(np.r_[c[-4:], c, c[:4]], w, "valid") for c in (np.interp(t, d, np.r_[A[:, i], A[:1, i]]) for i in range(3))], 1); C, Q = sm(P), sm(N); Q /= np.linalg.norm(Q, axis=1)[:, None]
+        if where is not None and not where(C): continue
+        g = np.roll(C, -1, 0) - np.roll(C, 1, 0); g /= np.linalg.norm(g, axis=1)[:, None]; S = np.cross(g, Q); C = C + Q * out; V = np.stack([C + S * math.cos(a) * r * 1.5 + Q * math.sin(a) * r for a in np.linspace(0, 2 * np.pi, 11)[:-1]], 1).reshape(-1, 3)
+        x = outward(mesh(name, V, [(i * 10 + j, i * 10 + (j + 1) % 10, ((i + 1) % n) * 10 + (j + 1) % 10, ((i + 1) % n) * 10 + j) for i in range(n) for j in range(10)], mat)); x.data.polygons.foreach_set("use_smooth", [True] * len(x.data.polygons)); res.append(x)
+    b.free(); return res
+def lay_over(o, inner, gap=.18, rounds=5, where=None, reach=1.2):
+    """an outer layer lies outside the inner one everywhere, softly. inner must be ONE skin that faces outwards (before it gets thickness) and the part it really lies on: measure a vest on the shirt WITHOUT sleeves, or the armhole is pushed out by the arm. where = points that may move. Returns how many points were still too deep in the last round"""
+    T = tree(inner); E = np.empty(len(o.data.edges) * 2, int); o.data.edges.foreach_get("vertices", E); E = E.reshape(-1, 2); n_ = np.maximum(np.bincount(E.ravel(), minlength=len(o.data.vertices)), 1)[:, None]; c = 0
+    for _ in range(rounds):
+        v = co(o); mv = np.zeros_like(v); c = 0
+        for i in (range(len(v)) if where is None else np.where(where)[0]):
+            q, n, _, _ = T.find_nearest(Vector(v[i]), reach)
+            if q is not None:
+                h = (Vector(v[i]) - q).dot(n)
+                if h < gap: mv[i] = np.array(n) * (gap - h); c += 1
+        w = mv.copy(); l = np.linalg.norm(mv, axis=1)
+        for _ in range(6): s = np.zeros_like(w); np.add.at(s, E[:, 0], w[E[:, 1]]); np.add.at(s, E[:, 1], w[E[:, 0]]); w = s / n_; k = l > np.linalg.norm(w, axis=1); w[k] = mv[k]
+        put(o, v + w)
+    return c
+def turned_edge(name, mat, centre, half, prof, tilt=(0, 0), n=96, wave=0., seed=1):
+    """a turned-back edge (rolled sleeve, boot top): the closed profile [(outwards, z), ...] led round an oval with half axes half = (x, y). tilt = how much lower the edge gets towards +x and +y, wave = cloth is never an exact ring"""
+    ph = np.random.default_rng(seed).uniform(0, 6.28, 4); P = spline(np.array(list(prof) + [prof[0]], float), 4 * len(prof) + 1)[:-1]; k = len(P); V = []
+    for a in np.linspace(0, 2 * np.pi, n, endpoint=False):
+        s, c = math.sin(a), math.cos(a); wv = wave * (math.sin(3 * a + ph[0]) + .6 * math.sin(5 * a + ph[1]))
+        for j, (o_, z) in enumerate(P): u = 2 * np.pi * j / k; V.append((centre[0] + (half[0] + o_ + wv * math.sin(u + ph[2])) * s, centre[1] - (half[1] + o_ + .6 * wv * math.cos(2 * u + ph[3])) * c, centre[2] + z - tilt[0] * s + tilt[1] * c + .8 * wv * math.sin(2 * a + ph[2])))
+    o = outward(mesh(name, V, [(i * k + j, i * k + (j + 1) % k, ((i + 1) % n) * k + (j + 1) % k, ((i + 1) % n) * k + j) for i in range(n) for j in range(k)], mat)); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); return o
+def swept_lock(name, pts, w, skin, hull, centre, mat, h=.10, base=-.02, rise=.2, start=.35, full=.4, end=1.3, fly=0., n=100, k=23):
+    """a lock of combed-back hair. pts = rough places from the hairline to the tip, they are laid on the form: skin and hull are trees (head, outer form of the hair). It starts in the skin, rises within the share rise, bends with the head across its width w and runs out in a point. fly = how far the tip leaves the head, always in the direction of the flow: a tip that stands upright looks like a horn"""
+    un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1), 1e-9)[..., None]; st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); C = np.array(centre, float)
+    def rad(t, d): q = t.ray_cast(Vector(C), Vector(d))[0]; return np.nan if q is None else np.linalg.norm(np.array(q) - C)
+    P = spline(np.array(pts, float), n); t = np.linspace(0, 1, n); d = un(P - C); rh = np.array([rad(hull, x) for x in d]); rs = np.array([rad(skin, x) for x in d]); rs = np.where(np.isnan(rs), rh - .2, rs); up = st(t, 0, rise); r = (rs - .05) * (1 - up) + np.maximum(rh + base, rs + .08) * up + fly * np.clip((t - .52) / .48, 0, 1) ** 2
+    M = C + d * r[:, None]; tg = un(np.gradient(M, axis=0)); nn = un(d - tg * (d * tg).sum(1)[:, None]); sd = np.cross(tg, nn); W = np.maximum(w * np.where(t < full, start + (1 - start) * st(t, 0, full), np.clip(1 - ((t - full) / (1 - full)) ** end, 0, 1) ** .85), .003)
+    u = np.linspace(-1, 1, k); X = np.r_[u, u[1:-1][::-1]]; m = len(X); top = np.r_[np.ones(k), np.zeros(k - 2)] > 0; hh = np.minimum(h, .55 * W) * (.35 + .65 * st(t, 0, .2)); Q = M[:, None] + sd[:, None] * (W[:, None] * X)[..., None]; dq = un(Q - C); rr = np.array([[rad(hull, y) for y in x] for x in dq[:, :k]]); rr = np.concatenate([rr, rr[:, 1:-1][:, ::-1]], 1)
+    Q = C + dq * (np.linalg.norm(Q - C, axis=-1) + np.nan_to_num(rr - rh[:, None]) * up[:, None] * .85)[..., None] + nn[:, None] * (hh[:, None] * np.where(top, 1 - np.abs(X) ** 2.2, -.30 * (1 - X ** 2)))[..., None]
+    o = outward(mesh(name, Q.reshape(-1, 3), grid(n, m) + caps(n, m), mat)); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)); return o
+def skin_hair(head, field, mat, near=None, thick=.08, soft=.13, jag=.035, cuts=2, name="Beard"):
+    """beard, stubble, sideburns: no separate shell but the skin itself, made finer and lifted. field(points, normals) = distance to the edge of the hairy area in units, + inside (read it on the front view near the middle, on the side view at the cheek). It grows from nothing at the edge to thick, a number or a function (points, normals); jag = little points at the edge. near(points) limits the work"""
+    st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); q = head.copy(); q.data = head.data.copy(); bpy.context.scene.collection.objects.link(q); b = bmesh.new(); b.from_mesh(q.data)
+    if near is not None: b.verts.ensure_lookup_table(); k = np.asarray(near(co(q)), bool); bmesh.ops.delete(b, geom=[b.verts[i] for i in np.where(~k)[0]], context="VERTS")
+    if cuts: bmesh.ops.subdivide_edges(b, edges=b.edges[:], cuts=cuts, use_grid_fill=True, smooth=.6)
+    b.normal_update(); v = np.array([p.co[:] for p in b.verts]); n = np.array([p.normal[:] for p in b.verts]); b.verts.index_update(); F = [tuple(p.index for p in f.verts) for f in b.faces]; b.free(); bpy.data.objects.remove(q)
+    a = np.degrees(np.arctan2(v[:, 0], -v[:, 1])); m = np.asarray(field(v, n), float) + jag * (2 * np.abs((a / 3.1 + v[:, 2] * 1.7) % 1 * 2 - 1) - 1); keep = [f for f in F if all(m[i] > 0 for i in f)]; ix = np.unique(np.concatenate([list(f) for f in keep])); mp = -np.ones(len(v), int); mp[ix] = np.arange(len(ix)); th = thick(v, n) if callable(thick) else thick
+    o = mesh(name, (v + n * (.012 + th * st(m, 0, soft))[:, None])[ix], [tuple(mp[list(f)]) for f in keep], mat); o.data.polygons.foreach_set("use_smooth", [True] * len(keep)); return o
+def ear_shade(head, box, name="fn", share=11, lit=(.35, -.85, .45), dark=(.3, .75, -.6), calm=.15):
+    """calm light on the ears: only the deep bowl and the back lie in shade. Depth = the way outwards to the hull of the ear (not the nearest side: the ear is thin, that may be its back), averaged, so many small folds make no patches. box(points) = the ears; share = per cent of the ear in shade. Writes the light normals into the attribute name (made from the normals of the head if it is missing). Returns the share for both ears"""
+    v = co(head); own = np.zeros(len(v) * 3, np.float32); head.data.vertices.foreach_get("normal", own); own = own.reshape(-1, 3); at = head.data.attributes.get(name)
+    if at is None: at = head.data.attributes.new(name, "FLOAT_VECTOR", "POINT"); f = own.copy()
+    else: f = np.zeros(len(v) * 3, np.float32); at.data.foreach_get("vector", f); f = f.reshape(-1, 3)
+    er = np.asarray(box(v), bool); res = []
+    for s in (1, -1):
+        ix = np.where(er & (v[:, 0] * s > 0))[0]
+        if len(ix) < 20: continue
+        b = bmesh.new(); [b.verts.new(p) for p in v[ix]]; bmesh.ops.convex_hull(b, input=b.verts[:]); T = BVHTree.FromBMesh(b); ray = Vector((s, -.3, 0)).normalized(); d = np.array([T.ray_cast(Vector(p) + ray * 1e-4, ray)[3] or 0. for p in v[ix]]); b.free(); m = np.empty(len(ix))
+        for a in np.array_split(np.arange(len(ix)), max(1, len(ix) // 1500)): w = np.exp(-(np.linalg.norm(v[ix][a][:, None] - v[ix][None], axis=2) / calm) ** 2); m[a] = (w @ d) / w.sum(1)
+        c = np.clip((m - np.percentile(m, 100 - share)) / .008, 0, 1) * (own[ix, 0] * s > -.15); l, k = (np.array(q) * [s, 1, 1] for q in (lit, dark)); q = l * (1 - c)[:, None] + k * c[:, None]; q /= np.linalg.norm(q, axis=1)[:, None]; q[own[ix, 0] * s * .6 - own[ix, 1] * .8 < -.30] = k / np.linalg.norm(k); f[ix] = q; res.append(float((c > .5).mean()))
+    at.data.foreach_set("vector", f.astype(np.float32).ravel()); return res

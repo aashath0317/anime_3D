@@ -87,3 +87,11 @@ A drawn chin copied to the pixel becomes a wedge in 3D: the ink hides how straig
 - The chin is round from below too: the points beside it lie nearly as far forward as the middle.
 - **The middle of the face must not stand out like a muzzle.** Drawn profiles exaggerate nose and lips. Take only about two thirds of the way: nose tip .13 in front of the bridge, lips .02 behind the bridge, mouth corners and the cheeks beside them moved forward with them.
 - Judge both in Blender's grey view from the front and at 50 degrees. Anime colours hide them.
+
+## A grown man from the same head
+
+- Get a bald, clean-shaven view of the same person first and fit the bare head to it. Under beard and hair the real jaw and skull cannot be read.
+- Move the ear as one piece, never point by point.
+- A stern look comes from the brows: straight, lower at the nose, close to the eye. The eye itself stays calm, the upper lid covers the top of the iris.
+- **Ear in colour:** give it one calm light and put only the bowl and the back in shade (`kit.ear_shade`). Its real normals make patches. On a very small or finely folded ear the edge of the shade can still be a little rough: look at it large.
+- With an open collar the whole neck cannot be dark. The throat lies in the shadow of the chin, with a soft V as its lower edge, the chest below it is in the light.

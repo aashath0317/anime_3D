@@ -31,3 +31,13 @@ A straight, spread hand looks like a doll. A hanging hand is relaxed:
 - Toes are short and round and lie flat (`kit.round_tip`). The big toe is about half as wide again as the others. Nails of a base mesh make sharp edges on a plain figure.
 
 Look at hands and feet enlarged, drawing above and model below. In a picture of the whole body these faults are too small to see.
+
+## A body that will wear clothes
+
+- **Get a body sheet before building it:** a plain grown mannequin in shorts, same stance, four sides. A body guessed from the clothed picture is wrong in shoulders, chest and calves.
+- Take the muscle forms from the sheet and the size from the clothed picture. Drawn sheets of the same person often differ by 5 to 10 percent.
+- **Every joint needs points in front and behind it too.** Control points that all lie in one plane fit the front view and give a body as flat as a board.
+- Making all muscles of a base stronger by one factor gives a hanging chest and lumpy hips. Give the few forms that count their own shape: lower edge of the chest, shoulder muscle, shoulder blades, groove of the spine, knee, calf.
+- Bare forearm: broad just below the elbow, then narrow and flat at the wrist. Build the muscles as long bells round its axis, with one groove between them.
+- The neck is a piece of its own between a ring in the head and a ring on the shoulders. It leaves both in their own direction. Add the sinews from behind the ear to the collarbone, then join the skin to one part.
+- Measure half a step beside the middle: a ray exactly on the middle plane can slip through the seam of the mesh.

@@ -139,3 +139,17 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 ## Before correcting a detail
 
 - What looks like a fault may be a detail of the drawing. Open the picture first: colour fields, seams and gaps that are in it stay.
+
+## Combed-back hair
+
+1. **The outer form first:** half width, front and back at 12 to 16 heights, read on the front and the side view. It becomes the `hull` for everything else.
+2. **One closed mass under the locks,** about .17 inside the hull, ending a little behind the hairline. Without it there are slits and bare skin between the locks.
+3. **Locks** (`kit.swept_lock`) start in the skin at the hairline, rise quickly and lie on the hull. Keep them flat (height about .1) and nearly level with each other. High locks with big steps look like rolls in grey and draw hard black lines.
+4. **Behind: three layers like shingles.** The points of each layer lie on the next one, none at the same height. One row of long parallel locks looks like a comb.
+5. **Loose points run along the head and leave it in the direction of the flow** (`fly`, .35 to .6). A tip placed freely in space stands upright and looks like a horn. Broad at the root, always more than one size.
+6. The light on the back hair follows the round head, only a little the single lock. Otherwise the shade breaks into spots.
+
+## Beard
+
+- A beard is not a shell but the skin itself, lifted (`kit.skin_hair`): nothing at the edge, thickest at the chin. Read its outline twice, on the front view near the middle and on the side view at the cheek, and blend the two over the corner of the face.
+- Small points at the edge, no regular teeth. It stops at the jaw, the neck stays bare. Leave the ear out.

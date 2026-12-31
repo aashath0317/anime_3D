@@ -91,3 +91,17 @@ Lay three outlines over each other before correcting anything: the drawing, a re
 
 - With lines drawn from depth, the depth of a groove is the width of its line. A long quiet fold in the picture (a thin line down the shirt) needs a shallow groove: mix the cloth about 60 percent towards its smoothed form there. A deep groove turns the same fold into a black slash.
 - Trousers in boots: a bulge over the rim belongs there, but only a few percent wider than the leg above it. More looks like a balloon, and the lower legs seem bent. Scale the cross-sections round the middle line of the leg, softly in height, and check that nothing new goes through the boot.
+
+## Shirt, vest, belt, boots: many layers on one body
+
+Order: shirt, trousers, belt, vest, collar, small parts, boots. For each cloth: closed form -> `one_cloth` -> `melt` -> lay it over the layer below -> cut -> folds -> border -> thickness last.
+
+- **Cut on the exact line** (`kit.cut_line`). Taking away whole points leaves teeth, and smoothing them afterwards rounds the corners that should stay sharp.
+- **A sewn border hides every cut** (`kit.binding`), narrow and in the colour of the cloth. Make it before the cloth gets its thickness.
+- **Lay layers over each other before they get thickness** (`kit.lay_over`), measured on one single skin. Measure a vest on the shirt without its sleeves: the arm would push the armhole out and tear its edge.
+- **Lay the collar down last,** on top of the vest. Its leaf is narrow at the neck and longest at the point. A leaf that spreads evenly looks like a cape.
+- **Rolled sleeves and turned boot tops** are closed rolls (`kit.turned_edge`), slightly wavy and tilted, never an exact ring.
+- In the opening of a vest the shirt swells forward a little. From the side it must stand in front of the edge of the vest.
+- Take away the skin that nobody sees. Keep a margin under the openings (neck, cuffs), and check that no speck of it comes through.
+- Pocket lines, darts and seams have no depth: lay thin strips on the cloth in ink and name them in `--drawn` of the line tool.
+- **Shade on cloth:** take the light from a copy of the cloth smoothed 7 to 9 rounds. None gives spots, 15 and more leave the folds without shade.
