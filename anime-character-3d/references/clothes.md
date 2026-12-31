@@ -129,7 +129,12 @@ The best way for a figure with bones: **take the skin under the garment as the s
 6. Seams, pockets, buttons, zip and folds are thin strokes laid on the cloth by rays: from the front, from behind, or towards the axis of the arm. By nearness they get ragged on a sleeve. Each takes the weights of the cloth below.
 7. **The skin under the clothes moves inwards** with a shape of its own, the bare foot gets small inside the shoe. Nothing looks out in any pose, and the net of the body stays the same.
 8. Trousers fall over the shoes: measure the shoe from the axis of the leg above the hem and give the hem that room.
-9. **Crotch: trousers have a longer rise than the body.** Between the legs the cloth hangs lower than the skin, about half of chin to eyes. At the height of the body the belt and the legs look too close together. Move the points between the legs down (full in the middle, nothing at the outside of the thigh), leave the body alone. Measure the lowest cloth point in the middle and end zip and back seam there. The front runs from the lap into the legs. A lap that stands further out than the thighs looks like a second garment.
+9. **Crotch: trousers have a longer rise than the body.** Between the legs the cloth hangs lower than the skin, about half of chin to eyes. At the height of the body the belt and the legs look too close together. Move the points between the legs down (full in the middle, nothing at the outside of the thigh), leave the body alone. Measure the lowest cloth point in the middle and end zip and back seam there. The front runs from the lap into the legs.
+   - **A V at the crotch belongs to tight jeans and fitted clothes only.** Loose trousers have none. The V comes from two shallow valleys between lap and thighs, taken over from the body; every line tool finds them.
+   - Do not patch it (filling, then smoothing, then filling again gives ragged edges, and smoothing pulls the cloth into the thighs). Describe the front as **one form**: a sheet over the furthest points of every level slice, that only rounds off round the gap between the legs. No valley can be left.
+   - Calm the net with one step in and one step out (.55 / -.565), then it does not shrink.
+   - Count skin points that lie outside the cloth along their own normal: 0, before looking at pictures.
+   - What the line tool still finds there is kept quiet with a calm place (`--eyes=...;0,y,z,radius,-1`). A lap that stands further out than the thighs looks like a second garment.
 10. Light for cloth: flatten the upward part of the normals (.15 to .5). Undersides then do not turn into dark patches.
 11. Look at a natural stance and at **one big step** with bent elbows before showing it.
 

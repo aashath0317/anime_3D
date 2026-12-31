@@ -14,6 +14,7 @@ options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 
   --drawn=...    names of flat drawn parts (eyes, brows, mouth, seams, light spots): visible, but not measured. A sewn seam has no depth, so mark it once on the cloth
   --hair=Hair    beginning of the material names of hair: strands that only touch get no line      --crown=NAME  top of the hair, has no edge against other hair
   --eyes=.8,-1.98,2.73,.42   middle of the eye (|x|,y,z) and half the width of its opening: no lines from the gap between lid and eyeball. More places with ; and a fifth number = how deep a step stays quiet, for a chin whose jaw line is drawn: ;0,-1.6,-.45,.75,3
+                 a fifth number below 0 (-1) = a calm place on any part: no fold lines there, outlines and steps stay (loose cloth at the crotch, a soft belly)
   --rig=NAME     empty that carries the lights and turns with the camera      --ear=1.45,-.08,.95,1.6,3.1  box of the ear: |x| over, y from, to, z from, to
 Nothing is saved into the .blend file."""
 import sys,math,json,os,glob
@@ -75,8 +76,9 @@ if bpy is None:
             for s in (1,-1):
                 a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
+        calm=np.zeros(d.shape,bool)
         for ex,ey,er,lim in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
-            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; J=np.where(((X_-ex)**2+(Y_-ey)**2<er*er)&(pid==1)&(J<lim),0,J)
+            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),0,J); calm|=in_&(lim<0)
         if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.03*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part; n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
@@ -98,7 +100,7 @@ if bpy is None:
         far=cv2.distanceTransform((near==0).astype(np.uint8),cv2.DIST_L2,5)>2.2*sg
         gx=cv2.Sobel(g,cv2.CV_32F,1,0,ksize=3)/8*u; gy=cv2.Sobel(g,cv2.CV_32F,0,1,ksize=3)/8*u; xx=cv2.Sobel(gx,cv2.CV_32F,1,0,ksize=3)/8*u; yy=cv2.Sobel(gy,cv2.CV_32F,0,1,ksize=3)/8*u; xy=cv2.Sobel(gx,cv2.CV_32F,0,1,ksize=3)/8*u
         tr=(xx+yy)/2; dt=np.sqrt(((xx-yy)/2)**2+xy**2); k=-(tr-dt); a=.5*np.arctan2(2*xy,xx-yy)+np.pi/2; nx,ny=np.cos(a),np.sin(a); Y,X=np.mgrid[:d.shape[0],:d.shape[1]].astype(np.float32); at=lambda f,s:cv2.remap(f,X+(nx*s).astype(np.float32),Y+(ny*s).astype(np.float32),cv2.INTER_LINEAR)
-        k=(k/(1+gx**2+gy**2)**1.5).astype(np.float32); ridge=(k>=at(k,1.2))&(k>at(k,-1.2))&far&solid&~quiet; hi,lo=ridge&(k>S["hi"]),ridge&(k>S["lo"])
+        k=(k/(1+gx**2+gy**2)**1.5).astype(np.float32); ridge=(k>=at(k,1.2))&(k>at(k,-1.2))&far&solid&~quiet&~calm; hi,lo=ridge&(k>S["hi"]),ridge&(k>S["lo"])
         n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(lo.astype(np.uint8),np.ones((2,2),np.uint8)),connectivity=8); keep=np.zeros(n,bool); keep[np.unique(l[hi])]=True; keep[0]=False; keep&=st[:,4]>=.45*u*2; keep&=st[:,2:4].max(1)>=.3*u; e=lo&keep[l]
         W=np.maximum(W,strokes(e,k,u,edge,least=S["least"]))
         return W
@@ -120,6 +122,7 @@ if bpy is None:
         W=run(100+x*1.2+y*.7,one); ck("a slanted flat wall gets no line",W[20:-20,20:-20].max()<.05,W[20:-20,20:-20].max())
         t=[run(100+q*(x>0),one)[200:400,200:400].sum(1).mean() for q in (.01,.05,.4)]; ck("no step no line, a deeper step a thicker line",t[0]<.05 and t[1]>.4 and t[2]>t[1]*1.3,*t)
         g=.12*np.exp(-(y/.09)**2)*(np.abs(x)<1.6)*np.maximum(np.cos(np.clip(x/1.6,-1,1)*np.pi/2),0)**.5; W=run(100+g,one); c=W[:,150:450]; ck("a groove is one stroke in its middle",(c.max(0)>.5).mean()>.9 and np.abs(c.argmax(0)-n/2).max()<4 and W[:240].max()<.05,(c.max(0)>.5).mean(),np.abs(c.argmax(0)-n/2).max())
+        G_=100+g+.6*(x>1.9); a0,a1=lines(G_.astype(np.float64),one,np.zeros_like(G_),u),lines(G_.astype(np.float64),one,np.zeros_like(G_),u,[(n/2,n/2,1.75*u,-1.)]); ck("a calm place has no fold, its outline outside stays",a0[260:340,200:400].max()>.5 and a1[260:340,200:400].max()<.05 and a1[100:500,480:500].max()>.5,a1[260:340,200:400].max(),a1[100:500,480:500].max())
         w=[W[:,int(300+q*100)].sum() for q in (0,1.25)]; ck("a stroke is thin at its free end",w[1]<w[0]*.85,*w)
         half=lambda a,b:np.where(x<0,a,b); W1=run(np.full((n,n),100.),half(301,302)); W2=run(np.full((n,n),100.),half(5,6)); ck("hair that only touches hair gets no line, cloth on cloth a thin one",W1[100:500,250:350].max()<.05 and W2[100:500,250:350].max()>.3,W1[100:500,250:350].max(),W2[100:500,250:350].max())
         face=100+.10*np.exp(-(y/.09)**2); W=run(face,np.ones((n,n),int)); ck("the same groove in the face stays quiet",W[20:-20,20:-20].max()<.05,W[20:-20,20:-20].max())
