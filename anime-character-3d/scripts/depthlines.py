@@ -81,7 +81,12 @@ if bpy is None:
             Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),0,J); calm|=in_&(lim<0)
         if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.03*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
-        e=(J>.035)|part; n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
+        e=(J>.035)|part
+        # a surface that turns away steeply jumps from pixel to pixel over a whole strip: only its real edge gets ink, otherwise the strip becomes a black wedge
+        el=lambda r_:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r_+1,2*r_+1)); wide=cv2.dilate(cv2.morphologyEx(e.astype(np.uint8),cv2.MORPH_OPEN,el(2)),el(1))>0
+        if wide.any():
+            e0=e.copy(); top=cv2.dilate(np.minimum(J,3).astype(np.float32),el(max(3,int(.12*u)))); e&=~wide|((np.minimum(J,3)>=.6*top)&((J>.10)|part)); full=cv2.morphologyEx(e.astype(np.uint8),cv2.MORPH_CLOSE,el(max(2,int(.13*u))))>0; add=full&e0&~e; fat=cv2.dilate(cv2.morphologyEx((e|add).astype(np.uint8),cv2.MORPH_OPEN,el(2)),el(1))>0; e|=add&~fat      # gaps in the line are closed again, as long as it stays thin
+        n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
         if not e.any(): e[0,0]=True                            # a close-up without any edge still has folds
         q,lab=cv2.distanceTransformWithLabels((~e).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); val=np.zeros(lab.max()+1,np.float32); thin=np.ones_like(d)                                    # a thin hair gets a thin line, never thicker than half of itself
         for p_ in np.unique(pid[e]):
@@ -124,6 +129,7 @@ if bpy is None:
         g=.12*np.exp(-(y/.09)**2)*(np.abs(x)<1.6)*np.maximum(np.cos(np.clip(x/1.6,-1,1)*np.pi/2),0)**.5; W=run(100+g,one); c=W[:,150:450]; ck("a groove is one stroke in its middle",(c.max(0)>.5).mean()>.9 and np.abs(c.argmax(0)-n/2).max()<4 and W[:240].max()<.05,(c.max(0)>.5).mean(),np.abs(c.argmax(0)-n/2).max())
         G_=100+g+.6*(x>1.9); a0,a1=lines(G_.astype(np.float64),one,np.zeros_like(G_),u),lines(G_.astype(np.float64),one,np.zeros_like(G_),u,[(n/2,n/2,1.75*u,-1.)]); ck("a calm place has no fold, its outline outside stays",a0[260:340,200:400].max()>.5 and a1[260:340,200:400].max()<.05 and a1[100:500,480:500].max()>.5,a1[260:340,200:400].max(),a1[100:500,480:500].max())
         w=[W[:,int(300+q*100)].sum() for q in (0,1.25)]; ck("a stroke is thin at its free end",w[1]<w[0]*.85,*w)
+        R_=2.; bow=np.where(x<0,100+R_-np.sqrt(np.maximum(R_*R_-(x+R_)**2,0))*1.0,104.); bow=np.where((x<0)&(x>-R_),bow,np.where(x<=-R_,100.,104.)); W=run(bow,one); c=W[200:400,220:320]; ck("a surface that turns away steeply has a thin edge, no black wedge",c.max(1).mean()>.5 and (c>.5).sum(1).max()<=9,c.max(1).mean(),(c>.5).sum(1).max())
         half=lambda a,b:np.where(x<0,a,b); W1=run(np.full((n,n),100.),half(301,302)); W2=run(np.full((n,n),100.),half(5,6)); ck("hair that only touches hair gets no line, cloth on cloth a thin one",W1[100:500,250:350].max()<.05 and W2[100:500,250:350].max()>.3,W1[100:500,250:350].max(),W2[100:500,250:350].max())
         face=100+.10*np.exp(-(y/.09)**2); W=run(face,np.ones((n,n),int)); ck("the same groove in the face stays quiet",W[20:-20,20:-20].max()<.05,W[20:-20,20:-20].max())
         s=np.where(y>0,1.,0.); jaw=100+np.where(y>0,np.minimum(y*1.2,.5),0); W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); cheek=100+y*y*.12; V=run(cheek,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); ck("a jaw with the neck behind it gets a line, a soft cheek none",W[280:320,150:450].max(0).mean()>.5 and V[20:-20,20:-20].max()<.05,W[280:320,150:450].max(0).mean(),V[20:-20,20:-20].max())
