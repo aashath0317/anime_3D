@@ -12,6 +12,7 @@ options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 
   --remove=...   names (beginnings, comma) of old hand lines and outline shells that are taken out; a name ending with * at the front (*outline) counts from the end
   --drawn=...    names of flat drawn parts (eyes, brows, mouth, seams, light spots): visible, but not measured. A sewn seam has no depth, so mark it once on the cloth
   --hair=Hair    beginning of the material names of hair: strands that only touch get no line      --crown=NAME  top of the hair, has no edge against other hair
+  --eyes=.8,-1.98,2.73,.42   middle of the eye (|x|,y,z) and half the width of its opening: no lines from the gap between lid and eyeball
   --rig=NAME     empty that carries the lights and turns with the camera      --ear=1.45,-.08,.95,1.6,3.1  box of the ear: |x| over, y from, to, z from, to
 Nothing is saved into the .blend file."""
 import sys,math,json,os,glob
@@ -64,7 +65,7 @@ if bpy is None:
             t=np.linspace(0,1,len(l)); f=(np.clip(t/.38,0,1) if free[0] else 1.)*(np.clip((1-t)/.38,0,1) if free[1] else 1.); rad=np.maximum(W0*.5*(f*np.ones(len(l)))**.75,.35)
             for (x,y),q in zip(l,rad): cv2.circle(C,(int(round(x*16)),int(round(y*16))),max(1,int(round(q*16))),255,-1,cv2.LINE_AA,4)
         return C/255.
-    def lines(d,pid,zone,u):
+    def lines(d,pid,zone,u,eyes=()):
         """d = depth in units (chin to eye line = 2.73), pid = part number (0 nothing, 1 head, 300 crown of the hair, more = hair), zone on the head (0 face, 1 turned away and neck, -1 ear), u = pixels per unit. Returns how much ink lies on every pixel, 0..1"""
         pid=pid.astype(int).copy(); solid=pid>0; d=np.where(solid,d,130.)
         # 1. jumps: a neighbour lies further back than the straight continuation of this surface
@@ -73,6 +74,8 @@ if bpy is None:
             for s in (1,-1):
                 a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
+        for ex,ey,er in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
+            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; J=np.where(((X_-ex)**2+(Y_-ey)**2<er*er)&(pid==1)&(J<1.1),0,J)
         if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.03*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part; n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
@@ -103,9 +106,9 @@ if bpy is None:
     def draw(out):
         from concurrent.futures import ThreadPoolExecutor
         global S,JAW
-        S=STYLES[O.get("style","thin")]; JAW=O.get("jaw","line"); h=O.get("back","D4D9DD"); bg=np.array([int(h[i:i+2],16) for i in (4,2,0)],float); info=json.load(open(os.path.join(out,"views.json")))
+        S=STYLES[O.get("style","thin")]; JAW=O.get("jaw","line"); h=O.get("back","D4D9DD"); bg=np.array([int(h[i:i+2],16) for i in (4,2,0)],float); info=json.load(open(os.path.join(out,"views.json"))); q_=os.path.join(out,"eyes.json"); eyes=json.load(open(q_)) if os.path.exists(q_) else {}
         def one(k):
-            W=cv2.resize(lines(*unpack(np.load(os.path.join(out,f"measure {k}.npy"))),info[k]*2),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]; b=cv2.imdecode(np.fromfile(os.path.join(out,f"colour {k}.png"),np.uint8),-1).astype(np.float32); a=b[...,3:]/255; f=b[...,:3]*a*(1-W)+INK*W; al=1-(1-a)*(1-W)
+            W=cv2.resize(lines(*unpack(np.load(os.path.join(out,f"measure {k}.npy"))),info[k]*2,eyes.get(k,())),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]; b=cv2.imdecode(np.fromfile(os.path.join(out,f"colour {k}.png"),np.uint8),-1).astype(np.float32); a=b[...,3:]/255; f=b[...,:3]*a*(1-W)+INK*W; al=1-(1-a)*(1-W)
             for n,p in (("lines",f+bg*(1-al)),("clear",np.dstack([f/np.maximum(al,1e-3),al*255])),("ink only",np.repeat(255*(1-W),3,2))): cv2.imencode(".png",np.clip(p,0,255).astype(np.uint8))[1].tofile(os.path.join(out,f"{n} {k}.png"))
             print("DRAWN",k)
         with ThreadPoolExecutor(3) as p: list(p.map(one,info))
@@ -122,6 +125,7 @@ if bpy is None:
         s=np.where(y>0,1.,0.); jaw=100+np.where(y>0,np.minimum(y*1.2,.5),0); W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); cheek=100+y*y*.12; V=run(cheek,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); ck("a jaw with the neck behind it gets a line, a soft cheek none",W[280:320,150:450].max(0).mean()>.5 and V[20:-20,20:-20].max()<.05,W[280:320,150:450].max(0).mean(),V[20:-20,20:-20].max())
         global JAW
         JAW="shade"; W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); V=run(100+.4*(x>0),one); JAW="line"; ck("jaw=shade leaves only the jaw line out",W[20:-20,20:-20].max()<.05 and V[200:400,250:350].max()>.4,W[20:-20,20:-20].max(),V[200:400,250:350].max())
+        st_=lambda h:100+h*(x>0); W=lines(st_(.3),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80)]); V=lines(st_(1.4),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80)]); ck("the gap beside the eyeball gets no line, an outline there does",W[270:330,280:320].max()<.05 and W[100:180,280:320].max()>.4 and V[270:330,280:320].max()>.4,W[270:330,280:320].max(),V[270:330,280:320].max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:
@@ -180,4 +184,8 @@ else:
             i=D.images.load(e); i.colorspace_settings.name="Non-Color"; q=np.empty(i.size[0]*i.size[1]*4,np.float32); i.pixels.foreach_get(q); np.save(os.path.join(out,f"measure {k}.npy"),q.reshape(i.size[1],i.size[0],4)[::-1,:,:3][...,::-1]); D.images.remove(i); os.remove(e)
             vl.material_override=None; r.filter_size,sc.eevee.taa_render_samples=keep; [setattr(o,"hide_render",False) for o in hid]; print("MEASURED",k)
         json.dump(info,open(os.path.join(out,"views.json"),"w"))
+        if "eyes" in O:                                            # --eyes=|x|,y,z,r: middle of the eye and half the width of its opening
+            ex,ey,ez,er=[float(t) for t in O["eyes"].split(",")]; E_={}
+            for k,s in info.items(): x=math.radians(float(k.split()[-1])); E_[k]=[[w+(sg*ex*math.cos(x)+ey*math.sin(x))*s*2,H-(ez-z/U)*s*2,er*s*2] for sg in (1,-1)]
+            json.dump(E_,open(os.path.join(out,"eyes.json"),"w"))
     if A and A[0]=="measure": measure(os.path.abspath(A[1]))
