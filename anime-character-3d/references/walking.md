@@ -39,3 +39,14 @@ A computed cycle has right feet and still looks like a machine. In this order:
 7. The bare foot shrinks inside the shoe **towards two places**, ankle and ball. With one place the toes swing out through the sole. Count it over the whole cycle.
 
 Test on a plain floor with marks that run back with the measured speed: a sliding foot shows at once. Real speed first, then slow.
+
+## A recorded walk when the computed one is not enough
+
+People see at once whether a walk is real. If the computed walk is not accepted, do not polish it for hours: take a recording of a real person with a free licence (read the licence, keep the credit in a text file beside it, ask the user before the download). One recording for each figure, or they walk like twins.
+
+1. Read it (`motion.load_bvh`), turn it to the walking direction, cut whole cycles from one foremost left foot to a later one (`motion.close_loop`).
+2. **Trunk and head:** take only the difference from the mean of the recording. The mean posture stays the one of your figure.
+3. **Arms:** take only the direction of upper arm and forearm, seen from the chest. The turn round the own length stays with the chest, otherwise sleeves tear and palms look outwards.
+4. **Legs:** ankles from the recording, scaled by leg length, knees by inverse kinematics with your own leg lengths. Shorten the step to about 0.9 when the hips would sink more than 3 % of the leg. Compare the knee angle with the recorded one in every picture: about 5 at the heel strike, 60 to 70 in the swing.
+5. **Feet:** lock them again (`motion.lock_foot`), one place for each contact from the mean of all flat pictures, not from a single one. Lift the shoe where the sole would dip into the floor.
+6. Hair, hem, breath, blinks and half closed fingers go on top, as with the computed walk.

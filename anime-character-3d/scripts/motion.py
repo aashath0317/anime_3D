@@ -15,6 +15,50 @@ def Rz(d): a=math.radians(d); c,s=math.cos(a),math.sin(a); return A([c,-s,0],[s,
 def T(R,p,q=None): M=np.eye(4); M[:3,:3]=R; M[:3,3]=(p if q is None else q)-R@p; return M      # turns round p, then p lies at q
 ap=lambda M,v:np.asarray(v)@M[:3,:3].T+M[:3,3]
 def nz(v): return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
+def bvh_rot(ax,a):
+    c,s,o,i=np.cos(a),np.sin(a),np.zeros_like(a),np.ones_like(a)
+    return np.stack(dict(X=[i,o,o,o,c,-s,o,s,c],Y=[c,o,s,o,i,o,-s,o,c],Z=[c,-s,o,s,c,o,o,o,i])[ax],-1).reshape(a.shape+(3,3))
+def load_bvh(text):
+    """a recorded movement (.bvh): places and world turns of all joints for every picture, seconds for one picture, rest offsets. Usual axes there: y up, face to +z"""
+    L=text.split("\n"); J=[]; st=[]
+    for i,l in enumerate(L):
+        w=l.split()
+        if not w: continue
+        if w[0] in("ROOT","JOINT"): J.append(dict(name=w[1],par=st[-1] if st else -1,ch=[])); st.append(len(J)-1)
+        elif w[0]=="End": J.append(dict(name=J[st[-1]]["name"]+"End",par=st[-1],ch=[])); st.append(len(J)-1)
+        elif w[0]=="OFFSET": J[st[-1]]["off"]=np.array(list(map(float,w[1:4])))
+        elif w[0]=="CHANNELS": J[st[-1]]["ch"]=w[2:]
+        elif w[0]=="}": st.pop()
+        elif w[0]=="Frames:": n=int(w[1])
+        elif w[0]=="Frame": dt=float(w[2]); D=np.array([list(map(float,x.split())) for x in L[i+1:i+1+n]]); break
+    P={}; R={}; c=0
+    for j,q in enumerate(J):
+        r=np.tile(np.eye(3),(n,1,1)); t=np.tile(q["off"],(n,1))
+        for h in q["ch"]:
+            v=D[:,c]; c+=1
+            if h.endswith("position"): t[:,"XYZ".index(h[0])]=v
+            else: r=r@bvh_rot(h[0],np.radians(v))
+        a=q["par"]; P[j],R[j]=(t,r) if a<0 else (P[a]+np.einsum("nij,nj->ni",R[a],t),R[a]@r)
+    g=lambda X:{q["name"]:X[j] for j,q in enumerate(J)}; return g(P),g(R),dt,{q["name"]:q["off"] for q in J}
+def close_loop(p,n,start,end):
+    """cuts whole cycles out of a recording and closes them: the places at n equal steps between two like moments, the even way taken out, the small rest spread over the whole loop. Back: places, way for one picture"""
+    t=start+np.arange(n+1)/n*(end-start); i=np.minimum(t.astype(int),len(p)-2); f=(t-i)[:,None]; q=p[i]*(1-f)+p[i+1]*f; way=(q[-1]-q[0])/n; return (q-np.arange(n+1)[:,None]*way)[:-1],way
+def lock_foot(ankle,pitch,on,way,heel,ball):
+    """a recorded foot slides a little on other legs. While it stands (on) it gets one place on the floor: it rolls over the heel while the toe is up (pitch > 0) and over the ball while the heel is up; in the air the correction fades from one step to the next. ankle in the picture of the walker, floor z = 0, face to -y, way = walk for one picture; heel and ball = places on the sole seen from the ankle. Loops"""
+    n=len(ankle); w=np.arange(3*n)[:,None]*np.asarray(way,float); r=np.tile(ankle,(3,1))+w; a=np.tile(pitch,3); s=np.tile(on,3); o=r.copy(); runs=[]; i=0; heel,ball=np.asarray(heel,float),np.asarray(ball,float)
+    R=lambda x:bvh_rot("X",np.array(-x))
+    while i<3*n:
+        if s[i]:
+            j=i
+            while j+1<3*n and s[j+1]: j+=1
+            runs.append((i,j)); i=j
+        i+=1
+    for i,j in runs:
+        k=[q for q in range(i,j+1) if abs(a[q])<.1] or [i+int(np.argmin(np.abs(a[i:j+1])))]; A0=np.array([r[k,0].mean(),r[k,1].mean(),-heel[2]])
+        for q in range(i,j+1): v=heel if a[q]>0 else ball; o[q]=A0+v-R(a[q])@v
+    for (_,j),(k,_) in zip(runs[:-1],runs[1:]):
+        for q in range(j+1,k): t=(q-j)/(k-j); t=t*t*(3-2*t); o[q]=r[q]+(o[j]-r[j])*(1-t)+(o[k]-r[k])*t
+    return (o-w)[n:2*n]
 class LoopNoise:
     """small differences from step to step that repeat exactly after n cycles, so the film still loops. Set phase (in cycles) before each picture; steps in seeds that belong to a single footfall get one fixed value each (footfall(seed, number))"""
     def __init__(s,n): s.n=n; s.phase=0.; s.tab={}
@@ -138,5 +182,9 @@ def test():
     ck("hair stays behind while the head moves and comes back to rest",late>.3 and np.linalg.norm(H.d)<.03,late,np.linalg.norm(H.d)); 
     N_=LoopNoise(3); val=lambda p: (setattr(N_,"phase",p),N_(11))[1]; q=[val(p) for p in np.linspace(0,3,79)]; ck("differences between steps repeat exactly at the end of the loop and are not all alike",abs(q[0]-q[-1])<1e-9 and np.ptp(q)>.5 and max(map(abs,q))<=1 and N_.footfall(2,1)==N_.footfall(2,4)!=N_.footfall(2,2),abs(q[0]-q[-1]),np.ptp(q))
     t=np.arange(78); way=np.stack([.8*np.sin(TAU*t/26),0*t,.4*np.cos(TAU*t/13)],1); o=follow(way,limit=.4); d2=np.linalg.norm(np.roll(o,-1,0)-2*o+np.roll(o,1,0),axis=1); ck("what hangs swings late, within its limit, and has no seam",.05<np.abs(o).max()<=.4 and np.abs(o[:,1]).max()<1e-9 and max(d2[0],d2[-1])<=d2.max()*1.0001 and np.abs(o[:26]-o[26:52]).max()<1e-3,np.abs(o).max(),np.abs(o[:26]-o[26:52]).max())
-    ck("cloth over cloth swings only as far as it has room",np.allclose(share([1.,.5,1.],[.2,9.,0.],.3),[.5,.5,0.])); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
+    ck("cloth over cloth swings only as far as it has room",np.allclose(share([1.,.5,1.],[.2,9.,0.],.3),[.5,.5,0.])); 
+    b_="HIERARCHY\nROOT Hips\n{\nOFFSET 0 0 0\nCHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\nJOINT Leg\n{\nOFFSET 0 -40 0\nCHANNELS 3 Zrotation Xrotation Yrotation\nEnd Site\n{\nOFFSET 0 -38 0\n}\n}\n}\nMOTION\nFrames: 2\nFrame Time: 0.04\n0 90 0 0 0 0 0 0 0\n0 90 5 0 0 0 0 90 0\n"; p_,r_,dt_,_=load_bvh(b_); ck("a recorded movement is read right",np.allclose(p_["LegEnd"],[[0,12,0],[0,50,-33]]) and dt_==.04,*p_["LegEnd"][1])
+    m=np.arange(200); g_=np.stack([.1*np.sin(m*TAU/40),-.5*m+.8*np.sin(m*TAU/40),.002*m],1); l_,w_=close_loop(g_,40,10,130); ck("a loop cut from a recording has no seam",np.linalg.norm(l_[0]-(l_[-1]+(l_[-1]-l_[-2])))<.2 and abs(w_[1]+1.5)<.01,*w_)
+    f_=np.arange(30); on_=f_<18; pi_=np.where(f_<4,.3*(1-f_/4),np.where((f_>12)&(f_<24),-.5*np.sin((f_-12)/12*math.pi),0)); an_=np.stack([0*f_,np.where(on_,-9+1.0*f_+.25*np.sin(f_),9-18*(f_-18)/12.),4+0.*f_],1); he_,ba_=A(0,2,-4),A(0,-4,-4); o_=lock_foot(an_,pi_,on_,(0,-1.,0),he_,ba_); W_=lambda f,v:o_[f]+bvh_rot("X",np.array(-pi_[f]))@v+A(0,-1.*f,0)
+    ck("the standing foot keeps its place and rolls over heel and ball",max(np.linalg.norm(W_(f,he_)-W_(5,he_)) for f in range(0,5))<1e-6 and max(np.linalg.norm(W_(f,ba_)-W_(5,ba_)) for f in range(5,18))<1e-6 and np.linalg.norm(np.diff(o_,axis=0),axis=1).max()<3.2,np.linalg.norm(np.diff(o_,axis=0),axis=1).max()); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
 if __name__=="__main__": test()
