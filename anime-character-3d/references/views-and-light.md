@@ -48,3 +48,15 @@ New shape keys can start switched on: set value 0. Attributes and keys must exis
 - Asking a picture generator to turn a picture copies the old angle. A plain description of a bald true profile without an attached picture gives a clean one.
 - Useful sizes of a calm young face, 100 = eye to chin: nose root to tip 31 high, nose stands out 17 to 20, under the nose back 15, upper lip 6 in front of the lower, after the lower lip back 8, mouth to chin 37, chin 28 to 30 behind the tip of the nose, eye opening from the side about 20 long.
 - `kit.fit_profile` moves the side line onto the traced outline and leaves the cheeks where they are, so the front hardly changes.
+
+## The jaw line, when a face should have one
+
+Some designs keep face and neck apart with the shadow alone, others need the line. With a line (`livinghead.jaw_line`, `jaw_side`, `jaw_tube`, `ride`):
+
+- It starts just below the earlobe, goes almost straight down, bends at the corner of the jaw and runs along the lower edge to the chin. Soft bend for a slim face, a clear corner for a strong jaw. Read the first part on a true side picture; below the chin it is the edge the front view sees.
+- **The shadow starts exactly at the line, and the skin above it is lit right down to it.** A strip of shade above the line looks like a second jaw.
+- The shadow below is a narrow sickle: from the earlobe to the pit of the neck, widest under the chin. It is not a band round the neck.
+- The line hangs on the skin and goes with it when the mouth opens. Switch the measured line off at the chin (`depthlines --eyes=...;0,-1.6,-.45,.75,3`), or two lines lie side by side.
+- As thick as the outline, thin only at the ear.
+- **In the exact side view only the upper part is drawn**: from the ear round the corner of the jaw and a little further (about 45 % of the way to the chin). From there to the chin the edge of the shade alone tells face from neck. The skin and the line stay one shape, only the ink shortens softly between about 65 and 82 degrees of turning (`livinghead.side_fade`). The same trick hides small front strokes, such as nostrils, that would stick out from the side.
+- Check front, 35, 60, 75, 90 degrees and the wide open mouth on one sheet.

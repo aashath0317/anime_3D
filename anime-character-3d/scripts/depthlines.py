@@ -12,7 +12,7 @@ options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 
   --remove=...   names (beginnings, comma) of old hand lines and outline shells that are taken out; a name ending with * at the front (*outline) counts from the end
   --drawn=...    names of flat drawn parts (eyes, brows, mouth, seams, light spots): visible, but not measured. A sewn seam has no depth, so mark it once on the cloth
   --hair=Hair    beginning of the material names of hair: strands that only touch get no line      --crown=NAME  top of the hair, has no edge against other hair
-  --eyes=.8,-1.98,2.73,.42   middle of the eye (|x|,y,z) and half the width of its opening: no lines from the gap between lid and eyeball
+  --eyes=.8,-1.98,2.73,.42   middle of the eye (|x|,y,z) and half the width of its opening: no lines from the gap between lid and eyeball. More places with ; and a fifth number = how deep a step stays quiet, for a chin whose jaw line is drawn: ;0,-1.6,-.45,.75,3
   --rig=NAME     empty that carries the lights and turns with the camera      --ear=1.45,-.08,.95,1.6,3.1  box of the ear: |x| over, y from, to, z from, to
 Nothing is saved into the .blend file."""
 import sys,math,json,os,glob
@@ -74,8 +74,8 @@ if bpy is None:
             for s in (1,-1):
                 a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
-        for ex,ey,er in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
-            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; J=np.where(((X_-ex)**2+(Y_-ey)**2<er*er)&(pid==1)&(J<1.1),0,J)
+        for ex,ey,er,lim in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
+            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; J=np.where(((X_-ex)**2+(Y_-ey)**2<er*er)&(pid==1)&(J<lim),0,J)
         if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.03*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part; n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
@@ -125,7 +125,7 @@ if bpy is None:
         s=np.where(y>0,1.,0.); jaw=100+np.where(y>0,np.minimum(y*1.2,.5),0); W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); cheek=100+y*y*.12; V=run(cheek,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); ck("a jaw with the neck behind it gets a line, a soft cheek none",W[280:320,150:450].max(0).mean()>.5 and V[20:-20,20:-20].max()<.05,W[280:320,150:450].max(0).mean(),V[20:-20,20:-20].max())
         global JAW
         JAW="shade"; W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); V=run(100+.4*(x>0),one); JAW="line"; ck("jaw=shade leaves only the jaw line out",W[20:-20,20:-20].max()<.05 and V[200:400,250:350].max()>.4,W[20:-20,20:-20].max(),V[200:400,250:350].max())
-        st_=lambda h:100+h*(x>0); W=lines(st_(.3),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80)]); V=lines(st_(1.4),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80)]); ck("the gap beside the eyeball gets no line, an outline there does",W[270:330,280:320].max()<.05 and W[100:180,280:320].max()>.4 and V[270:330,280:320].max()>.4,W[270:330,280:320].max(),V[270:330,280:320].max())
+        st_=lambda h:100+h*(x>0); W=lines(st_(.3),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); V=lines(st_(1.4),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); ck("the gap beside the eyeball gets no line, an outline there does",W[270:330,280:320].max()<.05 and W[100:180,280:320].max()>.4 and V[270:330,280:320].max()>.4,W[270:330,280:320].max(),V[270:330,280:320].max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:
@@ -185,7 +185,7 @@ else:
             vl.material_override=None; r.filter_size,sc.eevee.taa_render_samples=keep; [setattr(o,"hide_render",False) for o in hid]; print("MEASURED",k)
         json.dump(info,open(os.path.join(out,"views.json"),"w"))
         if "eyes" in O:                                            # --eyes=|x|,y,z,r: middle of the eye and half the width of its opening
-            ex,ey,ez,er=[float(t) for t in O["eyes"].split(",")]; E_={}
-            for k,s in info.items(): x=math.radians(float(k.split()[-1])); E_[k]=[[w+(sg*ex*math.cos(x)+ey*math.sin(x))*s*2,H-(ez-z/U)*s*2,er*s*2] for sg in (1,-1)]
+            Q_=[[float(t) for t in e.split(",")] for e in O["eyes"].split(";")]; E_={}
+            for k,s in info.items(): x=math.radians(float(k.split()[-1])); E_[k]=[[w+(sg*q[0]*math.cos(x)+q[1]*math.sin(x))*s*2,H-(q[2]-z/U)*s*2,q[3]*s*2,q[4] if len(q)>4 else 1.1] for q in Q_ for sg in ((1,-1) if q[0] else (1,))]
             json.dump(E_,open(os.path.join(out,"eyes.json"),"w"))
     if A and A[0]=="measure": measure(os.path.abspath(A[1]))

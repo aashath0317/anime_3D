@@ -48,6 +48,43 @@ def through(V,skin,hollow):
 def lid(P,eye,r,c,upper,lower,w,meet=.1,room=.03):
     """lid points turn round the eyeball (centre eye, radius r). upper, lower: angle of the open edge for each point, w how far it follows (1 edge .. 0 fold), c 0 open .. 1 closed. Only forward from the ball, never sideways, or the corners gape"""
     D=np.asarray(P,float)-eye; t=np.arctan2(D[:,2],-D[:,1]); rho=np.hypot(D[:,1],D[:,2]); goal=lower+meet*(upper-lower); n=t+c*w*np.where(t>=(upper+lower)/2,goal-upper,goal-lower); q=D.copy(); q[:,1]=-rho*np.cos(n); q[:,2]=rho*np.sin(n); m=np.sqrt(np.maximum(0,(r+room)**2-q[:,0]**2)); z=rho<m; q[z,1:]*=(m[z]/np.maximum(rho[z],1e-9))[:,None]; return q+eye
+def jaw_line(T,side,unit=1.):
+    """the drawn line of the jaw on the skin, one shape for every angle. T = tree of the outer skin, side = [(y,z), ...] read on the side picture from the earlobe down to the bend of the jaw and on to where the front view begins; the rest is found: the lowest edge the front view sees below the chin. -> points from the ear to the middle of the chin (x > 0), smooth normals. Chin at the origin, 2.73 units from chin to eyes"""
+    import kit as K
+    near=lambda q,i:np.array(T.find_nearest(Vector(q))[i]); P=[np.array(T.ray_cast(Vector((9*unit,y*unit,z*unit)),Vector((-1,0,0)))[0]) for y,z in side]; F=[]; zs=np.arange(-.40,.75,.01)*unit
+    for x in np.linspace(min(.80*unit,P[-1][0]-.12*unit),0,9): y=np.array([(lambda h:h.y if h else 9*unit)(T.ray_cast(Vector((x,-9*unit,z)),Vector((0,1,0)))[0]) for z in zs]); j=int(np.argmax(y[:-6]-y[6:]))+6; F.append(np.array((x,y[j],zs[j]+.012*unit)))
+    L=K.spline(np.array(P+F),160); L[-1,0]=0; han=lambda n:np.hanning(n)/np.hanning(n).sum(); g,g2=han(23),han(61)
+    M=np.r_[L,L[-2:-41:-1]*[-1,1,1]]; Q=np.stack([np.convolve(np.pad(M[:,i],30,mode="edge"),g2,"valid") for i in range(3)],1)[:len(L)]; w=np.clip((np.linspace(0,1,len(L))-.30)/.2,0,1)[:,None]; L=L*(1-w)+Q*w; L[-1,0]=0
+    for _ in range(3): L=np.array([near(q,0) for q in L]); M=np.r_[2*L[0]-L[11:0:-1],L,L[-2:-13:-1]*[-1,1,1]]; L=np.stack([np.convolve(M[:,i],g,"valid") for i in range(3)],1)
+    L=np.array([near(q,0) for q in L]); L[-1,0]=0; N=np.array([near(q,1) for q in L]); N=np.stack([np.convolve(np.pad(N[:,i],11,mode="edge"),g,"valid") for i in range(3)],1); return L,N/np.linalg.norm(N,axis=1)[:,None]
+def jaw_side(v,L,N):
+    """how far every point lies above (+, cheek) or below (-, neck) the jaw line, along the skin: the shadow of the head starts at 0, the skin above stays lit"""
+    t=np.gradient(L,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; up=np.cross(N,t); up*=np.sign((up*[0,-.5,.85]).sum(1)+1e-9)[:,None]; up/=np.linalg.norm(up,axis=1)[:,None]; q=np.array(v,float); q[:,0]=np.abs(q[:,0]); s=np.empty(len(q))
+    for a in np.array_split(np.arange(len(q)),max(1,len(q)//4000)): j=np.linalg.norm(q[a][:,None]-L[None],axis=2).argmin(1); s[a]=((q[a]-L[j])*up[j]).sum(1)
+    return s
+def jaw_tube(L,N,r=.0205,m=8,lift=.007):
+    """the line as one thin tube over both halves, thin at the ears -> points, faces. Move L with the skin it lies on for every mouth shape (ride)"""
+    A=np.r_[L,(L[:-1]*[-1,1,1])[::-1]]; M=np.r_[N,(N[:-1]*[-1,1,1])[::-1]]; A=A+M*lift; n=len(A); w=r*np.minimum(1,(1-np.abs(np.linspace(-1,1,n)))/.20)**.7+.0012; t=np.gradient(A,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; a=M-t*(M*t).sum(1)[:,None]; a/=np.linalg.norm(a,axis=1)[:,None]; b=np.cross(t,a); q=np.linspace(0,2*np.pi,m+1)[:-1]
+    return (A[:,None]+w[:,None,None]*(np.cos(q)[None,:,None]*a[:,None]+np.sin(q)[None,:,None]*b[:,None])).reshape(-1,3),[(i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j) for i in range(n-1) for j in range(m)]
+def side_fade(mat,name="along",cut=.45,start=65.,end=82.):
+    """a drawn contour that is only half there from the exact side: the line material shows points up to cut (attribute name: 0 at the ear .. 1 at the chin) in the side view, everything up to start degrees of turning, and shortens softly in between"""
+    mat.use_nodes=True; t=mat.node_tree; N=t.nodes.new; L=t.links.new; o=next(n for n in t.nodes if n.type=="OUTPUT_MATERIAL"); src=o.inputs[0].links[0].from_socket
+    def m(op,a,b=None,c=None):
+        n=N("ShaderNodeMath"); n.operation=op
+        for i,v in enumerate((a,b,c)):
+            if v is None: continue
+            if isinstance(v,(int,float)): n.inputs[i].default_value=v
+            else: L(v,n.inputs[i])
+        return n.outputs[0]
+    g=N("ShaderNodeNewGeometry"); x=N("ShaderNodeSeparateXYZ"); L(g.outputs["Incoming"],x.inputs[0]); r=N("ShaderNodeMapRange"); r.interpolation_type="SMOOTHSTEP"; r.inputs["From Min"].default_value=math.sin(math.radians(start)); r.inputs["From Max"].default_value=math.sin(math.radians(end)); L(m("ABSOLUTE",x.outputs[0]),r.inputs["Value"]); limit=m("SUBTRACT",1.12,m("MULTIPLY",r.outputs[0],1.12-cut)); a=N("ShaderNodeAttribute"); a.attribute_name=name; q=N("ShaderNodeMapRange"); q.inputs["From Min"].default_value=-.07; q.inputs["From Max"].default_value=.0; L(m("SUBTRACT",a.outputs["Fac"],limit),q.inputs["Value"])
+    tr=N("ShaderNodeBsdfTransparent"); mx=N("ShaderNodeMixShader"); L(q.outputs[0],mx.inputs[0]); L(src,mx.inputs[1]); L(tr.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0])
+    if hasattr(mat,"surface_render_method"): mat.surface_render_method="BLENDED"
+    return mat
+def ride(L,T,F,rest,shape):
+    """points on the skin go with it: rest and shape are the same mesh in two poses, T the tree of the faces F at rest"""
+    O=np.empty_like(L)
+    for i,q in enumerate(L): f=list(F[T.find_nearest(Vector(q))[2]]); w=1/np.maximum(np.linalg.norm(rest[f]-q,axis=1),1e-5)**2; w/=w.sum(); O[i]=q+(w[:,None]*(shape[f]-rest[f])).sum(0)
+    return O
 def test():
     import bmesh; bad=[]
     def ck(n,ok,*x): print("ok   " if ok else "FAULT",n,*x); bad.append(n) if not ok else None
@@ -60,5 +97,13 @@ def test():
     g=grow(i,i*1.5,S,.3); r=np.linalg.norm(g,axis=1); ck("the hollow grows and leaves the skin thick enough",r.min()>1.4 and r.max()<1.72,r.min().round(2),r.max().round(2)); ck("a grown hollow stays inside",through(np.r_[o,g],fo,H)==0); g2=i.copy(); g2[5]*=2.3; ck("a hole in the chin is found",through(np.r_[o,g2],fo,H)>0)
     a=jaw([(0,-2.5,1.0),(0,-2.2,0.),(0,-2.6,1.3)],[1,1,0],1.); a0=jaw([(0,-2.2,0.)],1,1.,slide=0); ck("the jaw goes down and forward, the skull stays",a[0,2]<.4 and a[1,1]<a0[0,1]-.2 and np.allclose(a[2],(0,-2.6,1.3)))
     eye=np.array([.8,-2.,2.7]); R=.28; x=np.linspace(-.2,.2,9); h=np.sqrt((R+.03)**2-x**2); E=lambda t:np.stack([x,-h*np.cos(t),h*np.sin(t)],1)+eye; P=np.r_[E(.45),E(-.45)]; up=np.full(18,.45); near=min(np.linalg.norm(lid(P,eye,R,c,up,-up,np.ones(18))-eye,axis=1).min() for c in np.linspace(0,1,9)); q=lid(P,eye,R,1.,up,-up,np.ones(18)); ck("a lid never enters the eyeball on its way",near>=R+.029,round(near,3)); ck("closed lids meet and keep their corners",np.abs(q[:9]-q[9:]).max()<1e-6 and np.allclose(q[:,0],P[:,0]))
+    import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))          # a simple head on a neck
+    h,fh=ball(1.); h=h*[1.55,1.95,2.1]+[0,-.55,2.05]; c=[(.8*math.cos(t),.25+.8*math.sin(t),z) for z in (-2.5,1.2) for t in np.linspace(0,2*np.pi,33)[:-1]]; V=np.r_[h,c]; Fj=fh+[(len(h)+i,len(h)+(i+1)%32,len(h)+32+(i+1)%32,len(h)+32+i) for i in range(32)]; T=tree(V,Fj); JL,JN=jaw_line(T,[(-.2,1.5),(-.25,1.2),(-.4,.9),(-.8,.6),(-1.2,.4)])
+    d=max(T.find_nearest(Vector(q))[3] for q in JL); ck("the jaw line lies on the skin from the ear to the middle of the chin",d<.01 and JL[0,2]>1.3 and abs(JL[-1,0])<1e-6 and JL[-1,2]<.35 and np.abs(np.diff(JL,axis=0)).max()<.12,round(d,4),JL[-1].round(2))
+    m=JL[60]; up_=T.find_nearest(Vector(m+[0,-.15,.25]))[0]; dn=T.find_nearest(Vector(m+[0,.15,-.25]))[0]; s=jaw_side(np.array([up_,dn]),JL,JN); ck("cheek above, neck below the line",s[0]>.05 and s[1]<-.05,s.round(2)); W=V.copy(); W[:,2]-=.4; ck("the line goes with the skin",np.allclose(ride(JL,T,Fj,V,W),JL-[0,0,.4],atol=1e-6)); J_,_=jaw_tube(JL,JN); ck("the line is the same on both sides",abs(J_[:,0].max()+J_[:,0].min())<1e-3)
+    import bpy                                                   # a line that shortens in the side view: rendered from the front, half turned and from the side
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; sc=bpy.context.scene; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; r.resolution_x,r.resolution_y=40,120; r.image_settings.file_format="PNG"; r.image_settings.color_mode="RGBA"; Z=np.linspace(0,1,41); me=bpy.data.meshes.new("l"); me.from_pydata([(.06*math.cos(t),.06*math.sin(t),a) for a in Z for t in np.linspace(0,2*np.pi,9)[:-1]],[],[(i*8+j,i*8+(j+1)%8,i*8+8+(j+1)%8,i*8+8+j) for i in range(40) for j in range(8)]); me.attributes.new("along","FLOAT","POINT").data.foreach_set("value",np.repeat(Z,8).astype(np.float32)); ob=bpy.data.objects.new("l",me); sc.collection.objects.link(ob); mt=bpy.data.materials.new("l"); mt.use_nodes=True; t=mt.node_tree; t.nodes.clear(); em=t.nodes.new("ShaderNodeEmission"); ou=t.nodes.new("ShaderNodeOutputMaterial"); t.links.new(em.outputs[0],ou.inputs[0]); me.materials.append(side_fade(mt)); c=bpy.data.cameras.new("c"); c.type="ORTHO"; c.ortho_scale=1.2; cam=bpy.data.objects.new("c",c); sc.collection.objects.link(cam); sc.camera=cam; import tempfile; pth=os.path.join(tempfile.gettempdir(),"livinghead_test.png"); seen=[]
+    for g in (0,60,90): x=math.radians(g); cam.location=(5*math.sin(x),-5*math.cos(x),.5); cam.rotation_euler=(math.pi/2,0,x); r.filepath=pth; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(pth); px=np.empty(40*120*4,np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im); a=px.reshape(120,40,4)[:,20,3]; seen.append(float((a>.5).sum()/100))
+    os.remove(pth); ck("a line is whole from the front and half turned, short from the side",seen[0]>.95 and seen[1]>.95 and .35<seen[2]<.50,seen)
     q=lid(P,eye,R,1.,up,-up,np.zeros(18)); ck("the fold above the lid stays",np.allclose(q,P)); print(len(bad),"faults, living head"); sys.exit(1 if bad else 0)
 if __name__=="__main__": test()
