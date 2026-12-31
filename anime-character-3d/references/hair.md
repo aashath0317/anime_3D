@@ -129,3 +129,13 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 - Turn picture points into places on the form of the hair (height, and the angle whose front distance fits), then build each strand from two gap ends to its tip. The gaps make the look, so place their upper ends first. Mirror the same strands on the other side.
 - Low overlap (about 5 percent) and a quick taper (`PW` about .66) part the points high up. High overlap closes the gaps again.
 - The front view hardly changes, because these strands lie at the edge of the head there. Still check it: shorter hair at the temple opens holes. Look for small islands of background in the finished picture and close them with a deep strand underneath.
+
+## Short hair at the neck
+
+- Eight points of nearly the same width and length read as a comb. Take five or six, change three things from one to the next: width (gaps 13 to 26 degrees apart), length (one long, one short beside it) and the upper end of the gap.
+- The longest points must stand off the skin (base about .13, lift about .14 at the end). A point that sinks into the neck ends blunt.
+- Judge it from straight behind and from 30 degrees beside it.
+
+## Before correcting a detail
+
+- What looks like a fault may be a detail of the drawing. Open the picture first: colour fields, seams and gaps that are in it stay.
