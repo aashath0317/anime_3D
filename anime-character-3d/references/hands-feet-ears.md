@@ -51,3 +51,9 @@ The parts that show at once whether a figure was understood or copied. Build eac
 - When a hand must close (holding something), `kit.curl_finger` bends one finger at its joints. Decide on the straight finger which skin belongs to a joint, and choose the bending direction once for the whole finger.
 - The back of a hanging hand looks outwards, the thumb forwards. Find the direction from the row of knuckles before comparing with a picture.
 - After every change of the pose open the file itself, with its own lines. Drawn strokes that are left out of the finished picture may float beside the figure there.
+
+## Putting a finished shoe on a figure
+
+- Find up and forwards from the shoe itself (the flat underside, the low end is the toe), scale by length, let the toes point out about 20 degrees, and stand it on the same ground as the old foot.
+- Inside the trouser leg make all layers of the collar narrower by the same factor. Pressing them onto one radius lets the layers flicker through each other.
+- Laces are drawn parts: with depth lines on every loop they turn into a black tangle.

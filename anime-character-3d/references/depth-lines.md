@@ -24,3 +24,9 @@ A line shows where depth happens. The render knows the depth of every point, so 
 - Look at chin, ear and neck hair enlarged. Faults there cannot be seen at the size of the figure.
 - The lines are in the finished picture, not in the 3D window. Style `thin` for a fine face, `normal` for a strong drawing, `few` for calm clothes.
 - The jaw line exists only below the ear. Where the front of the face turns to the temple there is the same change of direction, but no jaw: no line there.
+
+## Skin is one part, and small pictures first
+
+- A separate neck piece gets folds drawn on it like cloth: collarbone and throat turn into scratches. Join the neck to the head before measuring (same attributes on both: light normals and `neck`), let the head end softly inside the neck, and give the lower edge of the skin one clean curve under the shirt.
+- When old hand lines and outline shells are still in the picture, the drawing step joins thousands of double strokes and seems to hang. Set `--remove` first.
+- Correct on small pictures (two views, height 900: seconds). A view of height 3000 needs about 2.6 GB of memory: never more than two at once, more of them make the computer swap and everything slower.

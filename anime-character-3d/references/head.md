@@ -111,3 +111,10 @@ A face can have the right size and still look like a doll, because its lower hal
 - **Closed mouth**: two short lines with a gap in the middle, thicker in their middle than at the ends. Below it one very small shade.
 - A boy: only one thin line under the eye, no single lower lashes; brows as thick as the upper lid line or thicker, close to the eye.
 - Check afterwards: side view unchanged, laughing, shouting and closed eyes still clean.
+
+## A calm look
+
+- An iris that is visible all round looks startled. The upper lash is a real band, not a thin line: its lower edge covers the top of the iris, its thickness closes the old upper edge of the opening. Move the light spot in the eye down so that the lash does not cut it.
+- Measure the opening of the lids (rays from the front, where the eyeball is hit before the skin) and put the lower eye line on this edge. A curve guessed by eye lies across the white.
+- Light normals of the face come from a softened copy of the head. Mouth, nose and the hollow round the eye get one round form, otherwise they throw patches. After that the nose needs its two small marks and a small shade again, or the front has no nose.
+- When the face is dark from the side although the light is right, look at the threshold of the skin's colour ramp. Skin changes to shade later than cloth (about .10 to .125).
