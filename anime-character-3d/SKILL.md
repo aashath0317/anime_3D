@@ -47,6 +47,6 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | `scripts/heal.py` | `check`, `heal`, `learn`, `list`, `forget`: the model checks and repairs itself, new faults become tested rules |
 | `scripts/healtest.py` | breaks a small right model in fifteen ways and tests finding, healing and learning (about 10 s) |
 | `scripts/gait.py` | a natural walk without motion files from the joints of the figure, with a check for sliding feet and jumping joints |
-| `scripts/livinghead.py` | a ready base mesh comes to life: neck loops to sew, jaw, teeth close behind the lips, a hollow that never breaks the skin, lids that slide over the eyeball, a sculpt written as lines, the shade of the hair on the skin; run it in Blender to test it |
+| `scripts/livinghead.py` | a ready base mesh comes to life: neck loops to sew, jaw, teeth close behind the lips, a hollow that never breaks the skin, lids that slide over the eyeball, a sculpt written as lines, the shade of the hair on the skin, clothes grown from the skin; run it in Blender to test it |
 | `scripts/motion.py` | movement for a whole figure with numpy only: soft curves, feet that stand still, legs, cloak and skirt, hair on springs, blink and breath; `python motion.py` tests it |
 | `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks cloth, crossings and walk on simple shapes (about 15 s) |

@@ -116,3 +116,21 @@ Order: shirt, trousers, belt, vest, collar, small parts, boots. For each cloth: 
 - Laces are crossed thin strips on the surface, one a little higher than the other.
 - Folds: never let two lines from different views cross on one sleeve. A fold that starts with a bend gets a hook in its line; start it straight.
 - Small metal parts cast no shadow.
+
+## Clothes that move with a skeleton (from the skin outwards)
+
+The best way for a figure with bones: **take the skin under the garment as the start of the garment.** Same points, so the bone weights fit at once and every bend works without extra care.
+
+1. Cut the piece of skin out (torso, legs, torso with arms), with its weights.
+2. Say where the cloth wants to be: skin plus room, or a form from tables (half width, front, back over the height; sleeve and leg as radius along the bone).
+3. `livinghead.pull_tight`: the cloth is pulled tight, bridges small dents and never touches the skin. The big spans (chest to hem, over the seat) must already be in the tables of step 2. Hold straight legs and cuffs, or they shrink onto the body.
+4. Cut hem, waist, wrists and front edges with **planes**, not along the net: straight edges and sharp corners. Merge the slivers at the cut, then set the edge points exactly onto the line.
+5. Belt = a band of the trousers, a step further out. Collar = a strip along the neck edge with a profile; at the back a level line, its foot reaches down into the jacket.
+6. Seams, pockets, buttons, zip and folds are thin strokes laid on the cloth by rays: from the front, from behind, or towards the axis of the arm. By nearness they get ragged on a sleeve. Each takes the weights of the cloth below.
+7. **The skin under the clothes moves inwards** with a shape of its own, the bare foot gets small inside the shoe. Nothing looks out in any pose, and the net of the body stays the same.
+8. Trousers fall over the shoes: measure the shoe from the axis of the leg above the hem and give the hem that room.
+9. **Crotch:** the front runs from the lap into the legs. A lap that stands further out than the thighs looks like a second garment.
+10. Light for cloth: flatten the upward part of the normals (.15 to .5). Undersides then do not turn into dark patches.
+11. Look at a natural stance and at **one big step** with bent elbows before showing it.
+
+Ready-made shoes save real work, ready-made clothes rarely fit. A pair is often stored with one shoe lying on its side: take the standing one and mirror it.
