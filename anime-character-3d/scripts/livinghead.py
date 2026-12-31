@@ -85,6 +85,24 @@ def ride(L,T,F,rest,shape):
     O=np.empty_like(L)
     for i,q in enumerate(L): f=list(F[T.find_nearest(Vector(q))[2]]); w=1/np.maximum(np.linalg.norm(rest[f]-q,axis=1),1e-5)**2; w/=w.sum(); O[i]=q+(w[:,None]*(shape[f]-rest[f])).sum(0)
     return O
+def sculpt_field(V, T, forms, keep=(), mirror=True):
+    """the sculpt as numbers: how far each point moves along its normal. forms = [(points, width, height), ...], points along a ridge (+) or groove (-), laid on the skin T; one point twice = a round bulge. keep = [(centre, inner, outer), ...] places that stay free, always the lids. Every point of a line counts by its nearness, so the ends fade and nothing steps"""
+    q = np.array(V, float); out = np.zeros(len(q))
+    if mirror: q[:, 0] = np.abs(q[:, 0])
+    for P, w, h in forms:
+        P = np.array(P, float); u = np.linspace(0, 1, 48); t = np.linspace(0, 1, len(P)); C = np.stack([np.interp(u, t, P[:, i]) for i in range(3)], 1); g = np.hanning(13); g /= g.sum(); C = np.stack([np.convolve(np.pad(C[:, i], 6, mode="reflect", reflect_type="odd"), g, "valid") for i in range(3)], 1); C = np.array([list(T.find_nearest(Vector(c))[0]) for c in C])
+        if mirror: C[:, 0] = np.abs(C[:, 0])
+        j = np.where(((q > C.min(0) - 3 * w) & (q < C.max(0) + 3 * w)).all(1))[0]; f = np.minimum(1, np.minimum(u, 1 - u) / .25 + .12)
+        for s in np.array_split(j, max(1, len(j) // 20000)):
+            if len(s): m = np.linalg.norm(q[s][:, None] - C[None], axis=2); d = m.min(1); n = np.exp(-(m ** 2 - d[:, None] ** 2) / (.6 * w * w)); out[s] += h * np.exp(-(d / w) ** 2) * (n * f).sum(1) / n.sum(1)
+    for c, a, b in keep: t = np.clip((np.linalg.norm(np.array(V, float) - np.array(c), axis=1) - a) / (b - a), 0, 1); out *= t * t * (3 - 2 * t)
+    return out
+def hair_shade(V, N, F, hair, light=(-.22, -.62, .75), reach=.75, rays=24, calm=9):
+    """share of rays towards the light that meet hair within reach, for every skin point: over .5 the skin lies in the shade of the hair. Calmed along the skin, or the edge of the shade frays"""
+    r = np.random.default_rng(4); l = np.array(light, float); l /= np.linalg.norm(l); D_ = [Vector(l + r.normal(0, .10, 3)).normalized() for _ in range(rays)]; a = np.array([np.mean([hair.ray_cast(Vector(p + n * .03), d, reach)[0] is not None for d in D_]) for p, n in zip(np.array(V, float), np.array(N, float))])
+    F = [tuple(f) for f in F]; e = np.array(sorted({tuple(sorted((f[i], f[(i + 1) % len(f)]))) for f in F for i in range(len(f))})); c = np.maximum(np.bincount(e.ravel(), minlength=len(a)), 1)
+    for _ in range(calm): a = .35 * a + .65 * (np.bincount(e[:, 0], a[e[:, 1]], len(a)) + np.bincount(e[:, 1], a[e[:, 0]], len(a))) / c
+    return a
 def test():
     import bmesh; bad=[]
     def ck(n,ok,*x): print("ok   " if ok else "FAULT",n,*x); bad.append(n) if not ok else None
@@ -105,5 +123,9 @@ def test():
     [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; sc=bpy.context.scene; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; r.resolution_x,r.resolution_y=40,120; r.image_settings.file_format="PNG"; r.image_settings.color_mode="RGBA"; Z=np.linspace(0,1,41); me=bpy.data.meshes.new("l"); me.from_pydata([(.06*math.cos(t),.06*math.sin(t),a) for a in Z for t in np.linspace(0,2*np.pi,9)[:-1]],[],[(i*8+j,i*8+(j+1)%8,i*8+8+(j+1)%8,i*8+8+j) for i in range(40) for j in range(8)]); me.attributes.new("along","FLOAT","POINT").data.foreach_set("value",np.repeat(Z,8).astype(np.float32)); ob=bpy.data.objects.new("l",me); sc.collection.objects.link(ob); mt=bpy.data.materials.new("l"); mt.use_nodes=True; t=mt.node_tree; t.nodes.clear(); em=t.nodes.new("ShaderNodeEmission"); ou=t.nodes.new("ShaderNodeOutputMaterial"); t.links.new(em.outputs[0],ou.inputs[0]); me.materials.append(side_fade(mt)); c=bpy.data.cameras.new("c"); c.type="ORTHO"; c.ortho_scale=1.2; cam=bpy.data.objects.new("c",c); sc.collection.objects.link(cam); sc.camera=cam; import tempfile; pth=os.path.join(tempfile.gettempdir(),"livinghead_test.png"); seen=[]
     for g in (0,60,90): x=math.radians(g); cam.location=(5*math.sin(x),-5*math.cos(x),.5); cam.rotation_euler=(math.pi/2,0,x); r.filepath=pth; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(pth); px=np.empty(40*120*4,np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im); a=px.reshape(120,40,4)[:,20,3]; seen.append(float((a>.5).sum()/100))
     os.remove(pth); ck("a line is whole from the front and half turned, short from the side",seen[0]>.95 and seen[1]>.95 and .35<seen[2]<.50,seen)
+    V5,F5=ball(1.); b5=bmesh.new(); bmesh.ops.create_icosphere(b5,subdivisions=5,radius=1.); V5=np.array([q.co[:] for q in b5.verts]); F5=[tuple(q.index for q in g.verts) for g in b5.faces]; b5.free(); T5=tree(V5,F5); FO=[([(.3,-.9,.3),(.6,-.7,.3),(.85,-.4,.3)],.15,.05),([(.2,-.95,-.4)]*2,.2,-.04)]; h5=sculpt_field(V5,T5,FO); e5=np.array([(f[0],f[1]) for f in F5]); far=np.linalg.norm(V5-[0,1,0],axis=1)<.8
+    ck("a ridge goes out, a dent goes in, the rest stays",.035<h5.max()<.055 and -.045<h5.min()<-.01 and np.abs(h5[far]).max()<1e-6,h5.max().round(3),h5.min().round(3)); ck("the sculpt has no step",np.abs(h5[e5[:,0]]-h5[e5[:,1]]).max()<.022,np.abs(h5[e5[:,0]]-h5[e5[:,1]]).max().round(3)); ck("both sides are alike",np.allclose(sculpt_field(V5*[-1,1,1],T5,FO),h5) and np.abs(sculpt_field(V5,T5,FO,mirror=False)[V5[:,0]<-.5]).max()<1e-6)
+    c5=np.array([.6,-.7,.3]); c5/=np.linalg.norm(c5); k5=sculpt_field(V5,T5,FO,keep=[(c5,.15,.3)]); ck("a kept place stays free of the sculpt",np.abs(k5[np.linalg.norm(V5-c5,axis=1)<.15]).max()<1e-9 and np.abs(k5).max()>.02)
+    g5=np.linspace(-1,1,41); G=np.array([(x,-1.,z) for z in g5 for x in g5]); FG=[(i*41+j,i*41+j+1,i*41+42+j,i*41+41+j) for i in range(40) for j in range(40)]; HP=tree([(-2,-1.4,.5),(2,-1.4,.5),(2,-1.0,.5),(-2,-1.0,.5)],[(0,1,2,3)]); a5=hair_shade(G,np.tile([0,-1.,0],(len(G),1)),FG,HP); z5=G[:,2]; ck("hair throws its shade below itself, not above and not far away",a5[(z5>.2)&(z5<.4)].min()>.5 and a5[z5>.65].max()<.5 and a5[z5<-.3].max()<.5)
     q=lid(P,eye,R,1.,up,-up,np.zeros(18)); ck("the fold above the lid stays",np.allclose(q,P)); print(len(bad),"faults, living head"); sys.exit(1 if bad else 0)
 if __name__=="__main__": test()

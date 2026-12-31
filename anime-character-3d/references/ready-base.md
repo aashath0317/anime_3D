@@ -41,3 +41,16 @@ A jaw or a lid that turns needs a key in the middle as well as at the end. With 
 ## Check
 
 Part against part in every second picture, **and the skin against itself** (`through`): a hole in the chin is not seen by the first check.
+
+## Sculpt
+
+- The base gives a neutral person. The sculpt gives planes and muscles: temple planes, cheekbone, jaw corner, neck muscles to the collarbones, shoulder caps, chest, back. Get a clay reference from four sides first and compare at the same angles, arms in the same pose.
+- **Write it as lines with width and height** (`livinghead.sculpt_field`), and keep it as its own layer (Multiresolution: subdivide, move the fine points along their normals, reshape). Skeleton and shapes stay below it, strength is one number.
+- **A plane needs width.** A cheekbone as a narrow ridge looks like a stripe, a hollow as a narrow groove like a dent. Widths of .3 to .6 for planes, .15 to .25 for bones and tendons (chin to eyes = 2.73).
+- **Keep the lids free** (`keep`). A wide cheekbone reaches them and pushes them into the eyeball. Run the collision check again after each sculpt.
+- Arms that go down take the collarbone with them (about 11 of 35 degrees). Without it the shoulders look shrugged.
+- Flat colour hides a sculpt. Few thin strokes where a form ends carry it over: neck, collarbones, chest, middle of the belly, shoulder blades. Short strokes alone on a cheek look like scars.
+
+## Lines on moving skin
+
+- A line hung on the coarse net below sinks into the smoothed skin when the mouth opens wide. Bind it to the fine skin itself (Surface Deform, at rest).

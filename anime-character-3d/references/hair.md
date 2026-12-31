@@ -165,3 +165,14 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 
 - **A fringe from a parting rises first.** From the hairline it goes up in two arches and only then falls to the sides. The hair under the arches lies in shade. A fringe that starts by falling looks glued to the forehead.
 - Lay the outline of the hair over the drawing in all views. Most often the volume beside and behind the ears is missing.
+
+## Parted hair on a new head, from a design sheet
+
+1. Read the outer form on front and side view (`hull`), hairline as height over the angle, and each lock as 5 to 8 rough places. Keep these numbers in their own file, the building script stays the same for every hairstyle.
+2. **Roots reach over the parting** by about .15 to .3. Roots that stop beside it leave a bare strip with steps, seen from above.
+3. **A bob needs an inner curtain:** a second row of locks .7 to .8 inside the outer form, in the shade tone. Without it one looks from the three-quarter view into a hollow between hair and neck.
+4. The outer form must reach lower than the longest point, or rays miss it and the lock is empty.
+5. Short sides: the mass itself, tapering to the skin over .9. Take the ears out of the skull and fill the gap from both sides, or a bald strip stays above the ear.
+6. A tuft at the front leans with the flow. Upright it is a horn.
+7. Light spots: two or three smooth spindles on each lock at one height, along the lock. Hard edges come from the colour step, never from the values of the points.
+8. **Shade of the hair on the skin** (`livinghead.hair_shade`): share of rays towards the light that meet hair, calmed along the skin, drawn into the shadow picture of the skin. Leave out thin single strands, their shade looks like a bruise.
