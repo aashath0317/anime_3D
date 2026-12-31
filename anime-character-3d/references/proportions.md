@@ -42,5 +42,12 @@ Generate or load a free human body, take its outline from the front and the side
 - **The arm starts in the middle of the shoulder**, not at its back edge: from the side a strip of the back shows behind the upper arm. When it sits wrong, build sleeve and body again as one cloth. Pushing a finished arm makes a ridge in front and tears the back.
 - **Compare with a straight body, not with the eye.** Measure front, back and middle at many heights on a plain standing body and on the dressed figure, both divided by their height. On a straight body the middles of chest, waist, hip and knee differ by about a hundredth of the height, the ankle lies up to three hundredths further back.
 - **The body stands under the head.** When the trunk lies behind the head, the figure pushes its head forward, even if the trunk itself is straight. Move the body, with a soft change in the neck.
-- **The arm at rest is slightly bent:** upper arm down from the shoulder, forearm a little forward, hand at the front half of the thigh. A straight arm that ends behind the hip makes the whole figure lean back.
+- **The arm at rest is slightly bent and hangs at the side:** upper arm down from the shoulder, forearm a little forward, hand at the side seam. A hand behind the hip makes the figure lean back, a hand in front of the thigh makes it look tired.
 - **A long coat swings out about the same in front and behind.** Much more behind looks like leaning.
+
+## Looking confident
+
+- **Straight is not yet confident.** A back like a wall, a flat chest and arms in front of the body look tired or shy, even when all joints lie on one line.
+- **From the side:** chest lifted and forward, belly in, a light hollow in the lower back, shoulder blades back. Front and back of the trunk get their own curve. A few hundredths of the trunk's depth are enough.
+- **From the front:** shoulders nearly level instead of hanging. Raise shoulder, arm, coat, collar and lapels together. What lies on the coat sinks into it when it is forgotten, so look at the lapels in grey afterwards.
+- Change the stance before the face: a strict look does not help on a tired body.
