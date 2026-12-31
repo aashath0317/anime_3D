@@ -3,11 +3,12 @@ Edge = the depth jumps. Fold = the surface sinks in. Jaw = the skin turns away a
 The face is drawn, not measured: eyes, brows, mouth and nostrils stay drawn parts, depth lines there make a face old.
 
 1) blender -b figure.blend --python-exit-code 1 -P depthlines.py -- measure OUT [options]      colour picture without lines + measured picture for each view
-2) python depthlines.py draw OUT [--style=thin|normal|few] [--back=D4D9DD]                      needs: pip install numpy opencv-python scikit-image
+2) python depthlines.py draw OUT [--style=thin|normal|few] [--back=D4D9DD] [--jaw=line|shade]                      needs: pip install numpy opencv-python scikit-image
 3) python depthlines.py test                                                                    checks the rules on simple shapes
 
 options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 (pixels)   --head=Head
   --unit=1       size of one unit in the scene; the distance from chin to eye line is 2.73 units, chin at the origin, face looks along -Y
+  jaw=shade (draw) leaves the line between face and neck out; build the shadow with kit.neck_shadow first
   --remove=...   names (beginnings, comma) of old hand lines and outline shells that are taken out; a name ending with * at the front (*outline) counts from the end
   --drawn=...    names of flat drawn parts (eyes, brows, mouth, seams, light spots): visible, but not measured. A sewn seam has no depth, so mark it once on the cloth
   --hair=Hair    beginning of the material names of hair: strands that only touch get no line      --crown=NAME  top of the hair, has no edge against other hair
@@ -17,7 +18,7 @@ import sys,math,json,os,glob
 import numpy as np
 try: import bpy
 except ImportError: bpy=None
-STYLES=dict(thin=dict(width=.032,hi=1.9,lo=.95,least=.40,step=.09),normal=dict(width=.050,hi=1.9,lo=.95,least=.40,step=.09),few=dict(width=.046,hi=3.4,lo=1.5,least=.75,step=.09)); S=STYLES["thin"]
+STYLES=dict(thin=dict(width=.032,hi=1.9,lo=.95,least=.40,step=.09),normal=dict(width=.050,hi=1.9,lo=.95,least=.40,step=.09),few=dict(width=.046,hi=3.4,lo=1.5,least=.75,step=.09)); S=STYLES["thin"]; JAW="line"
 A=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]; O=dict(x[2:].split("=",1) for x in A if x.startswith("--") and "=" in x); INK=np.array([10,12,20.])
 
 if bpy is None:
@@ -72,6 +73,7 @@ if bpy is None:
             for s in (1,-1):
                 a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
+        if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.03*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part; n,l,st,_=cv2.connectedComponentsWithStats(e.astype(np.uint8),connectivity=8); e&=(st[:,2:4].max(1)>=.16*u)[l]&(l>0); edge=e.copy()
         if not e.any(): e[0,0]=True                            # a close-up without any edge still has folds
@@ -81,7 +83,7 @@ if bpy is None:
             o_=pid==p_; ys=np.where(o_.any(1))[0]; xs=np.where(o_.any(0))[0]; c_=np.s_[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]; m_=int(.10*u); t_=cv2.dilate(np.where(o_[c_],q[c_],0).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*m_+1,2*m_+1))); thin[c_]=np.where(o_[c_],np.clip(t_/(.085*u),.28,1),thin[c_])
         val[lab[e]]=np.interp(J[e],(.035,.07,.14,.30),(.45,.62,.80,1.))*thin[e]; w=cv2.GaussianBlur(val[lab],(0,0),.06*u); f=cv2.GaussianBlur(S["width"]*w*u*.5-q,(0,0),max(.012*u,.8)); W=np.clip(f+.5,0,1)          # one width that changes softly, and no staircase
         # jaw: the border where the skin turns under, with the neck lying behind it. How far behind is measured below the line; no depth, no line
-        un=(pid==1)&(zone>.5); up=(pid==1)&~un&(zone>-.5); e=un&(sh(up,1,0)|sh(up,-1,0)|sh(up,0,1)|sh(up,0,-1)); step=np.zeros_like(d); Y,X=np.mgrid[:d.shape[0],:d.shape[1]].astype(np.float32); at=lambda f,px,py:cv2.remap(f.astype(np.float32),X+px.astype(np.float32),Y+py.astype(np.float32),cv2.INTER_LINEAR)
+        un=(pid==1)&(zone>.5)&(JAW!="shade"); up=(pid==1)&~un&(zone>-.5); e=un&(sh(up,1,0)|sh(up,-1,0)|sh(up,0,1)|sh(up,0,-1)); step=np.zeros_like(d); Y,X=np.mgrid[:d.shape[0],:d.shape[1]].astype(np.float32); at=lambda f,px,py:cv2.remap(f.astype(np.float32),X+px.astype(np.float32),Y+py.astype(np.float32),cv2.INTER_LINEAR)
         z_=cv2.GaussianBlur(np.where(pid==1,np.clip(zone,0,1),.5).astype(np.float32),(0,0),.05*u); gx=cv2.Sobel(z_,cv2.CV_32F,1,0); gy=cv2.Sobel(z_,cv2.CV_32F,0,1); l_=np.hypot(gx,gy)+1e-9; gx/=l_; gy/=l_; skin=(pid==1).astype(np.float32); d0=(d-100).astype(np.float32)
         for r_ in (.12,.2,.3,.4,.5):                              # how far the skin behind lies deeper than this form would go on by itself
             r=r_*u; ahead=at(d0,gx*r,gy*r); behind=at(d0,-gx*r,-gy*r); ok_=(at(skin,gx*r,gy*r)>.99)&(at(skin,-gx*r,-gy*r)>.99); step=np.maximum(step,np.where(ok_,ahead-d0-np.maximum(d0-behind,0),0))
@@ -100,8 +102,8 @@ if bpy is None:
     def unpack(m): c=m[...,1]; pid=np.rint(c/4).astype(int); return (m[...,2]+m[...,0])/16,pid,np.where(pid==1,c-4,0)
     def draw(out):
         from concurrent.futures import ThreadPoolExecutor
-        global S
-        S=STYLES[O.get("style","thin")]; h=O.get("back","D4D9DD"); bg=np.array([int(h[i:i+2],16) for i in (4,2,0)],float); info=json.load(open(os.path.join(out,"views.json")))
+        global S,JAW
+        S=STYLES[O.get("style","thin")]; JAW=O.get("jaw","line"); h=O.get("back","D4D9DD"); bg=np.array([int(h[i:i+2],16) for i in (4,2,0)],float); info=json.load(open(os.path.join(out,"views.json")))
         def one(k):
             W=cv2.resize(lines(*unpack(np.load(os.path.join(out,f"measure {k}.npy"))),info[k]*2),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]; b=cv2.imdecode(np.fromfile(os.path.join(out,f"colour {k}.png"),np.uint8),-1).astype(np.float32); a=b[...,3:]/255; f=b[...,:3]*a*(1-W)+INK*W; al=1-(1-a)*(1-W)
             for n,p in (("lines",f+bg*(1-al)),("clear",np.dstack([f/np.maximum(al,1e-3),al*255])),("ink only",np.repeat(255*(1-W),3,2))): cv2.imencode(".png",np.clip(p,0,255).astype(np.uint8))[1].tofile(os.path.join(out,f"{n} {k}.png"))
@@ -118,6 +120,8 @@ if bpy is None:
         half=lambda a,b:np.where(x<0,a,b); W1=run(np.full((n,n),100.),half(301,302)); W2=run(np.full((n,n),100.),half(5,6)); ck("hair that only touches hair gets no line, cloth on cloth a thin one",W1[100:500,250:350].max()<.05 and W2[100:500,250:350].max()>.3,W1[100:500,250:350].max(),W2[100:500,250:350].max())
         face=100+.10*np.exp(-(y/.09)**2); W=run(face,np.ones((n,n),int)); ck("the same groove in the face stays quiet",W[20:-20,20:-20].max()<.05,W[20:-20,20:-20].max())
         s=np.where(y>0,1.,0.); jaw=100+np.where(y>0,np.minimum(y*1.2,.5),0); W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); cheek=100+y*y*.12; V=run(cheek,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); ck("a jaw with the neck behind it gets a line, a soft cheek none",W[280:320,150:450].max(0).mean()>.5 and V[20:-20,20:-20].max()<.05,W[280:320,150:450].max(0).mean(),V[20:-20,20:-20].max())
+        global JAW
+        JAW="shade"; W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); V=run(100+.4*(x>0),one); JAW="line"; ck("jaw=shade leaves only the jaw line out",W[20:-20,20:-20].max()<.05 and V[200:400,250:350].max()>.4,W[20:-20,20:-20].max(),V[200:400,250:350].max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:

@@ -455,6 +455,25 @@ def jaw_shade(head, name="fn", unit=1., **kw):
     if name in head.data.attributes: head.data.attributes[name].data.foreach_get("vector", f)
     else: head.data.vertices.foreach_get("normal", f); head.data.attributes.new(name, "FLOAT_VECTOR", "POINT")
     f = f.reshape(-1, 3).astype(float); f /= np.maximum(np.linalg.norm(f, axis=1), 1e-9)[:, None]; a = np.arctan2(v[near][:, 0], -(v[near][:, 1] + .35 * unit)); h = np.stack([np.sin(a), -np.cos(a), 0 * a], 1); hi, lo = h * .9 + [0, 0, .42], h * .35 + [0, 0, -.94]; w1 = (s > 0) * (1 - st(s, .18, .62)) * (dm < .7) * last; w2 = (s <= 0) * (1 - st(-s, .35, .9)) * (dm < 1.) * last; g = f[near] * (1 - w1 - w2)[:, None] + hi / np.linalg.norm(hi, axis=1)[:, None] * w1[:, None] + lo / np.linalg.norm(lo, axis=1)[:, None] * w2[:, None]; f[near] = g / np.linalg.norm(g, axis=1)[:, None]; head.data.attributes[name].data.foreach_set("vector", f.astype(np.float32).ravel())
+def neck_shadow(head, mat, deep=0., reach=.8, tone=.70, soft=.012, unit=1., **kw):
+    """face and neck without a line: the neck lies in the shadow of the head, the clean edge of the shadow is the jaw. deep 0 = the normal shade of the skin, 1 = a darker shade right under the jaw (tone times the normal one), reach = how far down it goes. mat = toon skin with one colour ramp in front of its emission. Hands with the same material stay as they are"""
+    v = co(head); rd, en = jaw_edge(head, unit=unit, **kw); T = tree(head); di = en[-1] - en[-12]; di /= np.linalg.norm(di)
+    for _ in range(12): x = np.array(T.find_nearest(Vector(en[-1] + di * .1 * unit))[0]); rd = np.r_[rd, [x + rd[-1] - en[-1]]]; en = np.r_[en, [x]]
+    for _ in range(12): en[1:-1] = (en[:-2] + 2 * en[1:-1] + en[2:]) / 4; rd[1:-1] = (rd[:-2] + 2 * rd[1:-1] + rd[2:]) / 4
+    up = rd - en; up /= np.maximum(np.linalg.norm(up, axis=1), 1e-9)[:, None]; q = v.copy(); q[:, 0] = np.abs(q[:, 0]); s = np.full(len(v), 1.); near = np.where(q[:, 2] < en[:, 2].max())[0]
+    for a in np.array_split(near, max(1, len(near) // 4000)): j = np.linalg.norm(q[a][:, None] - en[None], axis=2).argmin(1); s[a] = ((q[a] - en[j]) * up[j]).sum(1) / unit
+    e = np.empty(len(head.data.edges) * 2, int); head.data.edges.foreach_get("vertices", e); e = e.reshape(-1, 2); w = np.clip(np.linalg.norm(v[e[:, 0]] - v[e[:, 1]], axis=1), 1e-6, None) ** -1.; n_ = len(v); dg = np.bincount(e[:, 0], w, n_) + np.bincount(e[:, 1], w, n_); fr = (np.abs(s) < 1.6) & (dg > 0)
+    for _ in range(45): m_ = (np.bincount(e[:, 0], w * s[e[:, 1]], n_) + np.bincount(e[:, 1], w * s[e[:, 0]], n_)) / np.maximum(dg, 1e-9); s = np.where(fr, .4 * s + .6 * m_, s)      # a clean edge, not the steps of the mesh
+    a = head.data.attributes.get("neck") or head.data.attributes.new("neck", "FLOAT", "POINT"); a.data.foreach_set("value", np.clip(.5 - s, 0, 9).astype(np.float32))
+    t = mat.node_tree; N, L = t.nodes, t.links; em = next(n for n in N if n.type == "EMISSION"); rp = next(n for n in N if n.type == "VALTORGB"); c = np.array(rp.color_ramp.elements[0].color); at = N.new("ShaderNodeAttribute"); at.attribute_name = "neck"
+    def edge(at_):
+        m = N.new("ShaderNodeMapRange"); m.inputs["From Min"].default_value = at_ - soft; m.inputs["From Max"].default_value = at_ + soft; L.new(at.outputs["Fac"], m.inputs["Value"]); return m.outputs[0]
+    def mix(f, a_, col):
+        m = N.new("ShaderNodeMix"); m.data_type = "RGBA"; L.new(f, m.inputs[0]); L.new(a_, m.inputs[6]); m.inputs[7].default_value = col; return m.outputs[2]
+    out = rp.outputs[0]
+    if deep > 0: d = c.copy(); d[:3] *= 1 - (1 - tone) * deep * np.array([.8, 1.1, 1.05]); out = mix(edge(.5), out, d); out = mix(edge(.5 + reach), out, c)
+    else: out = mix(edge(.5), out, c)
+    L.new(out, em.inputs["Color"]); return s
 def body_line(o, heights, side=None, thick=.18):
     """middle of a part from the side (y) at some heights: put shoulder, hip, knee and ankle under each other with it. side = only what lies further out than this (an arm)"""
     v = co(o); out = []

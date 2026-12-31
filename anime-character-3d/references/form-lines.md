@@ -38,3 +38,11 @@ First choice: let the depth draw the lines (`depth-lines.md`). The rules below a
 - **Folds of cloth**: smooth the middle line of every drawn fold, lay it back on the cloth, make it thin at both ends. Shade comes from the light on calmed normals, painted masks have ragged edges.
 - **Shadow of the head**: a calm copy just inside the head throws it (jaw on neck). The real nose and lids would throw blots on the face.
 - Check close up: face from the front, at 28 degrees and from the side, the ear, the scarf. At the size of the whole head these faults cannot be seen.
+
+## Face and neck without a jaw line
+
+- **The better way for a calm face: no line, only shadow.** The head stands in front of the neck, so the neck lies in its shade. The clean edge of that shade is the jaw. The outline of the face stays.
+- **Distance is shown by the depth of the shadow:** right under the jaw a darker shade (about 0.7 of the normal one, `kit.neck_shadow` with `deep=1`), further down the normal shade. The nearer two forms are, the weaker the second shade.
+- The edge follows the end of the bend of the jaw (`kit.jaw_edge`) up to the ear and is smoothed on the skin, so it does not show the steps of the mesh.
+- Draw the lines with `depthlines.py draw OUT --jaw=shade` and take a drawn jaw line out of the figure.
+- The shadow belongs to the skin. When the key light moves to another side, set it again.
