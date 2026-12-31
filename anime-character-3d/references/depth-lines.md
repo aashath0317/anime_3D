@@ -23,3 +23,4 @@ A line shows where depth happens. The render knows the depth of every point, so 
 - Comparing old and new lines: take **all** hand lines out of the new picture, or the comparison lies.
 - Look at chin, ear and neck hair enlarged. Faults there cannot be seen at the size of the figure.
 - The lines are in the finished picture, not in the 3D window. Style `thin` for a fine face, `normal` for a strong drawing, `few` for calm clothes.
+- The jaw line exists only below the ear. Where the front of the face turns to the temple there is the same change of direction, but no jaw: no line there.

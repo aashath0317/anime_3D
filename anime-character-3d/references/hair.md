@@ -115,3 +115,10 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 - The edge at the neck starts under the mass, comes out softly and gets thin at its points, so there is no step.
 - Outline and drawn lines are objects of their own that throw no shadow. The fringe itself throws its real shadow on the forehead.
 
+
+## Side strands and the length of the face
+
+- **A face that looks too long from the side is often only too narrow.** Measure before touching the head: eye, nose, mouth and chin as parts of the head height, and the visible skin between hair and bridge of the nose. When the heights are right, the hair covers too much cheek.
+- Seen from the side, the free skin at the height of the eyes is a bit more than a quarter of the head height (crown to chin). The strand in front of the ear is about a sixth wide and ends near the ear.
+- Pull such strands back along the skin (same distance to the skin at the new place), whole cross-sections together, and lay their tips on top of scarf or collar.
+- Hair hides faults. After opening the hair look again at everything that was covered: shade under the jaw up to the ear, lines on the cheek, ear.
