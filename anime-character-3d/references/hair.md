@@ -122,3 +122,10 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 - Seen from the side, the free skin at the height of the eyes is a bit more than a quarter of the head height (crown to chin). The strand in front of the ear is about a sixth wide and ends near the ear.
 - Pull such strands back along the skin (same distance to the skin at the new place), whole cross-sections together, and lay their tips on top of scarf or collar.
 - Hair hides faults. After opening the hair look again at everything that was covered: shade under the jaw up to the ear, lines on the cheek, ear.
+
+## The side of the fringe
+
+- **From the side a fringe is not a block.** Read three things on the side picture: the upper ends of the gaps, the tips, and the way the strands lean. At the temple the strands are narrow and sweep back towards the ear, over the brow there is one open gap that reaches up to the middle of the forehead, in front of it the longer strands of the front begin.
+- Turn picture points into places on the form of the hair (height, and the angle whose front distance fits), then build each strand from two gap ends to its tip. The gaps make the look, so place their upper ends first. Mirror the same strands on the other side.
+- Low overlap (about 5 percent) and a quick taper (`PW` about .66) part the points high up. High overlap closes the gaps again.
+- The front view hardly changes, because these strands lie at the edge of the head there. Still check it: shorter hair at the temple opens holes. Look for small islands of background in the finished picture and close them with a deep strand underneath.
