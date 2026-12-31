@@ -13,6 +13,7 @@ A skill for Claude Code: build an own 3D anime character in Blender from drawing
 - a skeleton and a natural walk without motion files: feet that do not slide, a coat that the legs push open
 - hands, feet and ears built from their real forms, a smooth face checked in grey (`clay.py`), hair with real strands
 - **a building kit** (`kit.py`) for new figures: neck and shoulders as one skin, clothes as layers, collars, drawn folds, hair in big groups, another face from the same head
+- wavy hair with a parting, a cloak with a hood, a tunic with slits, laced leather, pouch and belt
 - grown men too: beard, combed-back hair, bare forearms, vest over shirt, rolled sleeves, turned boot tops
 - an exact bare head from a front and side drawing: named points, outlines, a round skull
 - form lines on the bare head that show and correct the depth of a face

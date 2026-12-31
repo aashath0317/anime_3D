@@ -95,3 +95,10 @@ A drawn chin copied to the pixel becomes a wedge in 3D: the ink hides how straig
 - A stern look comes from the brows: straight, lower at the nose, close to the eye. The eye itself stays calm, the upper lid covers the top of the iris.
 - **Ear in colour:** give it one calm light and put only the bowl and the back in shade (`kit.ear_shade`). Its real normals make patches. On a very small or finely folded ear the edge of the shade can still be a little rough: look at it large.
 - With an open collar the whole neck cannot be dark. The throat lies in the shadow of the chin, with a soft V as its lower edge, the chest below it is in the light.
+
+## Eyes that look awake
+
+- Measure the open part of the eye, not the eye with its lashes. After fitting, print the height of the opening: lids end up closer than their target points, so aim a little wider (about 5 percent of the eye height on both sides).
+- **The iris must show round sides.** When it is taller than the opening, only its straight middle is left and it looks like a box. Make it only a little higher than the opening.
+- The upper lash lies on the edge of the lid, it does not cover the opening, and its inner end stays short.
+- An extra line beside the mouth in the turned view means the cheek next to the lips falls back too far. Fill the cheek, do not hide the line.

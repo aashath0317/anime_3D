@@ -105,3 +105,14 @@ Order: shirt, trousers, belt, vest, collar, small parts, boots. For each cloth: 
 - Take away the skin that nobody sees. Keep a margin under the openings (neck, cuffs), and check that no speck of it comes through.
 - Pocket lines, darts and seams have no depth: lay thin strips on the cloth in ink and name them in `--drawn` of the line tool.
 - **Shade on cloth:** take the light from a copy of the cloth smoothed 7 to 9 rounds. None gives spots, 15 and more leave the folds without shade.
+
+## Cloak, hood, tunic, laced leather
+
+- **A cloak rests on the shoulders and the arms,** so its cross-section is a broad rounded box, not an ellipse: an ellipse has no depth at the sides and the arms come through. Read its width at the shoulder every 20 pixels.
+- Under a cloak take the cloth below away completely, except in the opening. What is not there cannot come through.
+- **Hood lying down:** one closed ring with three profiles (`kit.swept_ring`): small in front at the clasp, a roll over the shoulder, a hanging bag behind. Give all three the same number of points at even distances. Cut the neck of the cloak far enough out that its edge lies under the hood, and push only the outer part of the hood off the cloak. Pushing the inner part too makes a crumpled edge.
+- **Side slits:** cut a narrow wedge into the closed tunic, starting below the hip. The hem is almost straight; a strongly curved one gets sharp corners from the side.
+- **A pouch turns towards the viewer,** halfway between the direction of the hip and the front. Exactly along the hip only its narrow side shows.
+- Laces are crossed thin strips on the surface, one a little higher than the other.
+- Folds: never let two lines from different views cross on one sleeve. A fold that starts with a bend gets a hook in its line; start it straight.
+- Small metal parts cast no shadow.

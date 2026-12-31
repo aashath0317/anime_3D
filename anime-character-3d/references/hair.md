@@ -153,3 +153,12 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 
 - A beard is not a shell but the skin itself, lifted (`kit.skin_hair`): nothing at the edge, thickest at the chin. Read its outline twice, on the front view near the middle and on the side view at the cheek, and blend the two over the corner of the face.
 - Small points at the edge, no regular teeth. It stops at the jaw, the neck stays bare. Leave the ear out.
+
+## Wavy hair of medium length with a parting
+
+- The mass under the locks needs a clean lower edge: build it closed, lay its edge on the skin, then cut it along the hairline (`kit.cut_line`). Deleting whole faces leaves stairs on the forehead.
+- **Parting:** all roots lie close together on one line, and they grow slowly out of the mass (`rise` about .3). Roots that come up quickly look like a row of steps.
+- **Locks fall from the parting to both sides,** front to back, wide enough to overlap (half width .5 to .65). Swing the whole lock from side to side a little, more towards its tip.
+- **A lock must not bend sharper than its own width,** or it folds into a lump. Let it get thin first (`full` .45, `end` 1.1), then bend it gently.
+- Hair that hangs freely at the neck needs a wider outer form there, like a bell. Two rows, tips at different heights, some turned out.
+- Locks in front of the face cast no shadow. Their shadows run down the cheek like dirt. The mass, the back and the neck hair do.

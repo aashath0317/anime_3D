@@ -41,3 +41,4 @@ Look at hands and feet enlarged, drawing above and model below. In a picture of 
 - Bare forearm: broad just below the elbow, then narrow and flat at the wrist. Build the muscles as long bells round its axis, with one groove between them.
 - The neck is a piece of its own between a ring in the head and a ring on the shoulders. It leaves both in their own direction. Add the sinews from behind the ear to the collarbone, then join the skin to one part.
 - Measure half a step beside the middle: a ray exactly on the middle plane can slip through the seam of the mesh.
+- **The next person from the same base body:** move the joints with matched points (`kit.match_points`), each joint also in front, behind, inside and outside, and give the width of the torso at three heights by hand. A width searched automatically can catch the arm instead of the chest and blow the torso up.
