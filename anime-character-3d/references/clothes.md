@@ -86,3 +86,8 @@ Lay three outlines over each other before correcting anything: the drawing, a re
 - Skin of the forearm ends inside the cuff, a high shirt collar ends inside the scarf, the ponytail is moved behind the back of the coat.
 - The hands hang beside the wide skirt, not in it: turn the wrist outwards before moving the arm.
 
+
+## Few folds, and how strong they are
+
+- With lines drawn from depth, the depth of a groove is the width of its line. A long quiet fold in the picture (a thin line down the shirt) needs a shallow groove: mix the cloth about 60 percent towards its smoothed form there. A deep groove turns the same fold into a black slash.
+- Trousers in boots: a bulge over the rim belongs there, but only a few percent wider than the leg above it. More looks like a balloon, and the lower legs seem bent. Scale the cross-sections round the middle line of the leg, softly in height, and check that nothing new goes through the boot.
