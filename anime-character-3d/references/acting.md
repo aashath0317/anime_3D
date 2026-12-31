@@ -26,7 +26,7 @@ One script turns the finished figure into the moving one: hair locks to 34 rings
 
 - Measure the grid from the finished cloth with rays from outside. Stop when the hit jumps to the far side: the ray has gone under the hem. The grid must give the resting form back exactly: compare standing still with the original before anything moves.
 - A slit skirt is woven from separate panels, joined only above the slit.
-- After the cloth is laid over the figure, check the finished points once more: outside the limbs, and outside the real trousers along the cloth's own direction. The nearest point is wrong between the legs.
+- After the cloth is laid over the figure, check the finished points once more: outside the limbs, and outside the real trousers along the cloth's own direction. The nearest point is wrong between the legs. A cloak over a shirt is pushed away from the chest axis: its edge curls, and pushing along the edge's own direction tears the opening.
 - Lining and outside keep their distance when they are pushed, or the shade turns into speckles.
 - A cloak calms with `calm=.955`, a skirt with `.985`. Flaps that jump from side to side between two pictures need more calm.
 
@@ -36,7 +36,8 @@ One script turns the finished figure into the moving one: hair locks to 34 rings
 - Cloth does not cast shadow on itself.
 - From the side: light from the camera's side gives patches on a lowered face; from behind the camera and 30 degrees tilted it gives one clean edge along the jaw. Try five directions on three pictures before drawing the shot.
 - Far figure: scale the depth by `pixels per unit / 95` before `lines`, or slopes fill with ink. Close-up: half the resolution is enough and four times faster.
-- What stands in front of him (snow, trunk) gets no line from him.
+- What stands in front of him (snow, trunk) gets no line from him. Test this rule on a picture where he stands before a far background: a rule that is too wide eats his outline.
+- While lines are measured, a flat lid closes the open mouth, and no measured line is drawn close around it: the mouth has its own line.
 
 ## Camera
 

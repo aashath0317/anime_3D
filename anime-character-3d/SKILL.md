@@ -13,6 +13,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 
 1. **Read the drawings.** Front, true side, three-quarter, back, body. Give all of them one unit (chin = 0, one number of pixels per unit for each picture). Measure the profile line, widths, eye corners, mouth, lid curves, colours of light and dark. Colours are measured, never guessed. Note where the drawings contradict each other.
    What clothes, hair or a beard hide needs its own picture before you build it: the bald head, the plain body (a grown mannequin in shorts), the bare forearm.
+   **Or start from a ready base mesh** with a licence for paid work (`references/ready-base.md`): neutral head and body, our own face, mouth, lids, hair and clothes.
 2. **Build by script** with `scripts/kit.py` (one command builds everything again in under a minute), a new folder for each character. Start with the bare head and its form lines (`references/form-lines.md`). For the exact head of a drawing: `references/exact-head.md`. For the body: `references/exact-body.md`. Read `references/proportions.md` first (heads, shoulders, hips, legs in numbers), `references/head.md` for the face, `references/mouth-and-feelings.md` for mouth, teeth, tongue and muscles, `references/hair.md`, `references/clothes.md`, and `references/hands-feet-ears.md` before any hand, foot or ear.
 3. **One shape for every angle.** The figure is one solid thing: nothing on face, eye or hair changes with the camera. When a view looks wrong, the form is wrong - build it again until front, three-quarter and side are right together (`references/views-and-light.md`). Only a drawn contour line may appear for one view.
 4. **Nothing goes through anything.** `scripts/collide.py` lists all pairs that cross, in every view. Zero visible crossings before the user sees her (`references/clothes.md`, "Layers").
@@ -46,5 +47,6 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | `scripts/heal.py` | `check`, `heal`, `learn`, `list`, `forget`: the model checks and repairs itself, new faults become tested rules |
 | `scripts/healtest.py` | breaks a small right model in fifteen ways and tests finding, healing and learning (about 10 s) |
 | `scripts/gait.py` | a natural walk without motion files from the joints of the figure, with a check for sliding feet and jumping joints |
+| `scripts/livinghead.py` | a ready base mesh comes to life: neck loops to sew, jaw, teeth close behind the lips, a hollow that never breaks the skin, lids that slide over the eyeball; run it in Blender to test it |
 | `scripts/motion.py` | movement for a whole figure with numpy only: soft curves, feet that stand still, legs, cloak and skirt, hair on springs, blink and breath; `python motion.py` tests it |
 | `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks cloth, crossings and walk on simple shapes (about 15 s) |

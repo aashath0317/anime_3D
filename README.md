@@ -33,7 +33,8 @@ Blender 5.2 or newer (tested with 5.3.1). Python and numpy come with Blender.
 ```
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/kittest.py        test of the building kit, a few seconds
 python anime-character-3d/scripts/depthlines.py test                          test of the automatic lines (needs numpy, opencv-python, scikit-image)
-- `scripts/motion.py`: movement for a whole figure: feet that stand still, cloak and skirt, hair on springs, blink and breath
+blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/livinghead.py   test of jaw, teeth, lids and mouth hollow
+python anime-character-3d/scripts/motion.py                                    test of the movement tools (needs only numpy)
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/selftest.py        test of the tools, about 15 seconds
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/healtest.py       breaks a small model in twelve ways and heals it, about 10 seconds
 blender -b character.blend -P anime-character-3d/scripts/heal.py -- check --character=character.json     what is wrong
