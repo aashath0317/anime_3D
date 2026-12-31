@@ -42,3 +42,13 @@ The parts that show at once whether a figure was understood or copied. Build eac
 - **Rim**: the trousers bulge just over it and go inside, about a tenth slimmer. The rim dips in front.
 - Back seam: no depth, marked once. Leather gets one or two long light streaks, narrow at the top, a drop below.
 - Compare front, side and back with the picture at the same scale, then look in grey **straight from below**: a wrong sole shows only there.
+
+## A loosely closed hand
+
+- **Angles of a calm hand** (knuckle, middle joint, end joint): index 20, 44, 26; middle 26, 50, 32; ring 31, 52, 34; little finger 29, 50, 34. The first part still points down, the second lies nearly flat, the tip curls in. Doubling the knuckle angle makes a claw round a ball.
+- **The fingers lie side by side:** index and little finger lean a few degrees towards the middle one. The thumb hangs down beside the index finger and is clearly thicker than the fingers.
+- `kit.curl_finger` bends one finger at its joints. Decide on the straight finger which skin belongs to a joint, and choose the bending direction once for the whole finger.
+- **Nails** are small rounded shields on the back of the last part: skin colour, thin brown edge. The thumb nail is seen most.
+- **Which way does the hand look?** The back of a hanging hand looks outwards, the thumb forwards. Find the direction from the row of knuckles before comparing with a picture of back, thumb side, palm and little finger side.
+- After closing the hand look for fingers in the coat and move the hand out at the wrist, a little more towards the fingertips.
+- After every change of the pose open the file itself, with its own lines. Drawn strokes that are left out of the finished picture may float beside the figure there.

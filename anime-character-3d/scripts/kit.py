@@ -486,6 +486,16 @@ def fit_profile(head, others, line, most=.14, unit=1., rounds=3, wide=((0, .85),
         d = np.nan_to_num(np.clip(G - profile(head, Z * unit, unit=unit) / unit, -most, most) * fade); d = np.convolve(np.pad(d, 4, mode="edge"), h, "valid")
         for o in [head, *others]: v = co(o); z = v[:, 2] / unit; w = np.interp(z, w_[:, 0], w_[:, 1]); v[:, 1] -= unit * np.interp(z, Z, d, left=0, right=0) * (1 - st(np.abs(v[:, 0]) / unit, .25 * w, 1.55 * w)) * st(-v[:, 1] / unit, 1., 1.7); put(o, v)
     return float(np.nanmax(np.abs((G - profile(head, Z * unit, unit=unit) / unit)[fade > .9])))
+def curl_finger(p, chain, palm, degrees, soft=.09, tip=.85):
+    """bends one straight finger (or thumb) at its own joints. p = its points, chain = knuckle, middle joint, end joint, tip; palm = the way the palm looks; degrees = one angle for each joint, positive = into the palm.
+    What moves with a joint is decided on the straight finger (a bent tip lies beside the palm and would take skin of the palm along), and the direction is set once for the whole finger. The end gets a round pad as thick as the part before it. Returns points and joints"""
+    p0 = np.array(p, float); c0 = np.array(chain, float); q, c = p0.copy(), c0.copy(); un = lambda a: a / np.linalg.norm(a); st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); L = np.linalg.norm(c0[3] - c0[0]); soft = soft * L; ax = un(np.cross(un(c0[3] - c0[0]), np.array(palm, float)))
+    def turn(x, o, th): d = x - o; C, S = np.cos(th)[:, None], np.sin(th)[:, None]; return o + d * C + np.cross(np.broadcast_to(ax, d.shape), d) * S + (d @ ax)[:, None] * ax * (1 - C)
+    for i in range(3): th = np.radians(degrees[i]); q = turn(q, c[i], th * st((p0 - c0[i]) @ un(c0[i + 1] - c0[i]), -soft, soft)); c[i + 1:] = turn(c[i + 1:], c[i], np.full(3 - i, th))
+    if tip:
+        u = un(c0[2] - c0[1]); t = (p0 - c0[1]) @ u / np.linalg.norm(c0[2] - c0[1]); m = (t > .35) & (t < .85); r = np.median(np.linalg.norm(p0[m] - c0[1] - np.outer((p0[m] - c0[1]) @ u, u), axis=1)); e = c[3] - un(c[3] - c[2]) * r * .75; a = np.clip((q - c[2]) @ (e - c[2]) / ((e - c[2]) @ (e - c[2])), 0, 1); on = c[2] + a[:, None] * (e - c[2]); d = q - on; w = tip * st((p0 - c0[2]) @ (c0[3] - c0[2]) / ((c0[3] - c0[2]) @ (c0[3] - c0[2])), .05, .45)
+        q += (on + d / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None] * r * (1 - .1 * a[:, None]) - q) * w[:, None]
+    return q, c
 def body_line(o, heights, side=None, thick=.18):
     """middle of a part from the side (y) at some heights: put shoulder, hip, knee and ankle under each other with it. side = only what lies further out than this (an arm)"""
     v = co(o); out = []
