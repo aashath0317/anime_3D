@@ -25,3 +25,17 @@ Feet first, then the legs: heel strike, flat foot at 9 %, heel off at 36 %, toe 
 6. Light: surfaces lit by a stored direction (face, hair) need the sun in the space of the head, all others in the world. Put the sun more in front than at the side when the camera is at her side, or she walks in her own shadow.
 
 Blender: file names for renders must be complete paths, a relative one lands on the root of the drive.
+
+## From a computed walk to a natural one
+
+A computed cycle has right feet and still looks like a machine. In this order:
+
+1. **Knees first.** Search step length and hip height together: about 5 to 10 degrees at the heel strike, 20 to 25 under load, 10 to 15 when standing, 55 to 60 in the swing. Standing knees over 20 look like crouching. A calm adult: step pair about 1.1 m, one cycle about 26 pictures at 24 a second.
+2. **No two steps alike.** Three cycles or more, with small differences that repeat exactly over the loop (`motion.LoopNoise`). A noise fed with stretched times does not close: compare the largest change of speed at the seam with the other heel strikes.
+3. **What hangs comes late:** hair on the head, jacket hem on the hips, each on a soft spring (`motion.follow`, about 2 to 2.6 swings a second), as three shapes with a share that grows from the root to the free end.
+4. **Cloth over cloth swings only as far as it has room** (`motion.share`). Belt and trousers show through a hem otherwise. Give the hem more width, then count points outside the jacket that lie deeper than the cloth is thick: 0.
+5. **Hands:** fingers half closed, the outer ones more, a little more open in front. Spread fingers look like a doll.
+6. Breath in the chest, one blink every two to three seconds (shut in 2 pictures, open in 4), a head calmer than the body.
+7. The bare foot shrinks inside the shoe **towards two places**, ankle and ball. With one place the toes swing out through the sole. Count it over the whole cycle.
+
+Test on a plain floor with marks that run back with the measured speed: a sliding foot shows at once. Real speed first, then slow.

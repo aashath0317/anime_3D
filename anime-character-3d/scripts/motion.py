@@ -15,6 +15,25 @@ def Rz(d): a=math.radians(d); c,s=math.cos(a),math.sin(a); return A([c,-s,0],[s,
 def T(R,p,q=None): M=np.eye(4); M[:3,:3]=R; M[:3,3]=(p if q is None else q)-R@p; return M      # turns round p, then p lies at q
 ap=lambda M,v:np.asarray(v)@M[:3,:3].T+M[:3,3]
 def nz(v): return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
+class LoopNoise:
+    """small differences from step to step that repeat exactly after n cycles, so the film still loops. Set phase (in cycles) before each picture; steps in seeds that belong to a single footfall get one fixed value each (footfall(seed, number))"""
+    def __init__(s,n): s.n=n; s.phase=0.; s.tab={}
+    def __call__(s,seed,t=None):
+        if seed not in s.tab: s.tab[seed]=np.random.default_rng(int(round(abs(seed)*37))+5).uniform(0,TAU,3)
+        return float(sum(w*math.sin(TAU*k*s.phase/s.n+p) for w,k,p in zip((.5,.32,.18),(1,2,3),s.tab[seed])))
+    def footfall(s,seed,k): return float(np.random.default_rng(int(seed)*101+int(k)%s.n).uniform(-.8,.8))
+def follow(path,freq=2.2,damp=.36,gain=1.,limit=.5,fps=24,laps=4):
+    """what hangs (hair, hem) runs behind the place it hangs on: path = that place in every picture of a loop, back comes the offset of the free end. A soft spring, run until the loop closes, never more than limit"""
+    r=np.asarray(path,float); n=len(r); w=TAU*freq; x=r[0].copy(); v=np.zeros(r.shape[1]); out=np.zeros_like(r); h=1/fps/8
+    for _ in range(laps):
+        for f in range(n):
+            a,b=r[f],r[(f+1)%n]
+            for i in range(8): v+=((a+(b-a)*(i/8)-x)*w*w-2*damp*w*v)*h; x=x+v*h
+            out[(f+1)%n]=x-r[(f+1)%n]
+    out-=out.mean(0); return limit*np.tanh(out*gain/limit)
+def share(depth,room,limit):
+    """how much of the swing a point takes: depth = 0 at the root to 1 at the free end, but never more than three quarters of the room to the layer below"""
+    return np.minimum(np.asarray(depth,float),.75*np.asarray(room,float)/limit)
 def frame(d,pole): z=nz(d); x=nz(np.cross(pole,z)); return np.stack([x,np.cross(z,x),z],1)
 class Cloth:
     """a grid of points (rows from the fixed edge down, columns round the body) that keeps its lengths, pulls softly to its designed form and stays outside the body"""
@@ -116,5 +135,8 @@ def test():
     for i in range(12): H.step(tip+A(0,-i*2.,0),A(0,0,0),1/24)
     late=H.d[0,1]
     for i in range(72): H.step(tip+A(0,-22,0),A(0,0,0),1/24)
-    ck("hair stays behind while the head moves and comes back to rest",late>.3 and np.linalg.norm(H.d)<.03,late,np.linalg.norm(H.d)); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
+    ck("hair stays behind while the head moves and comes back to rest",late>.3 and np.linalg.norm(H.d)<.03,late,np.linalg.norm(H.d)); 
+    N_=LoopNoise(3); val=lambda p: (setattr(N_,"phase",p),N_(11))[1]; q=[val(p) for p in np.linspace(0,3,79)]; ck("differences between steps repeat exactly at the end of the loop and are not all alike",abs(q[0]-q[-1])<1e-9 and np.ptp(q)>.5 and max(map(abs,q))<=1 and N_.footfall(2,1)==N_.footfall(2,4)!=N_.footfall(2,2),abs(q[0]-q[-1]),np.ptp(q))
+    t=np.arange(78); way=np.stack([.8*np.sin(TAU*t/26),0*t,.4*np.cos(TAU*t/13)],1); o=follow(way,limit=.4); d2=np.linalg.norm(np.roll(o,-1,0)-2*o+np.roll(o,1,0),axis=1); ck("what hangs swings late, within its limit, and has no seam",.05<np.abs(o).max()<=.4 and np.abs(o[:,1]).max()<1e-9 and max(d2[0],d2[-1])<=d2.max()*1.0001 and np.abs(o[:26]-o[26:52]).max()<1e-3,np.abs(o).max(),np.abs(o[:26]-o[26:52]).max())
+    ck("cloth over cloth swings only as far as it has room",np.allclose(share([1.,.5,1.],[.2,9.,0.],.3),[.5,.5,0.])); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
 if __name__=="__main__": test()
