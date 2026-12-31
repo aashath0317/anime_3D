@@ -102,3 +102,25 @@ A drawn chin copied to the pixel becomes a wedge in 3D: the ink hides how straig
 - **The iris must show round sides.** When it is taller than the opening, only its straight middle is left and it looks like a box. Make it only a little higher than the opening.
 - The upper lash lies on the edge of the lid, it does not cover the opening, and its inner end stays short.
 - An extra line beside the mouth in the turned view means the cheek next to the lips falls back too far. Fill the cheek, do not hide the line.
+
+## The jaw fits in front and side, but looks wrong when the head turns
+
+Front outline and profile alone do not fix the jaw. Between them the form stays round, and no line or shade can hide that. Use the turned view as a third measure:
+
+1. **Find its real angle first.** Compare the skull outline of the turned drawing with the 3D head at 24 to 54 degrees and take the best fit. "Three-quarter" is often 40 degrees, not 35. Render at the same angle, or the comparison means nothing.
+2. **Read the edge of the jaw** (where the shade begins) at about nine heights in the side view (depth) and in the front view (width). Check it with the turned view: width = (depth x sin angle - place in the picture) / cos angle. When all three agree, it is the true edge.
+3. **Take the skin points of the present edge once** (`kit.jaw_edge`) and keep these same points until the end. Searching the edge again after every step chases a moving target.
+4. Pull ridge and end of the bend to the measured line together with profile, front outline, the outline of the turned head, the line under the chin and the front of the neck. Small steps, then smooth only along the jaw.
+5. **The chin stays round.** Drawings often contradict themselves there: the turned outline lies behind the middle of the chin. Forcing it makes a sharp ridge.
+
+A jaw that is right runs low from the earlobe to a clear corner and then almost straight to the chin. Then the shadow of the neck shows it without a line.
+
+## Likeness is in the small things
+
+When the outline fits and it still looks like another person, enlarge the eyes of drawing and model four times, one above the other:
+
+- No skin between lash and eye. The lower edge of the lash is the edge of the lid. `ribbon` lines grow upwards from the given curve, so give their lower edge.
+- The outer end of the upper lash is a wedge that points down and out. Inner end short.
+- Height, slope and distance of the brow decide the mood: high and arched is friendly, low and falling to the nose is calm and sharp.
+- Pupil size, dark ring, height of the light spot, colour: measure them.
+- Thickness of the mouth line, shade under the lower lip and at the inner end of the eye.

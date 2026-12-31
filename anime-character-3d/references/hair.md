@@ -162,3 +162,6 @@ First the flow, then the hair. Render the bald head from front, side, back and a
 - **A lock must not bend sharper than its own width,** or it folds into a lump. Let it get thin first (`full` .45, `end` 1.1), then bend it gently.
 - Hair that hangs freely at the neck needs a wider outer form there, like a bell. Two rows, tips at different heights, some turned out.
 - Locks in front of the face cast no shadow. Their shadows run down the cheek like dirt. The mass, the back and the neck hair do.
+
+- **A fringe from a parting rises first.** From the hairline it goes up in two arches and only then falls to the sides. The hair under the arches lies in shade. A fringe that starts by falling looks glued to the forehead.
+- Lay the outline of the hair over the drawing in all views. Most often the volume beside and behind the ears is missing.

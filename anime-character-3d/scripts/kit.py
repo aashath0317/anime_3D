@@ -416,8 +416,9 @@ def edge_line(o, centre, start=-90., end=-34., width=.046, mat=None, inside=None
     x = mesh(name, (L[:, None] + s[:, None] * (np.cos(a)[None] * r[:, None])[..., None] + w[:, None] * (np.sin(a)[None] * r[:, None])[..., None]).reshape(-1, 3), grid(len(L), 8), mat or inkmat()); x.visible_shadow = False; return x
 def jaw_edge(head, centre=(0, -.35, 1.15), last=112, n=120, end=.45, unit=1.):
     """where the bend of the jaw ENDS: cuts the head like a cake round a vertical line through its middle. In every cut the skin comes down the cheek, bends round the jaw and runs on to the neck. Returns (ridge, end): the strongest bend and the place where it is over, points on the skin from the chin to the corner of the jaw, figure's left side. Chin at the origin, distance chin to eyes 2.73 units, face to -Y"""
-    T = tree(head); c = np.array(centre, float) * unit; sm = lambda x, s: (lambda g: np.stack([np.convolve(np.pad(x[:, i], s // 2, mode="reflect", reflect_type="odd"), g / g.sum(), "valid") for i in range(x.shape[1])], 1))(np.hanning(s)); A, B = [], []
+    T = tree(head); c = np.array(centre, float) * unit; sm = lambda x, s: (lambda g: np.stack([np.convolve(np.pad(x[:, i], s // 2, mode="reflect", reflect_type="odd"), g / g.sum(), "valid") for i in range(x.shape[1])], 1))(np.hanning(s)); A, B, G, miss = [], [], [], 0      # a sharp chin or a small dent may hide the bend in a few cuts: up to a tenth of the cuts in a row are bridged
     for f in np.radians(np.linspace(0, last, n)):
+        if miss > max(3, n // 10): break
         h = np.array([math.sin(f), -math.cos(f), 0]); P = []
         for e in np.radians(np.linspace(18, -86, 210)):
             d = Vector(h * math.cos(e) + np.array([0, 0, math.sin(e)])); o, q = Vector(c), None
@@ -431,15 +432,17 @@ def jaw_edge(head, centre=(0, -.35, 1.15), last=112, n=120, end=.45, unit=1.):
                 continue
             if P and np.linalg.norm(np.array(q) - P[-1]) > .35 * unit: break
             P.append(np.array(q))
-        if len(P) < 30: break
-        P = np.array(P); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; m = int(l[-1] / (.02 * unit)); s = np.linspace(0, l[-1], m); P = np.stack([np.interp(s, l, P[:, i]) for i in range(3)], 1); Q = sm(P, 13); a = np.unwrap(np.arctan2(np.gradient(Q[:, 2]), np.gradient(Q @ h))); k = sm(-np.gradient(a, .02)[:, None], 17)[:, 0]; near = np.abs(P[:, 2]) < .5 * unit if not A else np.linalg.norm(P - A[-1], axis=1) < .22 * unit; ok = near & (np.arange(m) > 8) & (np.arange(m) < m - 8)
-        if not ok.any(): break
+        miss += 1
+        if len(P) < 30: continue
+        P = np.array(P); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; m = int(l[-1] / (.02 * unit)); s = np.linspace(0, l[-1], m); P = np.stack([np.interp(s, l, P[:, i]) for i in range(3)], 1); Q = sm(P, 13); a = np.unwrap(np.arctan2(np.gradient(Q[:, 2]), np.gradient(Q @ h))); k = sm(-np.gradient(a, .02)[:, None], 17)[:, 0]; near = np.abs(P[:, 2]) < .5 * unit if not A else np.linalg.norm(P - A[-1], axis=1) < (.18 + .04 * miss) * unit; ok = near & (np.arange(m) > 8) & (np.arange(m) < m - 8)
+        if not ok.any(): continue
         i = int(np.where(ok, k, -9).argmax()); j = i
-        if k[i] < .35 or (A and i > 0 and not near[i]): break
+        if k[i] < .35 or (A and i > 0 and not near[i]): continue
         while j < m - 2 and k[j] > end * k[i]: j += 1
-        if B and np.linalg.norm(P[j] - B[-1]) > .3 * unit: break
-        A.append(P[i]); B.append(P[j])
-    out = []
+        while B and j > i and np.linalg.norm(P[j] - B[-1]) > (.26 + .04 * miss) * unit: j -= 1      # the end may not jump
+        if B and np.linalg.norm(P[j] - B[-1]) > (.26 + .04 * miss) * unit: continue
+        A.append(P[i]); B.append(P[j]); G.append(f); miss = 0
+    gf = np.arange(0, G[-1] + 1e-9, math.radians(last) / (n - 1)); A, B = (list(np.stack([np.interp(gf, G, np.array(q)[:, i]) for i in range(3)], 1)) for q in (A, B)); out = []
     m = int(np.array(B)[:, 2].argmax()) + 1 if np.ptp(np.array(B)[:, 2]) > .3 * unit else len(B)      # the corner is the highest place, behind it the line would hook back
     for P in (A[:m], B[:m]): P = np.array(P); w = min(25, len(P) - 1); P = np.r_[P[1:w + 1][::-1] * [-1, 1, 1], P]; P = sm(sm(P, 41), 21)[w:]; P[0, 0] = 0; out.append(np.array([np.array(T.find_nearest(Vector(p))[0]) for p in P]))
     return out
