@@ -33,3 +33,10 @@ Generate or load a free human body, take its outline from the front and the side
 ## Three outlines
 
 `drawing (grey) + real body (blue) + model (red)`, same chin and same sole. It shows in one picture whether proportions, clothes or details are at fault. In one test the outline fitted nearly everywhere, and hours of moving widths would have changed nothing.
+
+## Standing straight, seen from the side
+
+- **Ear, shoulder, hip, knee and ankle lie almost on one vertical line.** Draw the line into the side view before clothes are built, and again at the end. Drawn turnarounds often bend like a bow: belly forward, shoulders and feet back. In 3D that looks as if the figure leans.
+- Measure it: `kit.body_line` gives the middle of a part at a height. Differences over a tenth of the head height between shoulder, hip and ankle can be seen.
+- `kit.stand_straight` moves body and all clothes together by height, so no layer goes through another.
+- **The arm starts in the middle of the shoulder**, not at its back edge: from the side a strip of the back shows behind the upper arm. When it sits wrong, build sleeve and body again as one cloth. Pushing a finished arm makes a ridge in front and tears the back.

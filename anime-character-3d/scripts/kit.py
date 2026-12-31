@@ -453,6 +453,15 @@ def jaw_shade(head, name="fn", unit=1., **kw):
     if name in head.data.attributes: head.data.attributes[name].data.foreach_get("vector", f)
     else: head.data.vertices.foreach_get("normal", f); head.data.attributes.new(name, "FLOAT_VECTOR", "POINT")
     f = f.reshape(-1, 3).astype(float); f /= np.maximum(np.linalg.norm(f, axis=1), 1e-9)[:, None]; a = np.arctan2(v[near][:, 0], -(v[near][:, 1] + .35 * unit)); h = np.stack([np.sin(a), -np.cos(a), 0 * a], 1); hi, lo = h * .9 + [0, 0, .42], h * .35 + [0, 0, -.94]; w1 = (s > 0) * (1 - st(s, .18, .62)) * (dm < .7) * last; w2 = (s <= 0) * (1 - st(-s, .35, .9)) * (dm < 1.) * last; g = f[near] * (1 - w1 - w2)[:, None] + hi / np.linalg.norm(hi, axis=1)[:, None] * w1[:, None] + lo / np.linalg.norm(lo, axis=1)[:, None] * w2[:, None]; f[near] = g / np.linalg.norm(g, axis=1)[:, None]; head.data.attributes[name].data.foreach_set("vector", f.astype(np.float32).ravel())
+def body_line(o, heights, side=None, thick=.18):
+    """middle of a part from the side (y) at some heights: put shoulder, hip, knee and ankle under each other with it. side = only what lies further out than this (an arm)"""
+    v = co(o); out = []
+    for z in heights: q = v[np.abs(v[:, 2] - z) < thick]; q = q if side is None else q[np.abs(q[:, 0]) > side]; out.append(float((q[:, 1].min() + q[:, 1].max()) / 2) if len(q) else float("nan"))
+    return out
+def stand_straight(objects, shift):
+    """moves everything forwards or backwards by its height: shift = [(z, move in y), ...], softly in between. All layers at one height move together, so none goes through another. Give it body, clothes, outlines and lines together. Arms: build them again at their new place, pushing them bends the shoulder"""
+    t = sorted(shift); g = np.linspace(t[0][0], t[-1][0], 900); y = np.interp(g, *zip(*t)); h = np.hanning(71); h /= h.sum(); y = np.convolve(np.pad(y, 35, mode="edge"), h, "valid")
+    for o in objects: m = np.array(o.matrix_world); v = np.array([p.co for p in o.data.vertices]) @ m[:3, :3].T + m[:3, 3]; v[:, 1] += np.interp(v[:, 2], g, y); n = np.linalg.inv(m); put(o, v @ n[:3, :3].T + n[:3, 3])
 def swept_ring(name, front, side, back, mat, centre=(0, 0), n=220, m=72, wave=0., line=0.):
     """one cloth round a body (scarf, cowl, hood edge): a closed profile swept round, given in front, at the side and behind as [(distance from the centre, z), ...] with the same number of points in the same order: inner edge, top, upper roll, crease, lower roll, underside. Read them from the front and the side picture; the crease lies deeper than both rolls. wave = height of soft irregular waves"""
     def prof(P): P = np.array(P, float); k = len(P); q = spline(np.r_[P[-3:], P, P[:4]], (k + 6) * 24 + 1)[72:72 + k * 24 + 1]; t = np.linspace(0, 1, m + 1)[:-1]; u = np.linspace(0, 1, len(q)); return np.stack([np.interp(t, u, q[:, i]) for i in (0, 1)], 1)
