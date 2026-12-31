@@ -672,3 +672,10 @@ def ear_shade(head, box, name="fn", share=11, lit=(.35, -.85, .45), dark=(.3, .7
         for a in np.array_split(np.arange(len(ix)), max(1, len(ix) // 1500)): w = np.exp(-(np.linalg.norm(v[ix][a][:, None] - v[ix][None], axis=2) / calm) ** 2); m[a] = (w @ d) / w.sum(1)
         c = np.clip((m - np.percentile(m, 100 - share)) / .008, 0, 1) * (own[ix, 0] * s > -.15); l, k = (np.array(q) * [s, 1, 1] for q in (lit, dark)); q = l * (1 - c)[:, None] + k * c[:, None]; q /= np.linalg.norm(q, axis=1)[:, None]; q[own[ix, 0] * s * .6 - own[ix, 1] * .8 < -.30] = k / np.linalg.norm(k); f[ix] = q; res.append(float((c > .5).mean()))
     at.data.foreach_set("vector", f.astype(np.float32).ravel()); return res
+def round_line(name, points, on, mat, r=.022, lift=.006, ends=(.2, .8), mirror=True, n=150, rounds=3):
+    """a drawn line that is equally strong from EVERY angle: a thin round thread on the skin instead of a flat ribbon, which gets thin where the skin turns away (jaw, chin). points = its course, roughly; it is laid on the tree on and calmed. r = half thickness, ends = share of it at the start and at the end. Returns the parts, the figure's left one first"""
+    L = spline(np.array(points, float), n)
+    for _ in range(rounds): L = np.array([np.array(on.find_nearest(Vector(p))[0]) for p in L]); L[1:-1] = (L[:-2] + 2 * L[1:-1] + L[2:]) / 4
+    N = np.array([np.array(on.find_nearest(Vector(p))[1]) for p in L]); g = np.hanning(15); g /= g.sum(); N = np.stack([np.convolve(np.pad(N[:, i], 7, mode="edge"), g, "valid") for i in range(3)], 1); N /= np.linalg.norm(N, axis=1)[:, None]; P = L + N * lift; res = []
+    for s in ((1, -1) if mirror else (1,)): o = tube(name, [tuple(p) for p in P * [s, 1, 1]], lambda t: r * float(np.interp(t, [0, .12, .9, 1], [ends[0], 1, 1, ends[1]])), mat, k=10, n=n); o.visible_shadow = False; res.append(o)
+    return res

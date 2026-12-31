@@ -115,6 +115,13 @@ Front outline and profile alone do not fix the jaw. Between them the form stays 
 
 A jaw that is right runs low from the earlobe to a clear corner and then almost straight to the chin. Then the shadow of the neck shows it without a line.
 
+**The back edge, from the earlobe to the corner,** is part of the jaw and easily forgotten. A base head lets the cheek run softly into the neck there, and then no shade and no line can show it:
+
+- Read it in the side view too, about five points from the earlobe down to the corner.
+- Let the neck lie about .15 units deeper right behind it, fading out towards the nape. The cheek itself stays.
+- The shade of the neck begins exactly at this edge and goes up to the earlobe. The cheek is lit right down to it. A strip of shade above the edge makes the jaw look higher than it is.
+- **With or without a line:** both are possible, ask the drawing and the user. If there is a line, it follows the whole edge from the earlobe round the corner to the chin. Make it a round thread (`kit.round_line`). A flat ribbon gets thin where the skin turns away, exactly in the turned view.
+
 ## Likeness is in the small things
 
 When the outline fits and it still looks like another person, enlarge the eyes of drawing and model four times, one above the other:
