@@ -40,6 +40,9 @@ def load_bvh(text):
             else: r=r@bvh_rot(h[0],np.radians(v))
         a=q["par"]; P[j],R[j]=(t,r) if a<0 else (P[a]+np.einsum("nij,nj->ni",R[a],t),R[a]@r)
     g=lambda X:{q["name"]:X[j] for j,q in enumerate(J)}; return g(P),g(R),dt,{q["name"]:q["off"] for q in J}
+def calm_swing(angles,back,front):
+    """keeps the timing of a recorded arm and gives it another way: smallest angle becomes back, largest becomes front (degrees seen from the side, forward +)"""
+    a=np.asarray(angles,float); return back+(a-a.min())/max(float(np.ptp(a)),1e-6)*(front-back)
 def close_loop(p,n,start,end):
     """cuts whole cycles out of a recording and closes them: the places at n equal steps between two like moments, the even way taken out, the small rest spread over the whole loop. Back: places, way for one picture"""
     t=start+np.arange(n+1)/n*(end-start); i=np.minimum(t.astype(int),len(p)-2); f=(t-i)[:,None]; q=p[i]*(1-f)+p[i+1]*f; way=(q[-1]-q[0])/n; return (q-np.arange(n+1)[:,None]*way)[:-1],way
@@ -186,5 +189,5 @@ def test():
     b_="HIERARCHY\nROOT Hips\n{\nOFFSET 0 0 0\nCHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\nJOINT Leg\n{\nOFFSET 0 -40 0\nCHANNELS 3 Zrotation Xrotation Yrotation\nEnd Site\n{\nOFFSET 0 -38 0\n}\n}\n}\nMOTION\nFrames: 2\nFrame Time: 0.04\n0 90 0 0 0 0 0 0 0\n0 90 5 0 0 0 0 90 0\n"; p_,r_,dt_,_=load_bvh(b_); ck("a recorded movement is read right",np.allclose(p_["LegEnd"],[[0,12,0],[0,50,-33]]) and dt_==.04,*p_["LegEnd"][1])
     m=np.arange(200); g_=np.stack([.1*np.sin(m*TAU/40),-.5*m+.8*np.sin(m*TAU/40),.002*m],1); l_,w_=close_loop(g_,40,10,130); ck("a loop cut from a recording has no seam",np.linalg.norm(l_[0]-(l_[-1]+(l_[-1]-l_[-2])))<.2 and abs(w_[1]+1.5)<.01,*w_)
     f_=np.arange(30); on_=f_<18; pi_=np.where(f_<4,.3*(1-f_/4),np.where((f_>12)&(f_<24),-.5*np.sin((f_-12)/12*math.pi),0)); an_=np.stack([0*f_,np.where(on_,-9+1.0*f_+.25*np.sin(f_),9-18*(f_-18)/12.),4+0.*f_],1); he_,ba_=A(0,2,-4),A(0,-4,-4); o_=lock_foot(an_,pi_,on_,(0,-1.,0),he_,ba_); W_=lambda f,v:o_[f]+bvh_rot("X",np.array(-pi_[f]))@v+A(0,-1.*f,0)
-    ck("the standing foot keeps its place and rolls over heel and ball",max(np.linalg.norm(W_(f,he_)-W_(5,he_)) for f in range(0,5))<1e-6 and max(np.linalg.norm(W_(f,ba_)-W_(5,ba_)) for f in range(5,18))<1e-6 and np.linalg.norm(np.diff(o_,axis=0),axis=1).max()<3.2,np.linalg.norm(np.diff(o_,axis=0),axis=1).max()); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
+    ck("the standing foot keeps its place and rolls over heel and ball",max(np.linalg.norm(W_(f,he_)-W_(5,he_)) for f in range(0,5))<1e-6 and max(np.linalg.norm(W_(f,ba_)-W_(5,ba_)) for f in range(5,18))<1e-6 and np.linalg.norm(np.diff(o_,axis=0),axis=1).max()<3.2,np.linalg.norm(np.diff(o_,axis=0),axis=1).max()); q_=calm_swing([-35,-20,-1,-10],-13,15); ck("an arm gets a calm way and keeps its timing",np.allclose([q_.min(),q_.max()],[-13,15]) and list(np.argsort(q_))==[0,1,3,2]); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
 if __name__=="__main__": test()
