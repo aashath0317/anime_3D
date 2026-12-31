@@ -40,3 +40,11 @@ New shape keys can start switched on: set value 0. Attributes and keys must exis
 2. List them by part (eye, ear, chin, hair ends) and move each part with one soft field that takes skin, eye, lashes, outline and drawn marks along together.
 3. Render front and three-quarter after every step. A drawing often shows more eye from the side than a solid head can have. Give the side only as much as keeps the whole iris of the far eye visible in three-quarter: turn the outer corner back, leave the inner corner in place.
 4. Moved parts uncover others. Look for holes between strands, skin in the same depth as hair, and helpers that throw shadows (they are built again from the new skin).
+
+## Is the side picture really a side view?
+
+- **Check the angle before measuring.** Drawn side views are often turned five to fifteen degrees. Signs: the tip of the far eyelash behind the nose root, far hair behind the face, the inside of a collar, a long eye, a long mouth line. Render the model at 90, 85, 80 and 75 degrees beside it and compare.
+- From a slightly turned picture the outline from nose root to chin and all heights can still be used, they hardly change. **The length of eye and mouth cannot.**
+- Asking a picture generator to turn a picture copies the old angle. A plain description of a bald true profile without an attached picture gives a clean one.
+- Useful sizes of a calm young face, 100 = eye to chin: nose root to tip 31 high, nose stands out 17 to 20, under the nose back 15, upper lip 6 in front of the lower, after the lower lip back 8, mouth to chin 37, chin 28 to 30 behind the tip of the nose, eye opening from the side about 20 long.
+- `kit.fit_profile` moves the side line onto the traced outline and leaves the cheeks where they are, so the front hardly changes.

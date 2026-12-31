@@ -474,6 +474,18 @@ def neck_shadow(head, mat, deep=0., reach=.8, tone=.70, soft=.012, unit=1., **kw
     if deep > 0: d = c.copy(); d[:3] *= 1 - (1 - tone) * deep * np.array([.8, 1.1, 1.05]); out = mix(edge(.5), out, d); out = mix(edge(.5 + reach), out, c)
     else: out = mix(edge(.5), out, c)
     L.new(out, em.inputs["Color"]); return s
+def profile(head, heights, half=1.2, unit=1.):
+    """the side line of the face: the most forward skin at every height (positive = forwards), nan where there is none"""
+    T = tree(head); out = []
+    for z in heights: q = [h.y for h in (T.ray_cast(Vector((x * unit, -20 * unit, z)), Vector((0, 1, 0)))[0] for x in np.arange(0, half, .04)) if h is not None]; out.append(-min(q) if q else np.nan)
+    return np.array(out)
+def fit_profile(head, others, line, most=.14, unit=1., rounds=3, wide=((0, .85), (.45, .75), (.8, .62), (1.05, .55), (1.45, .42), (1.7, .30), (2., .26), (2.4, .32), (2.8, .42), (3.1, .5))):
+    """moves the side line of the face onto a traced outline, row by row. line = [(height, forwards), ...] in units of the head (chin 0, eyes 2.73). others = outline shell, nose, lips and marks that go along; eyes and lids stay. wide = how far to the side a height moves along: chin broad, ridge of the nose narrow, so the cheeks stay. Returns the largest rest"""
+    t = np.array(sorted(line), float); Z = np.arange(t[0, 0] + .02, t[-1, 0], .02); G = np.interp(Z, t[:, 0], t[:, 1]); st = lambda x, a, b: (lambda q: q * q * (3 - 2 * q))(np.clip((x - a) / (b - a), 0, 1)); fade = st(Z, Z[0], Z[0] + .09) * (1 - st(Z, Z[-1] - .26, Z[-1])); w_ = np.array(wide, float); h = np.hanning(11)[1:-1]; h /= h.sum()
+    for _ in range(rounds):
+        d = np.nan_to_num(np.clip(G - profile(head, Z * unit, unit=unit) / unit, -most, most) * fade); d = np.convolve(np.pad(d, 4, mode="edge"), h, "valid")
+        for o in [head, *others]: v = co(o); z = v[:, 2] / unit; w = np.interp(z, w_[:, 0], w_[:, 1]); v[:, 1] -= unit * np.interp(z, Z, d, left=0, right=0) * (1 - st(np.abs(v[:, 0]) / unit, .25 * w, 1.55 * w)) * st(-v[:, 1] / unit, 1., 1.7); put(o, v)
+    return float(np.nanmax(np.abs((G - profile(head, Z * unit, unit=unit) / unit)[fade > .9])))
 def body_line(o, heights, side=None, thick=.18):
     """middle of a part from the side (y) at some heights: put shoulder, hip, knee and ankle under each other with it. side = only what lies further out than this (an arm)"""
     v = co(o); out = []
