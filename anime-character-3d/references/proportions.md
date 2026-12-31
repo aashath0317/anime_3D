@@ -40,3 +40,7 @@ Generate or load a free human body, take its outline from the front and the side
 - Measure it: `kit.body_line` gives the middle of a part at a height. Differences over a tenth of the head height between shoulder, hip and ankle can be seen.
 - `kit.stand_straight` moves body and all clothes together by height, so no layer goes through another.
 - **The arm starts in the middle of the shoulder**, not at its back edge: from the side a strip of the back shows behind the upper arm. When it sits wrong, build sleeve and body again as one cloth. Pushing a finished arm makes a ridge in front and tears the back.
+- **Compare with a straight body, not with the eye.** Measure front, back and middle at many heights on a plain standing body and on the dressed figure, both divided by their height. On a straight body the middles of chest, waist, hip and knee differ by about a hundredth of the height, the ankle lies up to three hundredths further back.
+- **The body stands under the head.** When the trunk lies behind the head, the figure pushes its head forward, even if the trunk itself is straight. Move the body, with a soft change in the neck.
+- **The arm at rest is slightly bent:** upper arm down from the shoulder, forearm a little forward, hand at the front half of the thigh. A straight arm that ends behind the hip makes the whole figure lean back.
+- **A long coat swings out about the same in front and behind.** Much more behind looks like leaning.
