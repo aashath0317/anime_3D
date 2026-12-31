@@ -165,7 +165,7 @@ else:
         for i,o in enumerate(M_): ma=o.data.materials[0] if o.data.materials else None; o.pass_index=1 if head and (o==head or o.name.startswith("Eye")) else 300 if o.name==crown else i+2+(300 if ma and ma.name.startswith(hair) else 0)
         if head: zones(head)
         ov=over("Measure"); vl=bpy.context.view_layer; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; sc.view_settings.view_transform="Standard"; cam.data.type="ORTHO"; cam.data.clip_end=500*U; H=int(O.get("height",2120)); info={}
-        P=[o.matrix_world@Vector(c) for o in M_ if not o.hide_render for c in o.bound_box]; lo=Vector([min(q[i] for q in P) for i in range(3)]); hi=Vector([max(q[i] for q in P) for i in range(3)]); wide=2*max(abs(lo.x),abs(hi.x),abs(lo.y),abs(hi.y))
+        P=[o.matrix_world@Vector(c) for o in M_ if not o.hide_render for c in o.bound_box]; lo=Vector([min(q[i] for q in P) for i in range(3)]); hi=Vector([max(q[i] for q in P) for i in range(3)]); wide=2*max(abs(q.x*math.cos(math.radians(d))+q.y*math.sin(math.radians(d))) for q in P for d in [float(t) for t in O.get("views","0,-35,-90,180").split(",")])
         if O.get("frame","whole")=="head": size,z,w=7.6*U,1.7*U,H
         else: size=(hi.z-lo.z)*1.06; z=(hi.z+lo.z)/2; w=int(H*min(1,wide*1.08/size))
         for d in [float(q) for q in O.get("views","0,-35,-90,180").split(",")]:

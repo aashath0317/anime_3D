@@ -462,6 +462,25 @@ def stand_straight(objects, shift):
     """moves everything forwards or backwards by its height: shift = [(z, move in y), ...], softly in between. All layers at one height move together, so none goes through another. Give it body, clothes, outlines and lines together. Arms: build them again at their new place, pushing them bends the shoulder"""
     t = sorted(shift); g = np.linspace(t[0][0], t[-1][0], 900); y = np.interp(g, *zip(*t)); h = np.hanning(71); h /= h.sum(); y = np.convolve(np.pad(y, 35, mode="edge"), h, "valid")
     for o in objects: m = np.array(o.matrix_world); v = np.array([p.co for p in o.data.vertices]) @ m[:3, :3].T + m[:3, 3]; v[:, 1] += np.interp(v[:, 2], g, y); n = np.linalg.inv(m); put(o, v @ n[:3, :3].T + n[:3, 3])
+class Leg:
+    """a dressed leg that bends without a skeleton: every cross-section stays as it is and is turned and moved along the centre line, so trousers, boot, shoe and seams stay together.
+    line = [(z, x, y), ...] centre from the hip down to the sole; knee, ankle = heights. thigh, shin = degrees forwards (-y), side = degrees outwards for +x, stretch about 1"""
+    def __init__(s, line, knee, ankle, thigh=0., shin=0., side=0., stretch=1., drop=0., n=500):
+        t = np.array(sorted(line, reverse=True), float); s.z = np.linspace(t[0, 0], t[-1, 0], n); s.c = np.stack([np.interp(-s.z, -t[:, 0], t[:, i]) for i in (1, 2)], 1); L = s.z[0] - s.z[-1]
+        ss = lambda a: (lambda q: q * q * (3 - 2 * q))(np.clip(a, 0, 1)); h = s.z[0] - s.z; k_, a_ = s.z[0] - knee, s.z[0] - ankle
+        e = ss(h / (.15 * L)) * (1 - ss((h - a_ + .085 * L) / (.085 * L))); s.a = np.radians(thigh + (shin - thigh) * ss((h - k_ + .08 * L) / (.16 * L))) * e; s.b = np.radians(side) * e
+        dx, dy = np.gradient(s.c[:, 0]), np.gradient(s.c[:, 1]); d = np.full(n, stretch * L / (n - 1)); down = d * np.cos(s.b) - dx * np.sin(s.b); X = dx * np.cos(s.b) + d * np.sin(s.b); F = -dy * np.cos(s.a) + down * np.sin(s.a); P = down * np.cos(s.a) + dy * np.sin(s.a)
+        s.C = np.stack([s.c[0, 0] + np.r_[0, np.cumsum(X[1:])], s.c[0, 1] - np.r_[0, np.cumsum(F[1:])], s.z[0] - drop - np.r_[0, np.cumsum(P[1:])]], 1)
+    def at(s, z): return np.array([np.interp(-z, -s.z, s.C[:, i]) for i in range(3)])
+    def move(s, v):
+        v = np.asarray(v, float); f = lambda q: np.interp(-v[:, 2], -s.z, q); a, b = f(s.a), f(s.b); x = v[:, 0] - f(s.c[:, 0]); fw = -(v[:, 1] - f(s.c[:, 1])); p = np.clip(v[:, 2], s.z[-1], s.z[0]) - v[:, 2]
+        X = x * np.cos(b) + p * np.sin(b); dn = p * np.cos(b) - x * np.sin(b); return np.stack([f(s.C[:, 0]) + X, f(s.C[:, 1]) - (fw * np.cos(a) + dn * np.sin(a)), f(s.C[:, 2]) - (dn * np.cos(a) - fw * np.sin(a))], 1)
+    @staticmethod
+    def to(target, line, knee, ankle, drop=0., carries=False):
+        """finds the angles that bring the ankle to target (x, y, z). carries = the straight leg that carries the weight, else the knee bends"""
+        mk = (lambda q: Leg(line, knee, ankle, q[0], q[0], q[1], q[2], drop)) if carries else (lambda q: Leg(line, knee, ankle, q[0], q[1], q[2], 1., drop)); q = np.array([0., 0., 1.] if carries else [9., -4., 0.])
+        for _ in range(50): y = mk(q).at(ankle) - target; J = np.stack([(mk(q + e).at(ankle) - target - y) / e.max() for e in np.diag([1e-3, 1e-3, 1e-5 if carries else 1e-3])], 1); q = q - np.linalg.lstsq(J, y, rcond=None)[0]
+        l = mk(q); l.angles = q; return l
 def swept_ring(name, front, side, back, mat, centre=(0, 0), n=220, m=72, wave=0., line=0.):
     """one cloth round a body (scarf, cowl, hood edge): a closed profile swept round, given in front, at the side and behind as [(distance from the centre, z), ...] with the same number of points in the same order: inner edge, top, upper roll, crease, lower roll, underside. Read them from the front and the side picture; the crease lies deeper than both rolls. wave = height of soft irregular waves"""
     def prof(P): P = np.array(P, float); k = len(P); q = spline(np.r_[P[-3:], P, P[:4]], (k + 6) * 24 + 1)[72:72 + k * 24 + 1]; t = np.linspace(0, 1, m + 1)[:-1]; u = np.linspace(0, 1, len(q)); return np.stack([np.interp(t, u, q[:, i]) for i in (0, 1)], 1)

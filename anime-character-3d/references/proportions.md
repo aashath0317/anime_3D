@@ -51,3 +51,12 @@ Generate or load a free human body, take its outline from the front and the side
 - **From the side:** chest lifted and forward, belly in, a light hollow in the lower back, shoulder blades back. Front and back of the trunk get their own curve. A few hundredths of the trunk's depth are enough.
 - **From the front:** shoulders nearly level instead of hanging. Raise shoulder, arm, coat, collar and lapels together. What lies on the coat sinks into it when it is forgotten, so look at the lapels in grey afterwards.
 - Change the stance before the face: a strict look does not help on a tired body.
+
+## Standing like a person, not like a doll
+
+- **Two equal legs set wide apart look like a stand.** One leg carries: its ankle comes nearly under the middle of the body, the knee straight. The other is relaxed: a little further out and in front, the knee slightly bent, the foot turned outwards.
+- **The hips answer:** they move a little towards the carrying leg and drop on the relaxed side. Sash, coat and trousers tilt together, the shoulders stay level. A hundredth of the height at the hem is enough. More tilt shows too much lining from the side.
+- **Arms hang from the shoulder close to the body.** If they do not fit there, the skirt of the coat is too wide at hand height: keep it slim at the hips and let it widen below the hands.
+- `kit.Leg.to` finds the angles for a place of the ankle, `Leg.move` bends trousers, boot, shoe and seams together, the sole stays flat. Solve the carrying leg with `carries=True`.
+- When an arm moves, everything that belongs to it moves by the same amount and only once: sleeve, cuff, hand, seams, and the cut between sleeve and skirt. Cut through the wrist and compare sleeve and cuff.
+- Get a drawing of the wanted stance from four sides first and lay it beside the model at the same height. Guessing from words ("more confident") changes the wrong things.
