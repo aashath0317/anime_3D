@@ -33,3 +33,10 @@ New shape keys can start switched on: set value 0. Attributes and keys must exis
 - The front of the eye is nearly flat: the iris looks forward like a disc, then the ball turns quickly to the outer corner. Lids, lashes and skin follow the same curve. Then the iris becomes a narrow oval from the side by itself.
 - An iris that is wrapped round the curve of the face stays wide and round from the side and looks at the camera.
 - Check asleep, laughing and shocked from front, three-quarter and side: the iris must never show through a closed lid.
+
+## Fitting one view exactly onto a drawing
+
+1. Find the scale from two safe heights (crown and chin), then render the model with the same pixels per unit, the same picture size and the same place of the chin. Lay the edges of the render in one bright colour over the drawing. Differences can now be read in pixels.
+2. List them by part (eye, ear, chin, hair ends) and move each part with one soft field that takes skin, eye, lashes, outline and drawn marks along together.
+3. Render front and three-quarter after every step. A drawing often shows more eye from the side than a solid head can have. Give the side only as much as keeps the whole iris of the far eye visible in three-quarter: turn the outer corner back, leave the inner corner in place.
+4. Moved parts uncover others. Look for holes between strands, skin in the same depth as hair, and helpers that throw shadows (they are built again from the new skin).
