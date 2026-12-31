@@ -60,3 +60,20 @@ Some designs keep face and neck apart with the shadow alone, others need the lin
 - As thick as the outline, thin only at the ear.
 - **In the exact side view only the upper part is drawn**: from the ear round the corner of the jaw and a little further (about 45 % of the way to the chin). From there to the chin the edge of the shade alone tells face from neck. The skin and the line stay one shape, only the ink shortens softly between about 65 and 82 degrees of turning (`livinghead.side_fade`). The same trick hides small front strokes, such as nostrils, that would stick out from the side.
 - Check front, 35, 60, 75, 90 degrees and the wide open mouth on one sheet.
+
+## A face that does not look flat
+
+One skin colour, one shade colour, but the shade has to show the form. Small shapes with clean edges, the same on both sides:
+
+- **Beside the eyes:** from the inner end of the brow down along the nose, ending in a point. This one does the most.
+- **Under the tip of the nose**, on the underside itself. A little too low and it becomes a moustache.
+- **Under the lower lip**, small; the upper lip in its darker tone.
+- Fine strokes: the wings of the nose, the edge under the lower lip. They fade when the head turns past 60 degrees.
+- A shape in the middle of the face is one closed outline over both sides. Two mirrored halves leave a notch.
+- **On a light mesh paint these shapes as a map on the skin** (distance to the outline in each pixel, cut in the material). The edge stays sharp at every distance and goes with every expression.
+
+## Everything drawn hangs on the skin
+
+Brows, lashes, lid folds, lip lines, jaw line and strokes take the movement of the triangle they lie on, for every shape and with its bone weights. A strip hangs on its root line only: if each point looks for its own triangle, a lash tears apart when the lid closes. Test with smile, laugh, surprise, anger, sadness, shouting and closed eyes, front and turned.
+
+Teeth: search the place that is free in all feelings together, not only with the mouth open. A smile presses the skin onto the lower row.

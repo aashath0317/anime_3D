@@ -7,6 +7,7 @@ The face is drawn, not measured: eyes, brows, mouth and nostrils stay drawn part
 3) python depthlines.py test                                                                    checks the rules on simple shapes
 
 options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 (pixels)   --head=Head
+  --headframe=7.6,1.7   height of the head picture and the height of its middle, in units
   --unit=1       size of one unit in the scene; the distance from chin to eye line is 2.73 units, chin at the origin, face looks along -Y
   jaw=shade (draw) leaves the line between face and neck out; build the shadow with kit.neck_shadow first
   --remove=...   names (beginnings, comma) of old hand lines and outline shells that are taken out; a name ending with * at the front (*outline) counts from the end
@@ -174,7 +175,7 @@ else:
         if head: zones(head)
         ov=over("Measure"); vl=bpy.context.view_layer; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; sc.view_settings.view_transform="Standard"; cam.data.type="ORTHO"; cam.data.clip_end=500*U; H=int(O.get("height",2120)); info={}
         P=[o.matrix_world@Vector(c) for o in M_ if not o.hide_render for c in o.bound_box]; lo=Vector([min(q[i] for q in P) for i in range(3)]); hi=Vector([max(q[i] for q in P) for i in range(3)]); wide=2*max(abs(q.x*math.cos(math.radians(d))+q.y*math.sin(math.radians(d))) for q in P for d in [float(t) for t in O.get("views","0,-35,-90,180").split(",")])
-        if O.get("frame","whole")=="head": size,z,w=7.6*U,1.7*U,H
+        if O.get("frame","whole")=="head": size,z=[float(q)*U for q in O.get("headframe","7.6,1.7").split(",")]; w=H
         else: size=(hi.z-lo.z)*1.06; z=(hi.z+lo.z)/2; w=int(H*min(1,wide*1.08/size))
         for d in [float(q) for q in O.get("views","0,-35,-90,180").split(",")]:
             k=f"{O.get('frame','whole')} {d:g}"; x=math.radians(d); cam.location=Vector((0,0,z))+Vector((math.sin(x),-math.cos(x),0))*100*U; cam.rotation_euler=(math.pi/2,0,x); lx=x*.8 if abs(d)<=90 else x-math.copysign(math.radians(18),d)
