@@ -54,3 +54,12 @@ People see at once whether a walk is real. If the computed walk is not accepted,
 8. **A woman and a man do not carry their arms alike.** Seen from the side, hers: upper arm 9 back to 18 forward, forearm 7 back to 46 forward (more bend in front), the arm behind hangs almost straight beside the hip. Her chest is lifted about 3 degrees over a hip tilted 1 to 2 degrees forward. Arms that come closer to the body press into a loose jacket: hold them off 1 to 3 degrees more until the sleeve count is near 0.
 9. **Fingers lie side by side.** A ready skeleton stands with the hand spread like a fan. Turn every first joint in the plane of the hand towards the middle finger (about 85 % of the angle), the thumb a third of its way, then curl all fingers half.
 10. **Lines in movement:** a back or sleeve that turns away steeply gets one thin edge (the line tool does this by itself). Where trousers push against the shoe many tiny folds flicker from picture to picture: set a calm place on each ankle (`--eyes=...;x,y,z,r,-1`, taken from the foot joint in every picture).
+
+## Heavy walk (load on the back, deep snow)
+
+- About 1.1 steps a second. **Down fast, up slowly:** a third of the step to sink, two thirds to rise. Up and down 2.5 to 3 units (head 5.4 units high).
+- When the body sinks it also leans 5 to 7 degrees more to the front, the head stays up.
+- Feet stand 62 percent of the time and go back exactly as fast as the ground, otherwise they slide. Lift high (4.5 units), toes hang in the air.
+- Weight goes to the standing side: half a unit sideways, 2 to 3 degrees of sway, shoulders turn against the hips.
+- His knee comes up and pushes the hanging foot of the carried person aside. Without it the foot goes through the trousers.
+- One cycle of two steps is enough for all shots when it closes exactly (44 pictures at 24 a second).

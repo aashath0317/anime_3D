@@ -19,6 +19,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 4. **Nothing goes through anything.** `scripts/collide.py` lists all pairs that cross, in every view. Zero visible crossings before the user sees her (`references/clothes.md`, "Layers").
 5. **She moves on a skeleton** when she has to walk or pose: `references/walking.md`, `scripts/gait.py`. For acting, a face that opens its mouth, cloth over moving legs, falls and whole film shots: `references/acting.md`, `scripts/motion.py`.
    Two people who carry, hold or lean on each other: `references/two-people.md`.
+   A whole scene with several shots, place and weather: `references/scenes.md`, `scripts/forest.py`.
 6. **Cloth gets its own material** as soon as she moves: `scripts/cloth.py`, one fabric for each piece (`references/cloth-movement.md`).
 7. **Check the bare form in grey first** (`scripts/clay.py`): one smooth skin, no step, no fold, no rings. **Then check side by side.** Drawing above, model below, same size and same angle, all four sides, plus the face with at least six feelings, plus the moments of fastest movement. Look at large pictures. Fix, build, look again.
 8. **Let it heal.** `scripts/heal.py` stands at the end of every build: it measures the model against the rules in `faults.json`, repairs what it can, measures again and takes back every repair that does not help. What it leaves, you correct in the build script.

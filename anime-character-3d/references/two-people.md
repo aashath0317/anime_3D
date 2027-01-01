@@ -26,6 +26,18 @@ They touch where the weight lies and nowhere go through each other. Judged from 
 - **Wide and open, never closed like a tube:** the carrier stands with the feet a shoulder and a half apart (about 3.3 units left and right of the middle), knees and toes turned out, elbows outwards and back. The knees of the carried one spread wide (7 units), the lower legs fall outwards, the toes drop and turn out, one foot a little more than the other.
 - Both limp arms hang in front of the carrier's chest: the upper arm over the shoulder close to the neck, the forearm forwards and inwards, the hand straight down.
 
+## Limbs by angle, never by reaching
+
+**An arm that is sent to a target becomes straight, and a straight arm looks like a robot.** Measure the bend of every joint in the reference first: mark shoulder, elbow, wrist, hip, knee, ankle in the front view (gives x and z) and in the side view (gives y and z); both together are the direction in space.
+
+Carrying on the back, measured: elbow bent 75 degrees (upper arm out, back and down; forearm straight down), front knee of the carrier 58, knee of the carried one 81, upper body 31 to the front (deeper when he struggles).
+
+1. Set the body of the carrier by angles.
+2. Set the arms by the direction of upper arm and forearm. Now the hands are somewhere.
+3. Lay the thigh of the carried one into the hand, at 0.60 to 0.68 of its length. Nearer to the knee the fingers press into the lower leg.
+4. Close the fingers from open until they touch. Closed first and opened later they get stuck behind the leg.
+5. In movement every angle changes a little: elbow 5 to 8 degrees, and every part answers later than the part that carries it (upper body, then head, then hanging arms, then fingers, then feet).
+
 ## Hands
 
 - **First prove which side is the palm.** In the rest pose the palm looks down, the thumb to the front. Close the fingers by script and look where the tips go: they must go to the palm, down. If the direction is turned over, the back of the hand lies on the leg and the fingers bend backwards. Nothing breaks, no check finds it, and the whole figure looks like a robot.
