@@ -28,7 +28,13 @@ A=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]; O=dic
 if bpy is None:
     import cv2
     from skimage.morphology import skeletonize
-    def sh(a,dx,dy): return np.roll(a,(dy,dx),(0,1))
+    def sh(a,dx,dy):                                           # the border of the picture is no edge: outside goes on like the last pixel (close-ups cut the figure)
+        r=np.roll(a,(dy,dx),(0,1))
+        if dx>0: r[:,:dx]=a[:,:dx]
+        elif dx<0: r[:,dx:]=a[:,dx:]
+        if dy>0: r[:dy]=a[:dy]
+        elif dy<0: r[dy:]=a[dy:]
+        return r
     def strokes(e,k,u,edge,gap=.45,least=.40,grow=.30):
         """thin marks -> pen strokes: traced, joined over small gaps, smoothed, thin at a free end, full where they grow out of an edge"""
         s=skeletonize(cv2.dilate(e.astype(np.uint8),np.ones((3,3),np.uint8))>0); P=set(zip(*np.where(s))); nb=lambda p:[(p[0]+a,p[1]+b) for a,b in ((0,1),(1,0),(0,-1),(-1,0),(1,1),(1,-1),(-1,1),(-1,-1)) if (p[0]+a,p[1]+b) in P]; L=[]; deg={p:len(nb(p)) for p in P}

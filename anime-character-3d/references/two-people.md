@@ -13,7 +13,18 @@ They touch where the weight lies and nowhere go through each other. Judged from 
 7. Shirts take over the movement of their jacket and a little more. Seams, zips and buttons are bound to the nearest face of the cloth at rest and follow it.
 8. Hair gives way as a whole lock, the tip more than the root. Point by point it gets spikes.
 
+## Weight, or it looks like a robot
+
+- **The carrier bends deep:** upper body about 60 degrees to the front, hips low, knees bent, the head lifted again. Upright with a person on the back looks like a costume.
+- **Her head decides her height,** not her hips: slide her along his back until her head hangs a little lower than his and beside it.
+- **A limp arm is never one straight line.** The upper arm follows the shoulder it lies over, the forearm falls by itself from the elbow (straight down or a little back), the hand falls once more from the wrist. Three directions, two clear bends.
+- **Left and right are different:** other elbow angle, other turn of the hand, other fingers. The fingers fall in a row, each a little more closed than the one before (for example 0.22, 0.40, 0.56, 0.70), the thumb loose.
+- **Sleeves are cloth, not tubes:** round the corner at the elbow, folds on the inner side of the bend, the cloth sags under the upper arm and gathers above the cuff.
+- Compare with the picture one wants to reach at the same camera before anybody else sees it. All sides can be clean and the pose still be wrong.
+
 ## Hands
+
+- **The holding hand lies along the round of the thigh:** palm towards the middle of the leg, hand running along the curve (about 38 degrees below the side). Then the fingers close 0.5 and more before they touch, and it reads as a grip. A flat hand under the leg reads as a tray.
 
 - **A finger closes until it touches and stops there,** each one for itself. If all stop at once, the palm is too close: move the hand, not the fingers.
 - To carry a thigh the hand lies under it, palm up, pointing inwards. The forearm passes outside the leg, so the elbow points outwards.
@@ -23,3 +34,7 @@ They touch where the weight lies and nowhere go through each other. Judged from 
 ## Seen from above or below
 
 A lash or a line that lies flat on the lid is covered by the lid when the head is bent. Move it a little to the front (0.065 of a unit, chin to eye 2.73).
+
+## Lines for two people
+
+Every head is part 1, every tongue the tongue number, clothes and hair count on through both people. Copies made for the picture count by the name of their original. The calm places of the face (eyes, mouth, chin, ears) are measured for each head with the real camera, also with perspective. In a close side view turn the camera 15 to 18 degrees to the front: from exactly 90 degrees the eye disappears behind its lid.
