@@ -42,7 +42,17 @@ Write down where the person stands in the picture in the reference at the start 
 
 Build a street once and put all cameras of the scene in it. Houses from boxes with one function (posts, bars, paper, two snowy roofs), detail only near the camera. From the picture of the reference: the heads of near and far people give the height of the camera and the horizon. If the distance between two people does not fit both shots, move them for each shot, nobody notices.
 
-Far away (more than 128 units) the measured depth needs 32 bit, or clothes get a pattern of false lines.
+**Far people get a pattern of false lines on their clothes.** The renderer rounds depth to 16 bit before it is saved, so a 32 bit file does not help: at 64 units the steps are 0.03, at 200 units 0.125. Subtract a fixed number from the depth inside the measuring material, only behind a limit, so every person is measured between 30 and 70. Near people stay as they are.
+
+## A feeling that speaks
+
+Angry plus "ah" added together opens the jaw twice and pushes the tongue through the gap. Mix feeling and speech shape to ONE face, bake that as one difference, and fade between the silent face and these. Brows belong to the feeling, the mouth to the speech shape.
+
+A friendly answer needs more than the corners of the mouth: lift the brows a little too, or a serious face stays serious.
+
+## Night
+
+Change the colours of the materials, not the brightness of the finished picture: snow in grey blue (36 50 64 to 136 162 178), wood nearly black, mist darker than the snow. People are multiplied with about 0.56 red, 0.66 green, 0.74 blue. One warm window: a flat warm colour behind it and a soft glow over its edge. In a warm room the light falls from one side over face and jacket as a soft slope.
 
 ## Focus from near to far
 
