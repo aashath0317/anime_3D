@@ -139,3 +139,7 @@ The best way for a figure with bones: **take the skin under the garment as the s
 11. Look at a natural stance and at **one big step** with bent elbows before showing it.
 
 Ready-made shoes save real work, ready-made clothes rarely fit. A pair is often stored with one shoe lying on its side: take the standing one and mirror it.
+
+## Neckline of a shirt
+
+The knitted band of a T-shirt is about 2 cm high and lies round the base of the neck, with skin above it. A higher band stands at the throat like a plate. Measure it against the neck in centimetres, not by eye.

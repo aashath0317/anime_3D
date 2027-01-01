@@ -22,6 +22,8 @@ One script turns the finished figure into the moving one: hair locks to 34 rings
 - Tired and afraid: mouth corners down (smile -0.5 to -0.8), brows up at the nose. With neutral corners an open mouth looks like a smile.
 - Eyes go first, the head follows 0.1 to 0.2 s later, chest last and least. A blink lies in the turn of the head.
 
+The stages of a feeling, with numbers: `face-acting.md`.
+
 ## Cloth
 
 - Measure the grid from the finished cloth with rays from outside. Stop when the hit jumps to the far side: the ray has gone under the hem. The grid must give the resting form back exactly: compare standing still with the original before anything moves.

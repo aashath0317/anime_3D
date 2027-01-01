@@ -7,6 +7,7 @@ A skill for Claude Code: build an own 3D anime character in Blender from drawing
 - the head as a real form: sockets, round eyeballs, lids that slide over them, nose, lips
 - the inside of the mouth: two solid walls of teeth on a real arch, gums, tongue, a jaw that opens
 - feelings mixed from single muscles
+- a face that plays a feeling part by part: lids, brows, mouth and head each in their own time, with a check that finds faces which change all at once
 - hair in large clean strands that keeps its place from every side
 - clothes in layers, with a check that finds parts going through each other
 - cloth that moves like its fabric: wool coat, knit scarf, light sash, leather, hair
@@ -35,10 +36,12 @@ blender -b --python-exit-code 1 -P anime-character-3d/scripts/kittest.py        
 python anime-character-3d/scripts/depthlines.py test                          test of the automatic lines (needs numpy, opencv-python, scikit-image)
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/livinghead.py   test of jaw, teeth, lids and mouth hollow
 python anime-character-3d/scripts/motion.py                                    test of the movement tools (needs only numpy)
+python anime-character-3d/scripts/facetime.py test                            test: a face never changes all at once, never stands still
 python anime-character-3d/scripts/steps.py                                     test: a standing foot never slides
 python anime-character-3d/scripts/envlines.py test                             test of the lines of a place (needs numpy, opencv-python, scipy)
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/envpass.py -- test   test of the measured pictures
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/plants.py -- test    test of leaves, shoots and snow
+blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/anchor.py -- test     test: patterns stay on the cloth when it moves
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/woodpile.py -- test  test of stacked firewood
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/selftest.py        test of the tools, about 15 seconds
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/healtest.py       breaks a small model in twelve ways and heals it, about 10 seconds

@@ -36,3 +36,11 @@ Each step pushes the cloth once. When the cloth's own rhythm `w` is near the rhy
 Numbers that worked: 30 pictures a second, 3 steps each, 5 rounds of length repair, 225 pictures in about 65 s.
 
 Traps: many small folds on heavy cloth = wind pattern too fine or `big` missing; coat above 45 degrees hits the hands = raise `w`; everything moves at the same time = fabrics too similar.
+
+## The pattern has to move with the cloth
+
+Somebody marks a strap and says "this stands still", although the strap moves: then look at its **pattern**. Spots, grain, weave and dirt that read the place in the room stay in the air, and the cloth slides under them. In a film made from baked points this happens with every pattern that uses the texture coordinate Object or Generated or the geometry Position.
+
+- Once, in the rest pose: `anchor.anchor(objects)` (`scripts/anchor.py`). Every point remembers its first place, the pattern reads that place. `anchor.sliding(objects)` names the materials that still slide.
+- Check with the eye: cut the same piece of the strap out of four pictures. The same spots must be in all four.
+- Two measures say whether something lives: how much a part changes **its own shape** during the shot (best rigid fit from picture to picture, the rest is the change), and how far it moves **against the chest**. Hair, straps, collar and jacket at zero are a statue that is pushed around, however good the walk is.
