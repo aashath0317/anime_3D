@@ -78,7 +78,7 @@ if bpy is None:
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
         calm=np.zeros(d.shape,bool)
         for ex,ey,er,lim in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
-            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),0,J); calm|=in_&(lim<0)
+            Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),Jo,J); calm|=in_&(lim<0)
         if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.11*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part
@@ -136,6 +136,7 @@ if bpy is None:
         global JAW
         JAW="shade"; W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); V=run(100+.4*(x>0),one); JAW="line"; ck("jaw=shade leaves only the jaw line out",W[20:-20,20:-20].max()<.05 and V[200:400,250:350].max()>.4,W[20:-20,20:-20].max(),V[200:400,250:350].max())
         st_=lambda h:100+h*(x>0); W=lines(st_(.3),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); V=lines(st_(1.4),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); ck("the gap beside the eyeball gets no line, an outline there does",W[270:330,280:320].max()<.05 and W[100:180,280:320].max()>.4 and V[270:330,280:320].max()>.4,W[270:330,280:320].max(),V[270:330,280:320].max())
+        two=np.where(x<0,1,5); W=lines(st_(.6),two,np.zeros((n,n)),u,[(300,300,80,3.)]); V=lines(st_(.6),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,3.)]); ck("a calm place on the skin keeps the outline towards hair and cloth",W[230:370,285:315].max(1).min()>.4 and V[250:350,285:315].max()<.05,W[230:370,285:315].max(1).min(),V[250:350,285:315].max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:
