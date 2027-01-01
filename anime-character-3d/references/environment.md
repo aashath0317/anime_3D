@@ -10,6 +10,11 @@ The ground never decides how far somebody walks, the step does. A foot that stan
 - Camera, background and footprints use the same distance. When the camera goes with him, the place passes at his speed.
 - Footprints lie one step apart, left and right, and appear in the moment the foot comes down.
 - A slower walk is the same cycle played slower (`rate`), never a shorter way.
+- **Also when the feet are not in the picture.** In a close shot of head and shoulders the body still moves by steps: the phase of the cycle is computed from the distance (`phase = way / cycle length`), never from the clock. Then he cannot tread on the spot or slide backwards.
+- **Coming to a stop:** count the steps in the reference first, often it is only one. The last foot stands, the upper body goes on over it (about 5 degrees), stays there for half a second, and then the weight goes back. The chest follows 0.07 s later, the head 0.10, the shoulders 0.14. The way back comes from the lean, not from sliding the figure.
+- **Starting to run:** a tiny pull back (0.2 s), then the speed grows for 0.4 s at 3.5 m/s2 and stays. The head leads because the lean comes first.
+- **Check:** the nose of the figure in the picture against the reference at 20 moments. A constant difference is the camera, a changing one is the movement.
+- **Feet in snow** sink in: the same snow once more as its own layer in front of the figure, so it covers the soles.
 
 ## 2. Models
 
@@ -19,6 +24,10 @@ The ground never decides how far somebody walks, the step does. A foot that stan
 - A trunk grows out of the ground: roots visible, a small ring of snow round it. Near trunks get their own, smaller bark pattern; a pattern made for far trees turns into loops when it is near.
 - Things in front need shade under them on the snow, otherwise they float.
 - Near things lie low in the picture, the middle stays free for the one who acts. Foreground, middle, far wood: three depths, and the lens is sharp on one of them.
+
+- Stacked things follow how they are stacked: every piece falls into the lowest place where it rests on others (`woodpile.py`). Firewood is round, half or quarter, with bark, a cut face, one or two cracks from the heart and a piece of a year ring, and a soft cap of snow on what looks up. Polygons with three, four or five corners look like cut paper.
+- Much snow lies in thick layers with a round front lip (`slab`), one step for every step of the thing below.
+- Boards, tiles and window bars: every loose piece gets its number by itself (`envpass.parts`), then the line tool finds the gaps.
 
 ## 3. Lines: why, where, how
 

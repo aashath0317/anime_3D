@@ -55,4 +55,5 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | `scripts/steps.py` | distance, phase and footprints from the step of the figure, so no foot slides; `python steps.py` tests it |
 | `scripts/envpass.py`, `scripts/envlines.py` | **the ink of a place**: Blender measures depth, direction, thing and part; lines are drawn only where there is a reason (`references/environment.md`). `-P envpass.py -- test`, `python envlines.py test` |
 | `scripts/plants.py` | long-leaved low plants with snow, bare shoots, snow round trunks, footprints; `-P plants.py -- test` |
+| `scripts/woodpile.py` | split firewood that really rests on each other, caps of snow, thick layers of snow; `-P woodpile.py -- test` |
 | `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks cloth, crossings and walk on simple shapes (about 15 s) |

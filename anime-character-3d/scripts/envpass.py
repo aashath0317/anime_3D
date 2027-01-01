@@ -3,6 +3,14 @@ import bpy,math,json,os,numpy as np
 GROUND,WOOD,SNOW,LEAF,HOUSE,ROCK,MAN,NONE=range(8)            # kind of thing: pass_index = kind*64 + running number
 _n=[0]*8
 def kind(o,k): _n[k]=(_n[k]+1)%64; o.pass_index=k*64+_n[k]; return o
+def parts(o):
+    """every loose piece of a mesh (board, log, tile) gets its own part number, so a line stands where two of them meet"""
+    me=o.data; n=len(me.vertices); e=np.empty(len(me.edges)*2,np.int64); me.edges.foreach_get("vertices",e); e=e.reshape(-1,2); lab=np.arange(n)
+    while True:                                                  # the smallest number spreads over each piece
+        m=np.minimum(lab[e[:,0]],lab[e[:,1]]); new=lab.copy(); np.minimum.at(new,e[:,0],m); np.minimum.at(new,e[:,1],m); new=new[new]
+        if (new==lab).all(): break
+        lab=new
+    _,k=np.unique(lab,return_inverse=True); a=me.attributes.get("pid") or me.attributes.new("pid","FLOAT","POINT"); a.data.foreach_set("value",((k*7)%29+1).astype(np.float32)/64); return int(k.max())+1
 def _mat(name,build):
     m=bpy.data.materials.get(name)
     if m: return m
@@ -30,4 +38,5 @@ if __name__=="__main__" and "test" in __import__("sys").argv:    # blender -b --
     c.location=(0,0,100); v=[(x*3.-45,y,0) for x in range(31) for y in(-25,25)]; me=bpy.data.meshes.new("s"); me.from_pydata(v,[],[(2*i,2*i+2,2*i+3,2*i+1) for i in range(30)]); a=me.attributes.new("pid","FLOAT","FACE"); a.data.foreach_set("value",[i/64 for i in range(30)]); o=bpy.data.objects.new("s",me); sc.collection.objects.link(o); kind(o,HOUSE)
     me=bpy.data.meshes.new("far"); me.from_pydata([(-900,-900,-903.3),(900,-900,-903.3),(900,900,-903.3),(-900,900,-903.3)],[],[(0,1,2,3)]); q=bpy.data.objects.new("far",me); sc.collection.objects.link(q); kind(q,GROUND); save(D+"/a")
     z=np.load(D+"/a.npz"); d=(z["coarse"].astype(np.float32)+z["fine"].astype(np.float32)/65535)*8; h,w_=d.shape; near=z["obj"]==o.pass_index; r=z["pid"].astype(np.float32)/64; up=(r%2)>=.98; p=np.round((r-up)*32)
-    assert abs(d[near]-100).max()<.02,abs(d[near]-100).max(); assert abs(d[~near]-1003.3).max()<.1; assert up[near].all(); X=(np.arange(w_)+.5-w_/2)/z["f"]*100; row=h//2; want=np.floor((X+45)/3); ok=near[row]&(abs((X+45)/3%1-.5)<.42); assert (p[row][ok]==want[ok]).all() and ok.sum()>300; print("OK envpass",ok.sum())
+    assert abs(d[near]-100).max()<.02,abs(d[near]-100).max(); assert abs(d[~near]-1003.3).max()<.1; assert up[near].all(); X=(np.arange(w_)+.5-w_/2)/z["f"]*100; row=h//2; want=np.floor((X+45)/3); ok=near[row]&(abs((X+45)/3%1-.5)<.42); assert (p[row][ok]==want[ok]).all() and ok.sum()>300
+    v=[(x+10*i,y,z) for i in range(5) for x in (0,1) for y in (0,1) for z in (0,1)]; f=[tuple(8*i+q for q in w) for i in range(5) for w in ((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3))]; me=bpy.data.meshes.new("b"); me.from_pydata(v,[],f); q=bpy.data.objects.new("b",me); assert parts(q)==5; k=np.round(np.array([x.value for x in me.attributes["pid"].data])*64).reshape(5,8); assert (k==k[:,:1]).all() and len(set(k[:,0]))==5 and k.min()>=1 and k.max()<=29; print("OK envpass",ok.sum())
