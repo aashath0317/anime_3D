@@ -7,7 +7,7 @@ A skill for Claude Code: build an own 3D anime character in Blender from drawing
 - the head as a real form: sockets, round eyeballs, lids that slide over them, nose, lips
 - the inside of the mouth: two solid walls of teeth on a real arch, gums, tongue, a jaw that opens
 - feelings mixed from single muscles
-- a face that plays a feeling part by part: lids, brows, mouth and head each in their own time, with a check that finds faces which change all at once
+- a face that plays a feeling part by part: lids, brows, mouth and head each in their own time, with a check that finds faces which change all at once; ready timings for a turn of the head, a sigh, a tired blink and talking
 - hair in large clean strands that keeps its place from every side
 - clothes in layers, with a check that finds parts going through each other
 - cloth that moves like its fabric: wool coat, knit scarf, light sash, leather, hair

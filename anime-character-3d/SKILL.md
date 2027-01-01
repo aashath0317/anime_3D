@@ -52,7 +52,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | `scripts/healtest.py` | breaks a small right model in fifteen ways and tests finding, healing and learning (about 10 s) |
 | `scripts/gait.py` | a natural walk without motion files from the joints of the figure, with a check for sliding feet and jumping joints |
 | `scripts/livinghead.py` | a ready base mesh comes to life: neck loops to sew, jaw, teeth close behind the lips, a hollow that never breaks the skin, lids that slide over the eyeball, a sculpt written as lines, the shade of the hair on the skin, clothes grown from the skin; run it in Blender to test it |
-| `scripts/facetime.py` | the face plays a feeling: own keys for every brow, lid, lip and jaw, gaze jumps, blinks, small life; `check` finds faces that change all at once or stand still; `python facetime.py test` |
+| `scripts/facetime.py` | the face plays a feeling: own keys for every brow, lid, lip and jaw, gaze jumps, blinks, small life; ready movements `turn`, `sigh`, `tired_blink`, `talk`; `check` finds faces that change all at once or stand still; `python facetime.py test` |
 | `scripts/motion.py` | movement for a whole figure with numpy only: soft curves, feet that stand still, legs, cloak and skirt, hair on springs, blink and breath; `python motion.py` tests it |
 | `scripts/steps.py` | distance, phase and footprints from the step of the figure, so no foot slides; `python steps.py` tests it |
 | `scripts/envpass.py`, `scripts/envlines.py` | **the ink of a place**: Blender measures depth, direction, thing and part; lines are drawn only where there is a reason (`references/environment.md`). `-P envpass.py -- test`, `python envlines.py test` |

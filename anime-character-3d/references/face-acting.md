@@ -39,3 +39,20 @@ Quiet changes use the same order with 2 to 4 pictures between the parts and no p
 2. Write the score (one line for each control), run `facetime.check`.
 3. Bake the face point by point for every picture from the real controls. Adding up whole expressions gives wrong lips.
 4. Look at every second picture of the change, then at the film in real speed, next to the version before.
+
+## Ready movements (read from hand-drawn film, picture by picture, 24 a second)
+
+`facetime.add(score, turn(...), sigh(...), tired_blink(...), talk(...))` puts them into a score.
+
+| Movement | Pictures |
+|---|---|
+| **Turn of the head** | eye jumps first. 3 of a small start (brows drop, head a little the other way), 4 to 5 for the whole turn with shut eyes and the head at its lowest, 9 in which it only arrives. The gaze then holds its target: eye = target minus head |
+| **Turn of the body** | head first, shoulder 3 later, chest and cloak after that, about 24 in all. Hair and cloak hang back and arrive 4 to 6 after the body |
+| **Fright out of strain** | 3 of more strain, then the eyes in 2, the mouth 1 later, the brows 3 later, 10 to settle |
+| **Sigh** | breath in 8, head and chest rise, eyes close on the way, held 8, out 16 through a small dark mouth: lower lip up, corners down, only the edge of the upper teeth. Two rows of teeth look like a grin. The head ends lower than it began |
+| **Tired blink** | half 2, shut 6, half 3. A normal blink is shut for 3 |
+| **Talking** | a new mouth every 2 to 3. Brows, eyes and head rest until the next thought, then they move first and the word follows 2 later. Between two sentences the mouth closes |
+| **Strike or sign with the arm** | slow gathering, the way itself in 4 to 5, then a pose that drifts by 2 to 3 % and never stops dead. Cloth is still on its way |
+
+- Drawn films hold a drawing for 2 to 4 pictures. We take the timing, not the holding: every picture is new.
+- **Quiet is part of acting.** After a change the face may rest for one or two seconds with only breath and one jump of the eye. A face that always moves says nothing.
