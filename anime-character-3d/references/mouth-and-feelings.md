@@ -84,7 +84,7 @@ The character of a face sits in about ten pixels round the eyes. Lay a grid over
 ## The complete set (60)
 
 - **Good:** calm, soft smile, happy, laughing, wink, smirk, excited, in love, relieved, peaceful, proud. **Shy:** embarrassed, shy, pleading. **Fear:** surprised, shocked, afraid, worried, nervous, panicked. **Sad:** sad, close to tears, crying, disappointed, pain. **Anger:** annoyed, angry, furious, shouting, disgusted, determined, cold glare, suspicious. **Quiet:** doubtful, confused, thinking, bored, exhausted, sleepy, eyes closed. **Mouth:** yawning, pouting, whistling, puffed cheeks, biting the lip, tongue out. **Talking:** AH, EE, OH, OO, EH, M, F, L. **Eyes:** left, right, up, down, wide, half closed.
-- **Marks on the skin** belong to some of them: blush (one or two steps), tears, drops of sweat, tired rings. Flat shapes laid on the skin and bound to it, each its own object that is only switched on and off. Water is light and see-through with a thin skin-coloured edge, never grey with a black line.
+- **Marks on the skin** belong to some of them: blush (one or two steps), tears, drops of sweat, tired rings. Flat shapes laid on the skin and bound to it, each its own object that is only switched on and off. How water looks: see "Tears and sweat" below.
 - **Clenched teeth** (pain, nervous): lips open and the jaw closed a little further than at rest (about 1 degree, found by measuring) until both rows just meet. At 0 a strip of tongue can still show between them, too far and the rows cross. Closed lips in a feeling (disgust) must really touch, or the gap becomes a thick black line.
 - **Tongue out:** measure the lower lip in the open pose, lead the middle line of the tongue over the lower teeth and over the lip, and let it hang in front. Halfway it must wait inside (out to the power of 3.5), or it cuts through the teeth.
 - **Whistling and puffed cheeks:** jaw at 0. Cheeks more than 1.4 push the inside of the mouth through the skin.
@@ -92,3 +92,15 @@ The character of a face sits in about ten pixels round the eyes. Lay a grid over
 - Look at references for the feelings (brows, lids, which corner moves), never for the face.
 - **The tongue is wide.** It fills the mouth nearly to the corners: half width about 0.9 of the upper row, flat, round in front, a shallow groove along the middle, its edges lying over the lower teeth. A tongue made narrow so that it fits between the lower teeth looks like a stick. Build it from even rings (40 along, 18 round), not from a coarse ready mesh: its edge stays clean in every shape. Coming out takes two steps: first it rises over the teeth, then it slides over the lip, where it is about half as wide and has a round tip. Check at a quarter, half, three quarters and full.
 - **The tongue has an outline, the teeth have none.** A thin line (about three quarters of the normal width) only where the tongue's own edge lies in front: against the dark room, the lip or the air. Where lip or teeth cover it there is no second line. `depthlines.py` does this by itself for a part whose name starts with "Tongue".
+
+## Tears and sweat
+
+Milky white with a brown edge looks like a ribbon or plastic. Water is known by what it does with light:
+
+- **The skin shows through.** The body is only 15 to 20 % pale blue, a little darker in the upper part of a drop, bright at its lower end (the light gathers there). Use clean blending, not dithered transparency: that gives grain.
+- **The edge is light**, nearly white on the side of the light, pale blue on the other side. No dark blue, no brown, no black.
+- **Two lights in every drop:** an upright oval at the upper left, a thin curve at the lower right. Short broken streaks along a stream.
+- **A small shade on the skin** beside and below it, on the side away from the light. It lifts the water off the skin and makes the light edge visible on light skin.
+- **Shape:** a round end with a soft shoulder into a thin neck, never a ball on a stick. The wet way above a drop of sweat fades out upwards and has no edge there.
+- **Tears** first stand along the whole lower lid, leave it at the outer part as a wide funnel, run thin and a little uneven, and end in a hanging drop. Left and right differ in length. With closed eyes they come out from under the lash. Eyes close to tears get the standing water and one short tear.
+- **Sweat** sits at the temple, beside the eye and on the forehead, not under the eye: there it reads as a tear. Raised brows press the forehead together, so drops there are built up to twice as long.
