@@ -74,12 +74,13 @@ if bpy is None:
         J=np.zeros_like(d); Jo=J.copy(); part=np.zeros(d.shape,bool)
         for dx,dy in ((1,0),(0,1),(1,1),(1,-1)):
             for s in (1,-1):
-                a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
+                a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=(pid==1)&(zone<-.5)&(sh(pid,s*dx,s*dy)>1)&(a-d>.0005)      # the ear keeps its outline even where the hair lies close behind it
+                part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
         calm=np.zeros(d.shape,bool)
         for ex,ey,er,lim in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
             Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),Jo,J); calm|=in_&(lim<0)
-        if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.11*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
+        if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.11*u)))>0; J=np.where((pid==1)&n_&(zone>-.5),Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part
         # a surface that turns away steeply jumps from pixel to pixel over a whole strip: only its real edge gets ink, otherwise the strip becomes a black wedge
@@ -137,6 +138,7 @@ if bpy is None:
         JAW="shade"; W=run(jaw,np.ones((n,n),int),cv2.GaussianBlur(s,(0,0),4)); V=run(100+.4*(x>0),one); JAW="line"; ck("jaw=shade leaves only the jaw line out",W[20:-20,20:-20].max()<.05 and V[200:400,250:350].max()>.4,W[20:-20,20:-20].max(),V[200:400,250:350].max())
         st_=lambda h:100+h*(x>0); W=lines(st_(.3),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); V=lines(st_(1.4),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); ck("the gap beside the eyeball gets no line, an outline there does",W[270:330,280:320].max()<.05 and W[100:180,280:320].max()>.4 and V[270:330,280:320].max()>.4,W[270:330,280:320].max(),V[270:330,280:320].max())
         two=np.where(x<0,1,5); W=lines(st_(.6),two,np.zeros((n,n)),u,[(300,300,80,3.)]); V=lines(st_(.6),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,3.)]); ck("a calm place on the skin keeps the outline towards hair and cloth",W[230:370,285:315].max(1).min()>.4 and V[250:350,285:315].max()<.05,W[230:370,285:315].max(1).min(),V[250:350,285:315].max())
+        ear=np.where(x<0,1,305); W=lines(st_(.01),ear,np.where(x<0,-1.,0.),u); V=lines(st_(.01),ear,np.zeros((n,n)),u); ck("the ear keeps its outline where the hair lies close behind it",W[150:450,285:315].max(1).min()>.3,W[150:450,285:315].max(1).min(),V[150:450,285:315].max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:
@@ -197,6 +199,6 @@ else:
         json.dump(info,open(os.path.join(out,"views.json"),"w"))
         if "eyes" in O:                                            # --eyes=|x|,y,z,r: middle of the eye and half the width of its opening
             Q_=[[float(t) for t in e.split(",")] for e in O["eyes"].split(";")]; E_={}
-            for k,s in info.items(): x=math.radians(float(k.split()[-1])); E_[k]=[[w+(sg*q[0]*math.cos(x)+q[1]*math.sin(x))*s*2,H-(q[2]-z/U)*s*2,q[3]*s*2,q[4] if len(q)>4 else 1.1] for q in Q_ for sg in ((1,-1) if q[0] else (1,))]
+            for k,s in info.items(): x=math.radians(float(k.split()[-1])); E_[k]=[[w+(sg*q[0]*math.cos(x)+q[1]*math.sin(x))*s*2,H-(q[2]-z/U)*s*2,q[3]*s*2,q[4] if len(q)>4 else 1.1] for q in Q_ for sg in ((1,-1) if q[0] else (1,)) if len(q)<6 or (sg*math.sin(x)>-.12 if q[5]==1 else abs(math.sin(x))<.35)]      # a sixth number: 1 = only on the side one sees (ears), 2 = only from the front
             json.dump(E_,open(os.path.join(out,"eyes.json"),"w"))
     if A and A[0]=="measure": measure(os.path.abspath(A[1]))

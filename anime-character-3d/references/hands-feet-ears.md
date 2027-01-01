@@ -57,3 +57,16 @@ The parts that show at once whether a figure was understood or copied. Build eac
 - Find up and forwards from the shoe itself (the flat underside, the low end is the toe), scale by length, let the toes point out about 20 degrees, and stand it on the same ground as the old foot.
 - Inside the trouser leg make all layers of the collar narrower by the same factor. Pressing them onto one radius lets the layers flicker through each other.
 - Laces are drawn parts: with depth lines on every loop they turn into a black tangle.
+
+## The lines of an ear
+
+An ear with only an outline and a spot of shade looks unfinished. Few lines, but the right ones, and always on the real folds of the 3D ear (render it large in grey with a grid in head units, read the folds, lay thin round threads on the skin):
+
+1. **Outline** closed all round, about one and a half times as thick as the lines inside. At the lobe it hooks a little into the cheek. It stays visible where hair lies close behind the ear.
+2. **Rim:** starts inside the bowl, runs up, over the top and down the back, and ends thin at two thirds of the height.
+3. **Second thin line** just inside the rim, half as thick, only at the upper back.
+4. **Inner fold** from the front, in an S round the bowl, down to a small U.
+5. **Bump** in front of the canal, which ends in the same U.
+6. **Shade** in the bowl and between rim and second line. The root of the rim stays light. One clean shape from the shadow map, never a patch of single points.
+
+Threads are round, so they have the same width from every side (flat ribbons get fat when the head turns). The bump line is hidden from the exact front, where it clumps with the edge of the cheek. The automatic line tool keeps quiet inside the ear: two calm places on each ear, one against small steps (limit 0.10), one against folds (-1), with a sixth number 1 so that they count only on the side one sees.
