@@ -79,7 +79,7 @@ if bpy is None:
         calm=np.zeros(d.shape,bool)
         for ex,ey,er,lim in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
             Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),0,J); calm|=in_&(lim<0)
-        if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.03*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
+        if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.11*u)))>0; J=np.where((pid==1)&n_,Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
         e=(J>.035)|part
         # a surface that turns away steeply jumps from pixel to pixel over a whole strip: only its real edge gets ink, otherwise the strip becomes a black wedge
@@ -180,7 +180,7 @@ else:
             for m in [m for m in o.modifiers if m.type=="SOLIDIFY" and m.use_flip_normals]: o.modifiers.remove(m)      # outline shells
         M_=sorted((o for o in sc.objects if o.type=="MESH"),key=lambda o:o.name)
         if len(M_)>290: raise SystemExit("Error: more than 290 parts, join some first")
-        for i,o in enumerate(M_): ma=o.data.materials[0] if o.data.materials else None; o.pass_index=1 if head and (o==head or o.name.startswith("Eye")) else 300 if o.name==crown else i+2+(300 if ma and ma.name.startswith(hair) else 0)
+        for i,o in enumerate(M_): ma=o.data.materials[0] if o.data.materials else None; o.pass_index=1 if head and (o==head or o.name.startswith(("Eye","Teeth","Tongue"))) else 300 if o.name==crown else i+2+(300 if ma and ma.name.startswith(hair) else 0)
         if head: zones(head)
         ov=over("Measure"); vl=bpy.context.view_layer; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; sc.view_settings.view_transform="Standard"; cam.data.type="ORTHO"; cam.data.clip_end=500*U; H=int(O.get("height",2120)); info={}
         P=[o.matrix_world@Vector(c) for o in M_ if not o.hide_render for c in o.bound_box]; lo=Vector([min(q[i] for q in P) for i in range(3)]); hi=Vector([max(q[i] for q in P) for i in range(3)]); wide=2*max(abs(q.x*math.cos(math.radians(d))+q.y*math.sin(math.radians(d))) for q in P for d in [float(t) for t in O.get("views","0,-35,-90,180").split(",")])

@@ -75,3 +75,5 @@ The character of a face sits in about ten pixels round the eyes. Lay a grid over
 - **Rows of teeth:** the biting edge runs up towards the gum at the back (from 40 % of the half width, down to a fifth of the height), and every face of the row that looks inwards has the dark colour of the mouth. Otherwise a head that tilts back shows the white inside and a cut-off end like a block.
 - Brows and mouth lines lie on the skin: strong feelings bury them. Put them 1 to 2 % of the head further out.
 - Check all feelings at half and at full strength: 0 crossings of teeth, tongue, eyes and skin. Look at all of them in one sheet, front and turned by about 40 degrees.
+- **No outline inside the mouth.** Teeth and tongue are only colour (the line tool leaves every part named Teeth or Tongue out). An outline there cuts the white row in two, because the gum edge shows below the lip when the head tilts back.
+- A line that exists as an object (jaw line) must not be drawn a second time from the depth: set a calm place on each jaw corner.
