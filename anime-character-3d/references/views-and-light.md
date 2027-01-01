@@ -77,3 +77,11 @@ One skin colour, one shade colour, but the shade has to show the form. Small sha
 Brows, lashes, lid folds, lip lines, jaw line and strokes take the movement of the triangle they lie on, for every shape and with its bone weights. A strip hangs on its root line only: if each point looks for its own triangle, a lash tears apart when the lid closes. Test with smile, laugh, surprise, anger, sadness, shouting and closed eyes, front and turned.
 
 Teeth: search the place that is free in all feelings together, not only with the mouth open. A smile presses the skin onto the lower row.
+
+## Sea, lake and pool behind a figure
+
+- Large water and drops on skin are two different things. Large water is a coloured surface with a net of wandering light lines. On a tear this net turns into noise and hides the skin: drops get the clear water of `mouth-and-feelings.md`.
+- The net: thin bands cut out of a large cell pattern (a narrow peak in a colour ramp), a second one fainter and a little larger. Both drift slowly through the pattern, so the lines change their shape instead of only sliding.
+- Flat look: colour without gloss, light turquoise at the shore, deeper blue towards the horizon. The lines fade out with the distance (here between 7 and 26 m), otherwise they become flicker at the horizon.
+- The shore decides whether it looks like a place: an uneven edge that moves in and out slowly, a thin white line of foam, a strip of dark wet sand before it.
+- Figure and ground need the same scale: pixels for one metre at the distance of the figure, and a camera that goes along with exactly the speed of the walk.
