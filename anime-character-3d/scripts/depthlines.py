@@ -21,6 +21,7 @@ import sys,math,json,os,glob
 import numpy as np
 try: import bpy
 except ImportError: bpy=None
+TONGUE=299      # part number of the tongue
 STYLES=dict(thin=dict(width=.032,hi=1.9,lo=.95,least=.40,step=.09),normal=dict(width=.050,hi=1.9,lo=.95,least=.40,step=.09),few=dict(width=.046,hi=3.4,lo=1.5,least=.75,step=.09)); S=STYLES["thin"]; JAW="line"
 A=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]; O=dict(x[2:].split("=",1) for x in A if x.startswith("--") and "=" in x); INK=np.array([10,12,20.])
 
@@ -69,7 +70,7 @@ if bpy is None:
         return C/255.
     def lines(d,pid,zone,u,eyes=()):
         """d = depth in units (chin to eye line = 2.73), pid = part number (0 nothing, 1 head, 300 crown of the hair, more = hair), zone on the head (0 face, 1 turned away and neck, -1 ear), u = pixels per unit. Returns how much ink lies on every pixel, 0..1"""
-        pid=pid.astype(int).copy(); solid=pid>0; d=np.where(solid,d,130.)
+        pid=pid.astype(int).copy(); solid=pid>0; d=np.where(solid,d,130.); tg=pid==TONGUE; pid[tg]=1
         # 1. jumps: a neighbour lies further back than the straight continuation of this surface
         J=np.zeros_like(d); Jo=J.copy(); part=np.zeros(d.shape,bool)
         for dx,dy in ((1,0),(0,1),(1,1),(1,-1)):
@@ -109,6 +110,11 @@ if bpy is None:
         k=(k/(1+gx**2+gy**2)**1.5).astype(np.float32); ridge=(k>=at(k,1.2))&(k>at(k,-1.2))&far&solid&~quiet&~calm; hi,lo=ridge&(k>S["hi"]),ridge&(k>S["lo"])
         n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(lo.astype(np.uint8),np.ones((2,2),np.uint8)),connectivity=8); keep=np.zeros(n,bool); keep[np.unique(l[hi])]=True; keep[0]=False; keep&=st[:,4]>=.45*u*2; keep&=st[:,2:4].max(1)>=.3*u; e=lo&keep[l]
         W=np.maximum(W,strokes(e,k,u,edge,least=S["least"]))
+        if tg.any():                                           # the tongue: a line only where its own edge lies in front (room, lip, air). Lips and teeth in front of it bring no line
+            e=np.zeros(d.shape,bool)
+            for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)): e|=tg&~sh(tg,dx,dy)&(sh(d,dx,dy)-d>.008)
+            n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(e.astype(np.uint8),np.ones((3,3),np.uint8)),connectivity=8); e&=(st[:,2:4].max(1)>=.10*u)[l]
+            if e.any(): q=cv2.distanceTransform((~e).astype(np.uint8),cv2.DIST_L2,5); W=np.maximum(W,np.clip(cv2.GaussianBlur(S["width"]*.78*u*.5-q,(0,0),max(.012*u,.8))+.5,0,1))
         return W
 
     def unpack(m): c=m[...,1]; pid=np.rint(c/4).astype(int); return (m[...,2]+m[...,0])/16,pid,np.where(pid==1,c-4,0)
@@ -139,6 +145,7 @@ if bpy is None:
         st_=lambda h:100+h*(x>0); W=lines(st_(.3),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); V=lines(st_(1.4),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,1.1)]); ck("the gap beside the eyeball gets no line, an outline there does",W[270:330,280:320].max()<.05 and W[100:180,280:320].max()>.4 and V[270:330,280:320].max()>.4,W[270:330,280:320].max(),V[270:330,280:320].max())
         two=np.where(x<0,1,5); W=lines(st_(.6),two,np.zeros((n,n)),u,[(300,300,80,3.)]); V=lines(st_(.6),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,3.)]); ck("a calm place on the skin keeps the outline towards hair and cloth",W[230:370,285:315].max(1).min()>.4 and V[250:350,285:315].max()<.05,W[230:370,285:315].max(1).min(),V[250:350,285:315].max())
         ear=np.where(x<0,1,305); W=lines(st_(.01),ear,np.where(x<0,-1.,0.),u); V=lines(st_(.01),ear,np.zeros((n,n)),u); ck("the ear keeps its outline where the hair lies close behind it",W[150:450,285:315].max(1).min()>.3,W[150:450,285:315].max(1).min(),V[150:450,285:315].max())
+        tg_=np.where(r<1.5,TONGUE,1); lip=(y>.8); W=lines(np.where(lip,99.8,np.where(r<1.5,100.,100.6)),np.where(lip,1,tg_),np.zeros((n,n)),u); rim=(r>1.46)&(r<1.50); ck("the tongue has an outline against the room of the mouth, none of its own where the lip lies before it",W[rim&(y<.6)].mean()>.3 and W[(r<1.3)&(y<.6)].max()<.05 and W[(np.abs(x)<1.)&(y>.9)&(y<1.4)].max()<.05,W[rim&(y<.6)].mean(),W[(r<1.3)&(y<.6)].max(),W[(np.abs(x)<1.)&(y>.9)&(y<1.4)].max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:
@@ -183,7 +190,7 @@ else:
             for m in [m for m in o.modifiers if m.type=="SOLIDIFY" and m.use_flip_normals]: o.modifiers.remove(m)      # outline shells
         M_=sorted((o for o in sc.objects if o.type=="MESH"),key=lambda o:o.name)
         if len(M_)>290: raise SystemExit("Error: more than 290 parts, join some first")
-        for i,o in enumerate(M_): ma=o.data.materials[0] if o.data.materials else None; o.pass_index=1 if head and (o==head or o.name.startswith(("Eye","Teeth","Tongue"))) else 300 if o.name==crown else i+2+(300 if ma and ma.name.startswith(hair) else 0)
+        for i,o in enumerate(M_): ma=o.data.materials[0] if o.data.materials else None; o.pass_index=1 if head and (o==head or o.name.startswith(("Eye","Teeth"))) else TONGUE if head and o.name.startswith("Tongue") else 300 if o.name==crown else i+2+(300 if ma and ma.name.startswith(hair) else 0)
         if head: zones(head)
         ov=over("Measure"); vl=bpy.context.view_layer; r=sc.render; r.engine="BLENDER_EEVEE"; r.film_transparent=True; sc.view_settings.view_transform="Standard"; cam.data.type="ORTHO"; cam.data.clip_end=500*U; H=int(O.get("height",2120)); info={}
         P=[o.matrix_world@Vector(c) for o in M_ if not o.hide_render for c in o.bound_box]; lo=Vector([min(q[i] for q in P) for i in range(3)]); hi=Vector([max(q[i] for q in P) for i in range(3)]); wide=2*max(abs(q.x*math.cos(math.radians(d))+q.y*math.sin(math.radians(d))) for q in P for d in [float(t) for t in O.get("views","0,-35,-90,180").split(",")])
