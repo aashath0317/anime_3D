@@ -18,6 +18,42 @@ Every expression is kept as a difference in the coordinates of the head and adde
 
 **Wide eyes:** the lid goes up, a drawn lash often stays behind and cuts through the iris. Find the real edge in every picture (looking from the front: where eyeball changes to skin) and lay the lash on it.
 
+**Exact points.** A difference may only be added to the same points it was measured on. Parts that were hidden or cut off change the order: find every point again by its rest position, and stop when one has no partner.
+
+## Things in the hands and on the back
+
+- **Cloth in a hand:** the palm stays outside the cloth (distance = thickness of the cloth + half a finger), the fingers nearly straight (5 to 10 degrees per joint). With more bend the tips sink in and look cut off. Look at one large picture of the hand before rendering the shot.
+- **Load on the back:** the upper body leans forward, both hands hold the straps in front of the chest, so the arms do not swing. Basket and straps are baked with the chest, a little late.
+
+- **A hand round a stick** (broom, pole): three directions decide it. Along the stick; from wrist to fingers, at a right angle to the stick; the palm is the cross product of both. Wrist = point on the stick, minus 1.75 units along the hand, minus 0.6 along the palm (chin to eye 2.73). Fingers 0.8 to 0.9 closed. Both hands hang on the stick, the stick moves, not the other way round.
+
+## Following a far person with the camera
+
+Write down where the person stands in the picture in the reference at the start and at the end (share of the width). The person walks on an arc round the camera with the speed of the steps; the direction of the camera is calculated from that share in every picture. A camera turned by feeling overtakes the person.
+
+## Turning round, stopping, running off
+
+- **Turn on the spot:** never turn the whole figure on sliding feet. First the head (0.35 s), then foot, other foot, first foot again, each lifted, each 70 to 140 degrees; the body turns between them.
+- **Stop:** the phase of the step follows the way, so the steps get slower with the speed. The head goes a little too far and comes back.
+- **Shock:** 0.13 to 0.16 s, head back, shoulders up, eyes wide; then half of it fades in 0.7 s. That one may look like a jump in the measurement.
+- From the side turn the camera 16 degrees to the front, or a wide eye cannot be seen.
+
+## Many cameras, one place
+
+Build a street once and put all cameras of the scene in it. Houses from boxes with one function (posts, bars, paper, two snowy roofs), detail only near the camera. From the picture of the reference: the heads of near and far people give the height of the camera and the horizon. If the distance between two people does not fit both shots, move them for each shot, nobody notices.
+
+Far away (more than 128 units) the measured depth needs 32 bit, or clothes get a pattern of false lines.
+
+## Focus from near to far
+
+Real lens blur in Blender: the focus distance goes from the near thing to the far person in 1.5 to 2 seconds, with a soft start and end. In the middle of the way the lens opens a little more, so one sees the change. The camera turns at the same time.
+
+## Speed
+
+- Outlines: `lines_near` works only where the figures are. The same lines, for a small figure many times faster.
+- Thousands of trees: one mesh for all of a group, and the height of the ground for all places in one call. Asking for every tree alone made 9 seconds into more than 3 minutes.
+- Pictures are made by one program and outlined by three others at the same time. A helper renames a file before it takes it, so nobody takes it twice.
+
 ## Winter wood (`scripts/forest.py`)
 
 `larch`, `bush`, `wood` (scatter with a minimum distance and a free way), `ground` (soft hills, hollows, footprints), `vn` (noise without pattern), `Look` (colour of the mist, where it begins, how deep it is). Flat colours, no light sources, 0.3 seconds a picture. Mist makes the depth: the farther, the closer to one colour.

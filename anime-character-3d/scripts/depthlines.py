@@ -129,10 +129,16 @@ if bpy is None:
         global S,JAW
         S=STYLES[O.get("style","thin")]; JAW=O.get("jaw","line"); h=O.get("back","D4D9DD"); bg=np.array([int(h[i:i+2],16) for i in (4,2,0)],float); info=json.load(open(os.path.join(out,"views.json"))); q_=os.path.join(out,"eyes.json"); eyes=json.load(open(q_)) if os.path.exists(q_) else {}
         def one(k):
-            W=cv2.resize(lines(*unpack(np.load(os.path.join(out,f"measure {k}.npy"))),info[k]*2,eyes.get(k,())),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]; b=cv2.imdecode(np.fromfile(os.path.join(out,f"colour {k}.png"),np.uint8),-1).astype(np.float32); a=b[...,3:]/255; f=b[...,:3]*a*(1-W)+INK*W; al=1-(1-a)*(1-W)
+            W=cv2.resize(lines_near(*unpack(np.load(os.path.join(out,f"measure {k}.npy"))),info[k]*2,eyes.get(k,())),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)[...,None]; b=cv2.imdecode(np.fromfile(os.path.join(out,f"colour {k}.png"),np.uint8),-1).astype(np.float32); a=b[...,3:]/255; f=b[...,:3]*a*(1-W)+INK*W; al=1-(1-a)*(1-W)
             for n,p in (("lines",f+bg*(1-al)),("clear",np.dstack([f/np.maximum(al,1e-3),al*255])),("ink only",np.repeat(255*(1-W),3,2))): cv2.imencode(".png",np.clip(p,0,255).astype(np.uint8))[1].tofile(os.path.join(out,f"{n} {k}.png"))
             print("DRAWN",k)
         with ThreadPoolExecutor(3) as p: list(p.map(one,info))
+    def lines_near(d,pid,zone,u,eyes=()):
+        """the same lines in less time: only the part of the picture where the figures are, with a border"""
+        full=np.zeros(d.shape,np.float32); m=pid>0
+        if m.sum()<=400: return full
+        y=np.where(m.any(1))[0]; x=np.where(m.any(0))[0]; b=int(max(24,.35*u)); y0,y1=max(0,y[0]-b),min(d.shape[0],y[-1]+b+1); x0,x1=max(0,x[0]-b),min(d.shape[1],x[-1]+b+1); q=np.s_[y0:y1,x0:x1]
+        full[q]=lines(d[q],pid[q],zone[q],u,[(a-x0,c-y0,*k) for a,c,*k in eyes]); return full
     def test():
         bad=[]; u=100.; n=600; Y,X=np.mgrid[:n,:n].astype(np.float32); x,y=(X-n/2)/u,(Y-n/2)/u; ck=lambda t,ok,*v:(print("ok  " if ok else "FAIL",t,*[round(float(q),3) for q in v]),None if ok else bad.append(t))
         run=lambda d,p,z=None: lines(d.astype(np.float64),p,np.zeros_like(d) if z is None else z,u); r=np.hypot(x,y); one=np.ones((n,n),int)*5
@@ -152,6 +158,7 @@ if bpy is None:
         two=np.where(x<0,1,5); W=lines(st_(.6),two,np.zeros((n,n)),u,[(300,300,80,3.)]); V=lines(st_(.6),np.ones((n,n),int),np.zeros((n,n)),u,[(300,300,80,3.)]); ck("a calm place on the skin keeps the outline towards hair and cloth",W[230:370,285:315].max(1).min()>.4 and V[250:350,285:315].max()<.05,W[230:370,285:315].max(1).min(),V[250:350,285:315].max())
         ear=np.where(x<0,1,305); W=lines(st_(.01),ear,np.where(x<0,-1.,0.),u); V=lines(st_(.01),ear,np.zeros((n,n)),u); ck("the ear keeps its outline where the hair lies close behind it",W[150:450,285:315].max(1).min()>.3,W[150:450,285:315].max(1).min(),V[150:450,285:315].max())
         tg_=np.where(r<1.5,TONGUE,1); lip=(y>.8); W=lines(np.where(lip,99.8,np.where(r<1.5,100.,100.6)),np.where(lip,1,tg_),np.zeros((n,n)),u); rim=(r>1.46)&(r<1.50); ck("the tongue has an outline against the room of the mouth, none of its own where the lip lies before it",W[rim&(y<.6)].mean()>.3 and W[(r<1.3)&(y<.6)].max()<.05 and W[(np.abs(x)<1.)&(y>.9)&(y<1.4)].max()<.05,W[rim&(y<.6)].mean(),W[(r<1.3)&(y<.6)].max(),W[(np.abs(x)<1.)&(y>.9)&(y<1.4)].max())
+        q_=np.hypot(x+1.2,y-.4); far=np.where(q_<.9,100-np.sqrt(np.maximum(.81-q_*q_,0)),130.); W=lines(far,np.where(q_<.9,5,0),np.zeros((n,n)),u); V=lines_near(far,np.where(q_<.9,5,0),np.zeros((n,n)),u); ck("a small figure in a large picture gets the same lines from the faster way",W.max()>.4 and np.abs(W-V).max()<.05,W.max(),np.abs(W-V).max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:
