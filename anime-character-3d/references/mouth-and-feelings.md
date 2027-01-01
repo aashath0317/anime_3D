@@ -65,3 +65,13 @@ The character of a face sits in about ten pixels round the eyes. Lay a grid over
 - **The light spot in the iris stays whole** below the lash. A lash that cuts it, or a flat brow over a half covered iris, looks sleepy.
 - Small second points at the outer and inner end of the lash give it life.
 - Check front, 35 degrees and side together: the slope of a brow looks steeper on the far side.
+
+## A full set of feelings on a ready head
+
+- **Stronger than real life.** A drawn face shows less than a photo, so shapes at 50 to 80 % look sleepy. Brows, lids and mouth corners go to 110 to 150 % (raise the limit of the shape keys to 2). Check after that that lids and eyeballs do not touch.
+- **Both halves of the face and the head speak.** Wink, doubt, pride and thinking live from one side only. Add a gaze and 3 to 8 degrees of head: down for anger and sadness, back for surprise, to the side for doubt.
+- **Brows first:** inner ends up = sad, afraid; down and together = angry; all up = surprised; one up = doubtful. Anger and fear both have open eyes, only the brows tell them apart.
+- **A smile lifts the corners, not the whole upper lip.** An extra lip raiser opens a dark gap above the teeth.
+- **Rows of teeth:** the biting edge runs up towards the gum at the back (from 40 % of the half width, down to a fifth of the height), and every face of the row that looks inwards has the dark colour of the mouth. Otherwise a head that tilts back shows the white inside and a cut-off end like a block.
+- Brows and mouth lines lie on the skin: strong feelings bury them. Put them 1 to 2 % of the head further out.
+- Check all feelings at half and at full strength: 0 crossings of teeth, tongue, eyes and skin. Look at all of them in one sheet, front and turned by about 40 degrees.
