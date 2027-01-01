@@ -20,6 +20,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 5. **She moves on a skeleton** when she has to walk or pose: `references/walking.md`, `scripts/gait.py`. For acting, a face that opens its mouth, cloth over moving legs, falls and whole film shots: `references/acting.md`, `scripts/motion.py`.
    Two people who carry, hold or lean on each other: `references/two-people.md`.
    A whole scene with several shots, place and weather: `references/scenes.md`, `scripts/forest.py`.
+   Trees, plants, snow, animals, lines of the place, and how far he moves with each step: `references/environment.md`, `scripts/steps.py`, `scripts/plants.py`, `scripts/envpass.py`, `scripts/envlines.py`.
 6. **Cloth gets its own material** as soon as she moves: `scripts/cloth.py`, one fabric for each piece (`references/cloth-movement.md`).
 7. **Check the bare form in grey first** (`scripts/clay.py`): one smooth skin, no step, no fold, no rings. **Then check side by side.** Drawing above, model below, same size and same angle, all four sides, plus the face with at least six feelings, plus the moments of fastest movement. Look at large pictures. Fix, build, look again.
 8. **Let it heal.** `scripts/heal.py` stands at the end of every build: it measures the model against the rules in `faults.json`, repairs what it can, measures again and takes back every repair that does not help. What it leaves, you correct in the build script.
@@ -51,4 +52,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | `scripts/gait.py` | a natural walk without motion files from the joints of the figure, with a check for sliding feet and jumping joints |
 | `scripts/livinghead.py` | a ready base mesh comes to life: neck loops to sew, jaw, teeth close behind the lips, a hollow that never breaks the skin, lids that slide over the eyeball, a sculpt written as lines, the shade of the hair on the skin, clothes grown from the skin; run it in Blender to test it |
 | `scripts/motion.py` | movement for a whole figure with numpy only: soft curves, feet that stand still, legs, cloak and skirt, hair on springs, blink and breath; `python motion.py` tests it |
+| `scripts/steps.py` | distance, phase and footprints from the step of the figure, so no foot slides; `python steps.py` tests it |
+| `scripts/envpass.py`, `scripts/envlines.py` | **the ink of a place**: Blender measures depth, direction, thing and part; lines are drawn only where there is a reason (`references/environment.md`). `-P envpass.py -- test`, `python envlines.py test` |
+| `scripts/plants.py` | long-leaved low plants with snow, bare shoots, snow round trunks, footprints; `-P plants.py -- test` |
 | `scripts/selftest.py` | `blender -b --python-exit-code 1 -P selftest.py` checks cloth, crossings and walk on simple shapes (about 15 s) |
