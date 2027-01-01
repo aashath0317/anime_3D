@@ -55,3 +55,24 @@ One script turns the finished figure into the moving one: hair locks to 34 rings
 ## Order of work
 
 Three pictures of every shot first, on one sheet, corrected until all are right. Then every picture. Learn rhythm, distances and camera from films, never their figures, places or pictures.
+
+## From one feeling to the next
+
+A face that changes everywhere at the same time looks like a mask being exchanged. Each part has its own start and its own speed:
+
+| Part | Starts after | Speed against the brows |
+|---|---|---|
+| gaze (the eye jumps) | 0, it is the first | 0.09 s, always |
+| brows, lids | 0 to 0.02 s | 1 |
+| cheeks, nose | 0.07 s | 1.1 |
+| mouth, jaw | 0.10 to 0.12 s | 1.1 |
+| head | 0.05 s, follows the gaze a little | 1.7 |
+
+- **Length of a change:** fright 0.22 to 0.26 s, ordinary 0.35 s, sad, tired, relieved 0.5 to 0.6 s, a yawn 0.75 s. Brows and mouth go about 5 % too far and come back, lids never (they would cut into the eye).
+- Left and right are never exactly together (0.02 to 0.04 s).
+- **Blinks** (shut in 0.085 s, closed 0.04 s, open in 0.16 s) belong to a change of gaze or feeling. While the lid is down, widened eyes go back.
+- **Nothing stands still:** small jumps of the eye by 1 degree every half second, a slow drift of the head below 1 degree, breath.
+- Laughing: jaw and head shake together about 4 times a second and get weaker. Shouting: the jaw opens and closes in syllables. Sobbing: a short gasp every 1.2 s, a trembling jaw between.
+- The tongue comes after the jaw and is back before the jaw closes.
+- **Running water** is built new for every picture from its way down the cheek: it stops, runs on, the second eye follows later, and at the end it gets thinner and dries. Blush, rings and drops fade or swell. Nothing is only switched on.
+- Rendering: one animation run with the pose set in a handler before each picture (`frame_change_pre`, persistent data) gives the same pictures in half the time of single renders. Two or three Blenders at once; when the memory of the graphics card is full, more of them are slower.
