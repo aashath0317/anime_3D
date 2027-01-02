@@ -70,3 +70,11 @@ An ear with only an outline and a spot of shade looks unfinished. Few lines, but
 6. **Shade** in the bowl and between rim and second line. The root of the rim stays light. One clean shape from the shadow map, never a patch of single points.
 
 Threads are round, so they have the same width from every side (flat ribbons get fat when the head turns). The bump line is hidden from the exact front, where it clumps with the edge of the cheek. The automatic line tool keeps quiet inside the ear: two calm places on each ear, one against small steps (limit 0.10), one against folds (-1), with a sixth number 1 so that they count only on the side one sees.
+
+## A hand that holds something
+
+- **The hand goes on where the forearm points.** Below 30 degrees a wrist looks relaxed, 50 is work, more than 70 no wrist can do. Measure it in every pose (`joints.wrist`, `joints.easy`). A hand set by its own direction alone ends up twisted, and nobody sees it in the numbers of the arm.
+- When the hand has to point somewhere else, **move the elbow and the whole arm**, not the wrist.
+- **Straps of a load:** held in front of the chest like a pole. Elbow low and a little behind, bent by about 120 degrees, forearm forward, thumb on top, palm towards the middle, the strap in the fist, fist about a hand's width in front of the cloth. Hands at the waist that point up are wrong.
+- What a hand holds moves with the hand. Springs for cloth and straps end at the fist (nothing within 1 unit of it, full again after 3.6).
+- Look at both hands large, from four sides, and count finger points inside the clothes. Points of the wrist inside its own cuff are right.

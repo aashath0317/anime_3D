@@ -50,7 +50,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | `scripts/clay.py` | the bare head or body in grey from 7 sides, without colours, lines and hair |
 | `scripts/heal.py` | `check`, `heal`, `learn`, `list`, `forget`: the model checks and repairs itself, new faults become tested rules |
 | `scripts/healtest.py` | breaks a small right model in fifteen ways and tests finding, healing and learning (about 10 s) |
-| `scripts/joints.py` | helper bones share bends and turns, so elbow, knee and wrist are not crushed; finds movement files whose left and right are swapped; `-P joints.py -- test` |
+| `scripts/joints.py` | helper bones share bends and turns, so elbow, knee and wrist are not crushed; a limit for wrists; finds movement files whose left and right are swapped; `-P joints.py -- test` |
 | `scripts/gait.py` | a natural walk without motion files from the joints of the figure, with a check for sliding feet and jumping joints |
 | `scripts/livinghead.py` | a ready base mesh comes to life: neck loops to sew, jaw, teeth close behind the lips, a hollow that never breaks the skin, lids that slide over the eyeball, a sculpt written as lines, the shade of the hair on the skin, clothes grown from the skin; run it in Blender to test it |
 | `scripts/facetime.py` | the face plays a feeling: own keys for every brow, lid, lip and jaw, gaze jumps, blinks, small life; ready movements `turn`, `sigh`, `tired_blink`, `talk`; `check` finds faces that change all at once or stand still; `python facetime.py test` |
