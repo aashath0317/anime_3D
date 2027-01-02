@@ -82,6 +82,21 @@ Measured on a dressed man: trousers at a knee bent by 100 degrees 78 % -> 90 % o
 - Two files are joined in a moment when he stands. The feet keep the place where they stand. Each foot moves over to the new file only while it is in the air.
 - A turn: work in the direction he looks (take the turn of the hips out, pose him, put it back). The knee points where its own foot points.
 
+## Joining two recordings
+
+- The second one starts from the place where the first one **really is at that moment**, not from where it would end. Otherwise the whole body jumps half a centimetre in one picture, and everything that hangs on it trembles.
+- A recording that ends in the middle of a movement runs out softly (`motion.soft_end`).
+- Check hips, chest and head with `motion.jerks`. A shaking strap or hand is often a jump of the body.
+
+## A load with real weight
+
+- **A strap that carries weight cannot wave.** It is pulled tight: straight where it hangs free, on the shortest way where it lies on the body. A strap on springs shakes by more than a centimetre and everybody sees at once that the load weighs nothing.
+- Simulate the load, not the strap (`scripts/load.py`): a solid body in kilograms with gravity (`fall`), held by the straps, leaning on back and hips with friction. Then pull the straps tight between load, shoulder and fist (`tight`). Solve everything in the coordinates of the chest, and smooth the chest before it drives the physics, or the jerks of the picture rate shake the load.
+- **The strap presses.** Flat and wide on the shoulder, round where it hangs free (`band`). All layers below give way together: jacket, shirt, skin (`give_way`). A strap that stands on the shoulder like a handle looks like wire.
+- The straps are fixed near the middle of the load, on the side of the back. Ends on the outer side look cut off.
+- **The body pays for it:** it leans until all the weight stands over the feet (`lean`: 15 kg about 13 degrees), hips a little lower, shoulders pulled down, fists closed tight.
+- Measure: `shake` of every strap against the chest below 2 mm in a walk, pull in the straps near the real weight, load never deeper than 2 to 3 cm in the clothes.
+
 ## A turn with a load
 
-Head first (it leads the hips by about 40 degrees in the middle), chest with the hips, hands stay on the straps. The load is heavy: a slow spring (1.5 swings a second) lets it come about 12 degrees late and swing past by 5. Hem and open front of the jacket hang back more than in a walk. Straps end inside the load, never in front of it. Zip and seams get the offset of the cloth under them plus a hair of height, or they tear in the fast pictures.
+Head first (it leads the hips by about 40 degrees in the middle), chest with the hips, hands stay on the straps. The load is heavy and **goes with the back**: it moves 2 to 3 cm and 3 to 6 degrees against it, no more. No springs for the load or its straps (see below). Hem and open front of the jacket hang back more than in a walk. Straps end inside the load, never in front of it. Zip and seams get the offset of the cloth under them plus a hair of height, or they tear in the fast pictures.

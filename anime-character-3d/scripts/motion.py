@@ -5,7 +5,9 @@ Import it in the character's own script, move the points with the bone matrices,
   Step(J,...)         running or heavy walking: pelvis and both feet, planted feet stand still
   Cloth(G,pin,hold)   cloak, skirt, scarf as a grid of points: keeps its lengths, pulls softly to its designed form, stays out of the limbs
   Locks(k,...)        hair: every lock a weight on a spring, root fixed, tip late
-  blinks, breath      timings of the face"""
+  blinks, breath      timings of the face
+  jerks(P)            sudden jumps of a point that should move softly (hips, chest, head): where two movements are joined, or one ends too abruptly
+  soft_end(t,end)     time that runs softly into the end of a recording instead of stopping dead"""
 import math,sys
 import numpy as np
 A=lambda *a:np.array(a,float); st=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1)); TAU=2*math.pi
@@ -160,6 +162,9 @@ class Locks:
         v=(tips-s.p)/dt; a=np.clip((v-s.pv)/dt,-2600,2600); s.p=tips.copy(); s.pv=v
         for _ in range(6): s.v+=(-a*.55+(np.asarray(wind)-v)*2.-s.d*s.k[:,None]-s.v*s.c)*dt/6; s.d+=s.v*dt/6
         n=np.linalg.norm(s.d,axis=1,keepdims=True); s.d*=np.minimum(1,s.m/np.maximum(n,1e-6)); return s.d
+def jerks(P,least,times=2.5,round_=5):                          # [(picture, size)]: the change of speed is far bigger than in the pictures round it
+    a=np.linalg.norm(np.diff(np.asarray(P,float),2,axis=0),axis=1); return [(i+1,float(x)) for i,x in enumerate(a) if x>least and x>times*np.median(a[max(0,i-round_):i+round_+1])]
+def soft_end(t,end,soft=.13): return end-soft*math.log1p(math.exp(min(60.,(end-t)/soft)))
 def breath(t,rate=1.35,deep=1.): k=.5-.5*math.cos(t*rate*TAU); return dict(jaw=.16+.30*deep*k,lipU=.10+.12*k,lipL=.10,wide=.05)
 def blinks(t,times): return max([0.]+[float(np.interp(t-q,[0,.075,.115,.24],[0,1,1,0])) for q in times])
 def test():
@@ -189,5 +194,6 @@ def test():
     b_="HIERARCHY\nROOT Hips\n{\nOFFSET 0 0 0\nCHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\nJOINT Leg\n{\nOFFSET 0 -40 0\nCHANNELS 3 Zrotation Xrotation Yrotation\nEnd Site\n{\nOFFSET 0 -38 0\n}\n}\n}\nMOTION\nFrames: 2\nFrame Time: 0.04\n0 90 0 0 0 0 0 0 0\n0 90 5 0 0 0 0 90 0\n"; p_,r_,dt_,_=load_bvh(b_); ck("a recorded movement is read right",np.allclose(p_["LegEnd"],[[0,12,0],[0,50,-33]]) and dt_==.04,*p_["LegEnd"][1])
     m=np.arange(200); g_=np.stack([.1*np.sin(m*TAU/40),-.5*m+.8*np.sin(m*TAU/40),.002*m],1); l_,w_=close_loop(g_,40,10,130); ck("a loop cut from a recording has no seam",np.linalg.norm(l_[0]-(l_[-1]+(l_[-1]-l_[-2])))<.2 and abs(w_[1]+1.5)<.01,*w_)
     f_=np.arange(30); on_=f_<18; pi_=np.where(f_<4,.3*(1-f_/4),np.where((f_>12)&(f_<24),-.5*np.sin((f_-12)/12*math.pi),0)); an_=np.stack([0*f_,np.where(on_,-9+1.0*f_+.25*np.sin(f_),9-18*(f_-18)/12.),4+0.*f_],1); he_,ba_=A(0,2,-4),A(0,-4,-4); o_=lock_foot(an_,pi_,on_,(0,-1.,0),he_,ba_); W_=lambda f,v:o_[f]+bvh_rot("X",np.array(-pi_[f]))@v+A(0,-1.*f,0)
+    u_=np.arange(120)/24.; walk_=np.stack([.3*np.sin(u_*TAU),-5*u_,.2*np.sin(2*u_*TAU)],1); cut_=walk_.copy(); cut_[60:]+=A(.15,0,0); stop_=np.stack([0*u_,-5*np.minimum(u_,2.5),0*u_],1); easy_=np.stack([0*u_,A(*[-5*soft_end(x,2.5) for x in u_]),0*u_],1); ck("a jump where two movements are joined is found, a walk has none, a soft end has none",jerks(walk_,.05)==[] and [i for i,_ in jerks(cut_,.05)]==[59,60] and len(jerks(stop_,.05))==1 and jerks(easy_,.05)==[],len(jerks(cut_,.05)))
     ck("the standing foot keeps its place and rolls over heel and ball",max(np.linalg.norm(W_(f,he_)-W_(5,he_)) for f in range(0,5))<1e-6 and max(np.linalg.norm(W_(f,ba_)-W_(5,ba_)) for f in range(5,18))<1e-6 and np.linalg.norm(np.diff(o_,axis=0),axis=1).max()<3.2,np.linalg.norm(np.diff(o_,axis=0),axis=1).max()); q_=calm_swing([-35,-20,-1,-10],-13,15); ck("an arm gets a calm way and keeps its timing",np.allclose([q_.min(),q_.max()],[-13,15]) and list(np.argsort(q_))==[0,1,3,2]); print(len(bad),"faults, motion"); sys.exit(1 if bad else 0)
 if __name__=="__main__": test()

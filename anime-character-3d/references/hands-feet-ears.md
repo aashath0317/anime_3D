@@ -85,5 +85,5 @@ Threads are round, so they have the same width from every side (flat ribbons get
 - Find the bends by measuring, not by feeling: try a few hundred positions of the real skin, keep those where every part touches and nothing goes in. Fingers first, then the thumb on top of them.
 - **Lines of a closed hand:** pressed fingers have no step in depth, so lines from depth miss them and the hand looks like one lump. Number the finger parts (`grip.numbers`, `depthlines.finger_numbers`): a line between all fingers, round every nail, a short stroke at each joint, and between the knuckles on the back of the hand.
 - A strap under pull runs in soft curves. Round it outside the fist, no corner below the hand.
-- What a hand holds moves with the hand. Springs for cloth and straps end at the fist (nothing within 1 unit of it, full again after 3.6).
+- What a hand holds moves with the hand. Springs for cloth end at the fist (nothing within 1 unit of it, full again after 3.6). A strap under load has no springs at all (`load.py`).
 - Look at both hands large, from four sides, and count finger points inside the clothes. Points of the wrist inside its own cuff are right.

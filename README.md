@@ -37,6 +37,7 @@ blender -b --python-exit-code 1 -P anime-character-3d/scripts/kittest.py        
 python anime-character-3d/scripts/depthlines.py test                          test of the automatic lines (needs numpy, opencv-python, scikit-image)
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/livinghead.py   test of jaw, teeth, lids and mouth hollow
 python anime-character-3d/scripts/motion.py                                    test of the movement tools (needs only numpy)
+python anime-character-3d/scripts/load.py test                                test: a load has weight, its straps are tight and never wave (needs numpy, scipy)
 python anime-character-3d/scripts/grip.py test                                test: a strap goes through the fist, not through the skin; every finger has its number
 python anime-character-3d/scripts/facetime.py test                            test: a face never changes all at once, never stands still
 python anime-character-3d/scripts/steps.py                                     test: a standing foot never slides
