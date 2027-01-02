@@ -63,3 +63,25 @@ People see at once whether a walk is real. If the computed walk is not accepted,
 - Weight goes to the standing side: half a unit sideways, 2 to 3 degrees of sway, shoulders turn against the hips.
 - His knee comes up and pushes the hanging foot of the carried person aside. Without it the foot goes through the trousers.
 - One cycle of two steps is enough for all shots when it closes exactly (44 pictures at 24 a second).
+
+## Joints that keep their thickness (`scripts/joints.py`)
+
+Two big bones alone crush the cloth in a bend and wring it in a turn. Helper bones between them share the work. Ready-made figures often have them already (`ShareBone`, `Twist01`, `Twist02`), and they do nothing until the movement drives them: look for them first.
+
+| Joint | Helper |
+|---|---|
+| elbow, knee | one bone that stands half way in the bend |
+| upper arm, thigh | the roll grows from the shoulder or hip outwards: 35 %, 80 % |
+| forearm, shin | the roll of the hand or foot grows towards it: 45 %, 88 % and 30 %, 75 % |
+
+Measured on a dressed man: trousers at a knee bent by 100 degrees 78 % -> 90 % of their thickness, jacket at the elbow 84 % -> 89 %, a wrist turned by 80 degrees 87 % -> 97 %. Helpers that are children of each other add up: give each only its own part.
+
+## Before you use a movement file
+
+- **Left is left.** Some files name the sides the other way round. The figure then walks with crossed legs, and from the side nobody sees it. Compare the two hip joints with the direction he looks (`joints.swapped`) each time a file is loaded, and look at the walk **from the front**.
+- Two files are joined in a moment when he stands. The feet keep the place where they stand. Each foot moves over to the new file only while it is in the air.
+- A turn: work in the direction he looks (take the turn of the hips out, pose him, put it back). The knee points where its own foot points.
+
+## A turn with a load
+
+Head first (it leads the hips by about 40 degrees in the middle), chest with the hips, hands stay on the straps. The load is heavy: a slow spring (1.5 swings a second) lets it come about 12 degrees late and swing past by 5. Hem and open front of the jacket hang back more than in a walk. Straps end inside the load, never in front of it. Zip and seams get the offset of the cloth under them plus a hair of height, or they tear in the fast pictures.

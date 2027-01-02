@@ -12,6 +12,7 @@ A skill for Claude Code: build an own 3D anime character in Blender from drawing
 - clothes in layers, with a check that finds parts going through each other
 - cloth that moves like its fabric: wool coat, knit scarf, light sash, leather, hair
 - a skeleton and a natural walk without motion files: feet that do not slide, a coat that the legs push open
+- joints that keep their thickness with helper bones, and a check for movement files whose left and right are swapped
 - hands, feet and ears built from their real forms, a smooth face checked in grey (`clay.py`), hair with real strands
 - **a building kit** (`kit.py`) for new figures: neck and shoulders as one skin, clothes as layers, collars, drawn folds, hair in big groups, another face from the same head
 - wavy hair with a parting, a cloak with a hood, a tunic with slits, laced leather, pouch and belt
@@ -41,6 +42,7 @@ python anime-character-3d/scripts/steps.py                                     t
 python anime-character-3d/scripts/envlines.py test                             test of the lines of a place (needs numpy, opencv-python, scipy)
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/envpass.py -- test   test of the measured pictures
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/plants.py -- test    test of leaves, shoots and snow
+blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/joints.py -- test     test: bent and turned joints keep their thickness, left stays left
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/anchor.py -- test     test: patterns stay on the cloth when it moves
 blender -b --factory-startup --python-exit-code 1 -P anime-character-3d/scripts/woodpile.py -- test  test of stacked firewood
 blender -b --python-exit-code 1 -P anime-character-3d/scripts/selftest.py        test of the tools, about 15 seconds
