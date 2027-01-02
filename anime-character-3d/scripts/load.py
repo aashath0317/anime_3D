@@ -7,6 +7,7 @@ Everything is worked out in the coordinates of the chest (K = 4x4 matrices of th
   back_depth(surface,more)                how far back the clothes reach, as a grid, for fall
   band(P,N,press,wide,thick)              rings of a strap: round where it hangs free, wide and flat where it presses
   give_way(points,P,N,wide,thick,press,deep)   the cloth goes down under the strap. Use it for every layer (jacket, shirt, skin), the inner ones deeper, or they look out
+  go_with(points,before,after)         seams, zip and collar go down with the cloth they are sewn on, or they float over it
   lean(load_kg,load_back,load_up,body_kg,body_up)   how far the upper body has to lean so that all the weight stands over the feet
   shake(points,K)                         what moves fast against the chest, in units. A strap under load: almost nothing
 Units: U = units of one metre. Needs numpy and scipy.      python load.py test"""
@@ -72,6 +73,7 @@ def band(P,N,press,wide=.41,thick=.41,k=8):
 def give_way(v,P,N,wide,thick,press,deep=0.,soft=.95,fine=181,only=None):
     """only = True for the points that may move: the body of the jacket. A sleeve that swings past the strap must stay free, or its points jump"""
     v=np.array(v,float); D=np.linspace(0,len(P)-1,fine); ip=lambda A:np.stack([np.interp(D,np.arange(len(A)),A[:,j]) for j in range(3)],1); _,N,T=frames(P,N); P4,n4,t4=ip(P),ip(N),ip(T); w4,h4,c4=(np.interp(D,np.arange(len(P)),np.broadcast_to(x,(len(P),))) for x in(wide,thick,press)); dd,ix=KD(P4).query(v,distance_upper_bound=2.); ok=np.where(np.isfinite(dd))[0]; j=ix[ok]; e=v[ok]-P4[j]; la=np.abs((e*t4[j]).sum(1)); he=(e*n4[j]).sum(1); lim=-h4[j]*.97+(h4[j]+.30)*ss(.72*w4[j],w4[j]+soft,la)-deep; q=(la<w4[j]+soft)&(he>lim)&(he<1.1)&(c4[j]>.02)&(np.asarray(only)[ok] if only is not None else True); v[ok[q]]+=n4[j[q]]*((lim[q]-he[q])*ss(0,.25,c4[j[q]]))[:,None]; return v
+def go_with(points,before,after,k=4): d,i=KD(before).query(points,k=k); g=1/np.maximum(d,.02); g/=g.sum(1,keepdims=True); return np.asarray(points,float)+((np.asarray(after,float)-before)[i]*g[...,None]).sum(1)
 if __name__=="__main__" and "test" in sys.argv:
     # a small body: an upright tube with a round top; its coordinates are those of the chest
     a=np.linspace(0,2*np.pi,64,endpoint=False); rows=[(1.,z) for z in np.linspace(-20,-3,40)]+[(math.cos(t),-3+2.6*math.sin(t)) for t in np.linspace(.08,1.5,16)]; V=np.array([(4.2*r*math.cos(x),2.7*r*math.sin(x),z) for r,z in rows for x in a]); F=np.array([t for i in range(len(rows)-1) for j in range(64) for t in((i*64+j,i*64+(j+1)%64,(i+1)*64+(j+1)%64),(i*64+j,(i+1)*64+(j+1)%64,(i+1)*64+j))]); S=Surface(V,F); assert len(S.P)>3000
@@ -89,5 +91,6 @@ if __name__=="__main__" and "test" in sys.argv:
     # flat where it presses, the cloth goes down under it, the layer below too
     n=S.far(ways[0])[1]; h=S.far(ways[0])[0]; press=ss(.75,.30,h); ring,w_,h_=band(ways[0],n,press); R_=ring.reshape(-1,8,3); flat=np.linalg.norm(R_[:,2]-R_[:,6],axis=1)/np.linalg.norm(R_[:,0]-R_[:,4],axis=1); assert flat[press>.95].max()<.45 and flat[press<.02].min()>.95; V2=give_way(V,ways[0],n,w_,h_,press); V3=give_way(V*(.985,.985,1),ways[0],n,w_,h_,press,deep=.1); dd,ix=KD(ways[0][press>.95]).query(V2); _,nn,tt=frames(ways[0],n); q=np.where(press>.95)[0][ix]; e=V2-ways[0][q]; under=(np.abs((e*tt[q]).sum(1))<.3)&(dd<.5); assert under.sum()>10 and (e[under]*nn[q[under]]).sum(1).max()<-.1,(under.sum(),)
     keep=give_way(V,ways[0],n,w_,h_,press,only=np.zeros(len(V),bool)); assert np.abs(keep-V).max()==0
+    sew=V[::7]*1.004; gone=go_with(sew,V,V2); down=np.linalg.norm(V2-V,axis=1)[::7]; off_=np.abs(np.linalg.norm(gone-sew,axis=1)-down); assert off_.mean()<.02 and off_.max()<.30 and down.max()>.05,(off_.mean(),off_.max(),down.max())      # a seam moves as far as its cloth
     assert 9<lean(15,.32,.35)<16 and lean(0,.3,.3)==0
     print("OK load: shoulders carry",round(float(usual)),"N, load moves",round(float(np.ptp(place,axis=0).max()*100/U),1),"cm and",round(float(np.abs(turn).max()),1),"degrees while he turns round; a strap on springs shakes",round(worse*100/U,1),"cm, a tight one 0")

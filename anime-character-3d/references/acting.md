@@ -78,3 +78,9 @@ A face that changes everywhere at the same time looks like a mask being exchange
 - The tongue comes after the jaw and is back before the jaw closes.
 - **Running water** is built new for every picture from its way down the cheek: it stops, runs on, the second eye follows later, and at the end it gets thinner and dries. Blush, rings and drops fade or swell. Nothing is only switched on.
 - Rendering: one animation run with the pose set in a handler before each picture (`frame_change_pre`, persistent data) gives the same pictures in half the time of single renders. Two or three Blenders at once; when the memory of the graphics card is full, more of them are slower.
+
+## The same body in near and far shots
+
+- Small living movements (sway, breathing) belong to the size of the shot. What keeps a whole figure alive throws a mouth across a quarter of a very close picture: take it down to a quarter there.
+- A new posture (more lean) moves the head. Move the whole figure so that the head, or in a close shot the mouth, stays where it was in the picture. Breath, snow and light that belong to the mouth follow the mouth.
+- When the feet are seen, the ground goes exactly as fast as the body really walks, the camera evenly, and the footprints stand where the shoes come down.

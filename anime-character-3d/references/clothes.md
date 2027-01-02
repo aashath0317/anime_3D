@@ -143,3 +143,9 @@ Ready-made shoes save real work, ready-made clothes rarely fit. A pair is often 
 ## Neckline of a shirt
 
 The knitted band of a T-shirt is about 2 cm high and lies round the base of the neck, with skin above it. A higher band stands at the throat like a plate. Measure it against the neck in centimetres, not by eye.
+
+## When something presses the jacket in
+
+- Everything that is sewn on goes down with the cloth: seams, zip, pocket lines, lower edge of the collar (`load.go_with`). Otherwise the zip floats in front of the shirt, and in a close side view you look past it.
+- A zip lies at most .05 units above its cloth. What looks right from the front stands visibly off from the side.
+- The shirt always stays under the jacket. Check it again after every step that moves the jacket, last of all.
