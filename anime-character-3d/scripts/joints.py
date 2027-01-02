@@ -4,6 +4,9 @@ Helper bones stand between the big bones. They share what a joint does: half of 
   swapped(left,right,ahead,up)   True when the "left" hip of a movement file lies on the right of the figure: then left and right must change their names, or the figure walks with crossed legs
   wrist(fore,hand,palm)          how far a wrist is bent: (all, towards the palm +, towards the thumb +) in degrees
   easy(fore,hand,most=30)        the same direction of the hand, but never further from the forearm than `most`
+  foot_yaw(q)                    where a foot points, from its sideways axis: stays right when the foot stands upright at the push-off. The way from heel to toe tips over there by 180 degrees
+  knee(hip,knee,ankle,ahead)     how far a knee is bent, in degrees. Below 0 it bends the wrong way
+  leg_faults(rows)               rows = [(hip,knee,ankle,ahead)] of one leg, picture by picture: knees bent the wrong way, legs that snap, a knee that looks sideways, a person who never stretches the legs
 blender -b --factory-startup --python-exit-code 1 -P joints.py -- test"""
 import sys,math
 from mathutils import Quaternion as Q,Vector as V
@@ -37,6 +40,18 @@ def wrist(fore,hand,palm,left=True):
     f=V(fore).normalized(); h=V(hand).normalized(); p=V(palm); p=(p-f*p.dot(f)).normalized(); t=p.cross(f) if left else f.cross(p); a=math.degrees(f.angle(h)); s=h-f*h.dot(f); return (a,a*s.normalized().dot(p),a*s.normalized().dot(t)) if s.length>1e-6 else (a,0.,0.)
 def easy(fore,hand,most=30.):
     f=V(fore).normalized(); h=V(hand).normalized(); a=math.degrees(f.angle(h)); return h if a<=most else (Q(f.cross(h).normalized() if f.cross(h).length>1e-6 else f.orthogonal().normalized(),math.radians(most))@f).normalized()
+def foot_yaw(q,side=(1,0,0)): x=q@V(side); return math.atan2(x.y,x.x)
+def knee(hip,knee_,ankle,ahead):
+    h,k,a,f=V(hip),V(knee_),V(ankle),V(ahead).normalized(); t,s=k-h,a-k; n=V((0,0,1)).cross(f); u,w=t-n*t.dot(n),s-n*s.dot(n); ang=lambda v:math.atan2(v.dot(f),-v.z); return math.degrees((ang(u)-ang(w)+math.pi)%(2*math.pi)-math.pi)
+def leg_faults(rows,snap=28.,squat=24.,out=35.):
+    b=[knee(*r) for r in rows]; o=[]
+    for i,(h,k,a,f) in enumerate(rows):
+        if b[i]<-1: o.append((i,"bends the wrong way",round(b[i],1)))
+        h,k,a,f=V(h),V(k),V(a),V(f).normalized(); d=(a-h).normalized(); m=(k-h)-d*(k-h).dot(d)      # where the knee looks, seen from above
+        if m.length>.06*(a-h).length and m.normalized().dot(f)<math.cos(math.radians(out)): o.append((i,"knee looks sideways",round(math.degrees(m.angle(f)),0)))
+        if i and abs(b[i]-b[i-1])>snap: o.append((i,"snaps",round(b[i]-b[i-1],1)))
+    if len(b)>8 and min(b)>squat: o.append((-1,"never stretches, walks in a squat",round(min(b),1)))
+    return o
 def swapped(left,right,ahead,up=(0,0,1)): return (V(left)-V(right)).dot(V(up).cross(V(ahead)))<0      # up x ahead = the own left of the figure
 if __name__=="__main__" and "test" in sys.argv:
     import numpy as np
@@ -52,5 +67,11 @@ if __name__=="__main__" and "test" in sys.argv:
     b=Q((0,0,1),math.radians(-90)); G={n:Q() for n in J}; G["L_Forearm"]=b; G["L_Hand"]=b@Q((1,0,0),math.radians(80)); k=Q((1,0,0),math.radians(100)); G["L_Calf"]=k; G["L_Foot"]=k; X=dict(J); X["L_Hand"]=X["L_Forearm"]+b@V((3,0,0)); X["L_Foot"]=X["L_Calf"]+k@V((0,0,-4)); D={n:G[n] for n in("L_Forearm","L_Hand","L_Calf","L_Foot")}; o=helpers(D,G,X,J); deg=lambda q,r:math.degrees(q.rotation_difference(r).angle)
     assert abs(deg(Q(),o["L_ElbowShareBone"])-45)<1 and abs(deg(Q(),o["L_KneeShareBone"])-50)<1; r1,r2=deg(b,o["L_ForearmTwist01"]),deg(b,o["L_ForearmTwist02"]); assert abs(r1-36)<2 and abs(r2-70.4)<2,(r1,r2); assert o["L_Hand"]==D["L_Hand"]
     w=wrist((0,-1,0),(0,-.05,1),(-1,0,0)); assert 85<w[0]<90,w; e=easy((0,-1,0),(0,-.05,1)); w=wrist((0,-1,0),e,(-1,0,0)); assert abs(w[0]-30)<.1 and e.z>.45 and abs(w[1])<1 and w[2]>25,(w,e); assert easy((0,-1,0),(0,-1,.2)).z>.19 and abs(wrist((0,-1,0),(-1,-1,0),(-1,0,0))[1]-45)<.1
+    # a step as it should be, and the same with the faults
+    def step(u,flip=False,low=0.):                             # u 0..1: foot goes back on the ground, then swings forward
+        y=-3+6*u/.6 if u<.6 else 3-6*(u-.6)/.4; z=0 if u<.6 else 1.3*math.sin((u-.6)/.4*math.pi); h=V((0,0,9.65-.25*abs(y/3)-low)); a=V((0,y,z)); d=a-h; l=min(d.length,9.99); q=math.sqrt(max(0,25-(l/2)**2)); n=V((1,0,0)).cross(d).normalized(); n=n if n.y<0 else -n; return h,h+d*.5+n*(q if not flip else -q),a,V((0,-1,0))
+    good=[step(i/24) for i in range(24)]; assert leg_faults(good)==[],leg_faults(good); bad=[step(i/24,flip=i==16) for i in range(24)]; w_={x[1] for x in leg_faults(bad)}; assert {"bends the wrong way","snaps","knee looks sideways"}<=w_ and {x[0] for x in leg_faults(bad)}<={16,17},leg_faults(bad); assert leg_faults([step(i/24,low=1.1) for i in range(24)])[-1][1].startswith("never")
+    for pitch in(0,40,85,100): q_=Q((0,0,1),math.radians(20))@Q((1,0,0),math.radians(pitch)); assert abs(math.degrees(foot_yaw(q_))-20)<1e-3
+    t_=Q((0,0,1),math.radians(20))@Q((1,0,0),math.radians(100))@V((0,-1,0)); assert abs((math.degrees(math.atan2(t_.x,-t_.y))-20+180)%360-180)>170      # heel to toe: turned round
     assert not swapped((1,0,9),(-1,0,9),(0,-1,0)) and swapped((-1,0,9),(1,0,9),(0,-1,0)) and not swapped((1,9,0),(-1,9,0),(0,0,1),(0,1,0))
     print("OK joints: bend keeps",round(100*t1),"% instead of",round(100*t0),"%, wrist",round(100*e1),"% instead of",round(100*e0),"%")

@@ -82,6 +82,12 @@ Measured on a dressed man: trousers at a knee bent by 100 degrees 78 % -> 90 % o
 - Two files are joined in a moment when he stands. The feet keep the place where they stand. Each foot moves over to the new file only while it is in the air.
 - A turn: work in the direction he looks (take the turn of the hips out, pose him, put it back). The knee points where its own foot points.
 
+## Legs: what goes wrong, and the check
+
+- **The direction of a foot comes from its sideways axis, never from heel to toe.** At the push-off the foot stands upright, the way from heel to toe tips over, foot and knee turn round by 180 degrees and the back leg becomes a bow. It lasts one or two pictures in every step, and people see it at once (`joints.foot_yaw`).
+- **Nobody walks in a squat.** Knees: 5 to 14 degrees at the heel strike and when standing, 15 to 28 in the middle of the step (more with a load), 60 to 75 in the swing. When all are above 24, the hips are too low: give them the height at which the standing leg is nearly straight, and lower them only where a wide step needs it.
+- Run `joints.leg_faults` on both legs over all pictures before the first render, and look at the legs of every second picture side by side, without jacket and wood round them.
+
 ## Joining two recordings
 
 - The second one starts from the place where the first one **really is at that moment**, not from where it would end. Otherwise the whole body jumps half a centimetre in one picture, and everything that hangs on it trembles.
