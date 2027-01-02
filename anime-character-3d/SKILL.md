@@ -43,6 +43,7 @@ Work in clay order, big before small: **skull and body -> sockets and eyeballs -
 | Script | What it does |
 |---|---|
 | `scripts/kit.py` | **start here for a new figure**: two-tone colours, ink, body sections, tubes, one cloth over joints, neck and shoulders, clothes as layers, collars, drawn folds, hair in big groups, another face form. `kittest.py` tests it in seconds |
+| `scripts/grip.py` | a hand that holds something: does it go through the skin, is the fist really closed, the free way for a strap, the numbers of finger parts for the lines; `python grip.py test` |
 | `scripts/depthlines.py` | **the ink of a finished figure**: measures the depth in the render and draws outlines, folds, jaw and ear lines by itself (`references/depth-lines.md`). `python depthlines.py test` checks its rules (needs opencv-python, scikit-image) |
 | `scripts/collide.py` | `blender -b her.blend -P collide.py -- [--skip=Eye,Teeth] [--ok=A+B,...]` lists parts that go through each other and where |
 | `scripts/cloth.py` | cloth that keeps its designed shape at rest: fabrics, wind, body collision, sewn seams, hair chains. Import it in the character's own script |

@@ -6,6 +6,8 @@ The face is drawn, not measured: eyes, brows, mouth and nostrils stay drawn part
 2) python depthlines.py draw OUT [--style=thin|normal|few] [--back=D4D9DD] [--jaw=line|shade]                      needs: pip install numpy opencv-python scikit-image
 3) python depthlines.py test                                                                    checks the rules on simple shapes
 
+Hands: number the fingers once with `finger_numbers(skin,code)` (codes from grip.numbers), then fingers that press on each other, nails, joints and knuckles get their lines in every pose.
+
 options of measure:  --views=0,-35,-90,180   --frame=whole|head   --height=2120 (pixels)   --head=Head
   --headframe=7.6,1.7   height of the head picture and the height of its middle, in units
   --unit=1       size of one unit in the scene; the distance from chin to eye line is 2.73 units, chin at the origin, face looks along -Y
@@ -22,9 +24,18 @@ import numpy as np
 try: import bpy
 except ImportError: bpy=None
 TONGUE=299      # part number of the tongue
+HAND0,HAND1=100,200      # part numbers of fingers: 100 + 25*hand + 5*finger + part (0, 1, 2 from palm to tip, 3 nail, 4 back of the hand behind the knuckle). Fingers that press on each other have no step in depth, so only their numbers tell them apart
 STYLES=dict(thin=dict(width=.032,hi=1.9,lo=.95,least=.40,step=.09),normal=dict(width=.050,hi=1.9,lo=.95,least=.40,step=.09),few=dict(width=.046,hi=3.4,lo=1.5,least=.75,step=.09)); S=STYLES["thin"]; JAW="line"
 A=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]; O=dict(x[2:].split("=",1) for x in A if x.startswith("--") and "=" in x); INK=np.array([10,12,20.])
 
+def finger_numbers(o,code):
+    """writes the part numbers of fingers and nails (one per face, 0 = not a finger) into the skin of the figure. The measured picture then knows every finger. `o` must have part number 1"""
+    me=o.data; n=len(me.loops); z=np.zeros(len(me.vertices),np.float32); a=me.attributes.get("zone")
+    if a and a.domain=="POINT": a.data.foreach_get("value",z)
+    elif a: raise ValueError("fingers are numbered already")
+    vi=np.empty(n,np.int32); me.loops.foreach_get("vertex_index",vi); L=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("loop_total",L); c=np.repeat(np.asarray(code),L); q=np.where(c>0,4.*(c-1)+1,z[vi]).astype(np.float32)
+    if a: me.attributes.remove(a)
+    me.attributes.new("zone","FLOAT","CORNER").data.foreach_set("value",q); me.update(); return int((np.asarray(code)>0).sum())
 if bpy is None:
     import cv2
     from skimage.morphology import skeletonize
@@ -74,22 +85,34 @@ if bpy is None:
             t=np.linspace(0,1,len(l)); f=(np.clip(t/.38,0,1) if free[0] else 1.)*(np.clip((1-t)/.38,0,1) if free[1] else 1.); rad=np.maximum(W0*.5*(f*np.ones(len(l)))**.75,.35)
             for (x,y),q in zip(l,rad): cv2.circle(C,(int(round(x*16)),int(round(y*16))),max(1,int(round(q*16))),255,-1,cv2.LINE_AA,4)
         return C/255.
+    def kin(a,b):
+        """parts of one finger, and a finger and the palm it grows out of, belong together: their border is no line. Two fingers, a tip on the palm and a nail on its finger do not"""
+        ha,hb=(a>=HAND0)&(a<HAND1),(b>=HAND0)&(b<HAND1); ka,kb=(a-HAND0)%5,(b-HAND0)%5; same=ha&hb&((a-HAND0)//5==(b-HAND0)//5)&(ka!=3)&(kb!=3); return same|(ha&(ka%4==0)&(b==1))|(hb&(kb%4==0)&(a==1))|(ha&hb&(ka%4==0)&(kb%4==0)&((ka==4)|(kb==4)))
+    def middle(e,part=.5):
+        """only the middle of every short line: a fold at a joint is a stroke, not a ring"""
+        n,l=cv2.connectedComponents(cv2.dilate(e.astype(np.uint8),np.ones((3,3),np.uint8)),connectivity=8); o=np.zeros_like(e); l=l*e
+        for i in range(1,n):
+            y,x=np.where(l==i)
+            if len(y)<6: continue
+            P=np.stack([x,y],1).astype(float); P-=P.mean(0); t=P@np.linalg.svd(P,full_matrices=False)[2][0]; a,b=np.percentile(t,(0,100)); k=np.abs(t-(a+b)/2)<(b-a)*part/2; o[y[k],x[k]]=True
+        return o
     def lines(d,pid,zone,u,eyes=()):
         """d = depth in units (chin to eye line = 2.73), pid = part number (0 nothing, 1 head, 300 crown of the hair, more = hair), zone on the head (0 face, 1 turned away and neck, -1 ear), u = pixels per unit. Returns how much ink lies on every pixel, 0..1"""
         pid=pid.astype(int).copy(); solid=pid>0; d=np.where(solid,d,130.); tg=pid==TONGUE; pid[tg]=1
         # 1. jumps: a neighbour lies further back than the straight continuation of this surface
-        J=np.zeros_like(d); Jo=J.copy(); part=np.zeros(d.shape,bool)
+        J=np.zeros_like(d); Jo=J.copy(); part=np.zeros(d.shape,bool); fingers=(pid>=HAND0)&(pid<HAND1); touch=part.copy(); joint=part.copy(); valley=part.copy()
         for dx,dy in ((1,0),(0,1),(1,1),(1,-1)):
             for s in (1,-1):
-                a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&(sh(pid,s*dx,s*dy)!=pid),j,0)); part|=(pid==1)&(zone<-.5)&(sh(pid,s*dx,s*dy)>1)&(a-d>.0005)      # the ear keeps its outline even where the hair lies close behind it
-                part|=solid&(sh(pid,s*dx,s*dy)!=pid)&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
+                q_=sh(pid,s*dx,s*dy); own=kin(pid,q_)|(pid==q_); near_=fingers&(q_>=HAND0)&(q_<pid)&own&(np.abs(sh(d,s*dx,s*dy)-d)<.06); one_=(pid-HAND0)//5==(q_-HAND0)//5; joint|=near_&one_&((pid-HAND0)%5<3)&((q_-HAND0)%5<3); valley|=near_&~one_&((pid-HAND0)%5==4)&((q_-HAND0)%5==4); touch|=fingers&((q_>=HAND0)&(q_<HAND1)|(q_==1))&~own&(q_<pid)&(np.abs(sh(d,s*dx,s*dy)-d)<.6)
+                a=sh(d,s*dx,s*dy); b=sh(d,-s*dx,-s*dy); slope=np.clip(d-b,-1.2/u*4,1.2/u*4); j=a-d-np.maximum(slope,0)*1.5; j=np.where((pid==300)&(sh(pid,s*dx,s*dy)>300),0,j); J=np.maximum(J,np.where(solid,j,0)); Jo=np.maximum(Jo,np.where(solid&~own,j,0)); part|=(pid==1)&(zone<-.5)&(sh(pid,s*dx,s*dy)>1)&(a-d>.0005)      # the ear keeps its outline even where the hair lies close behind it
+                part|=solid&~own&(a-d>-.02)&(sh(pid,s*dx,s*dy)<pid)&((j>.012)|(pid<300)|(sh(pid,s*dx,s*dy)<300))
         quiet=(pid==1)&(zone>-.5); J=np.where(quiet&(J<.12)&(zone<.12),0,J); under=cv2.distanceTransform((~((pid==1)&(zone<.5))).astype(np.uint8),cv2.DIST_L2,5)>.035*u; J=np.where((pid==1)&(zone>.9)&under,Jo,J)      # the face is drawn, not measured: only its big edges get a line
         calm=np.zeros(d.shape,bool)
         for ex,ey,er,lim in eyes:                                      # inside the eye opening the small gap between lid and eyeball is no edge; a real outline (far deeper) stays
             Y_,X_=np.ogrid[:d.shape[0],:d.shape[1]]; in_=(X_-ex)**2+(Y_-ey)**2<er*er; J=np.where(in_&(pid==1)&(J<lim),Jo,J); calm|=in_&(lim<0)
         if JAW=="shade": n_=cv2.dilate(((pid==1)&(zone>.5)).astype(np.uint8),np.ones((3,3),np.uint8),iterations=max(1,int(.11*u)))>0; J=np.where((pid==1)&n_&(zone>-.5),Jo,J)      # chin and neck are told apart by shade alone
         W=np.zeros_like(d)
-        e=(J>.035)|part
+        part|=touch; e=(J>.035)|part
         # a surface that turns away steeply jumps from pixel to pixel over a whole strip: only its real edge gets ink, otherwise the strip becomes a black wedge
         el=lambda r_:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r_+1,2*r_+1)); wide=cv2.dilate(cv2.morphologyEx(e.astype(np.uint8),cv2.MORPH_OPEN,el(2)),el(1))>0
         if wide.any():
@@ -100,7 +123,8 @@ if bpy is None:
         for p_ in np.unique(pid[e]):
             if p_<300: continue
             o_=pid==p_; ys=np.where(o_.any(1))[0]; xs=np.where(o_.any(0))[0]; c_=np.s_[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]; m_=int(.10*u); t_=cv2.dilate(np.where(o_[c_],q[c_],0).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*m_+1,2*m_+1))); thin[c_]=np.where(o_[c_],np.clip(t_/(.085*u),.28,1),thin[c_])
-        val[lab[e]]=np.interp(J[e],(.035,.07,.14,.30),(.45,.62,.80,1.))*thin[e]; w=cv2.GaussianBlur(val[lab],(0,0),.06*u); f=cv2.GaussianBlur(S["width"]*w*u*.5-q,(0,0),max(.012*u,.8)); W=np.clip(f+.5,0,1)          # one width that changes softly, and no staircase
+        soft=np.interp(J,(.035,.07,.14,.30),(.45,.62,.80,1.)); few_=min(1.15,2.1/(S["width"]*u)); soft=np.where(touch,np.maximum(soft,np.where((pid-HAND0)%5==3,max(.62,.72*few_),max(.86,few_))),soft);      # in a small picture a line between fingers may not get thinner than a pixel, or it breaks into dashes
+        val[lab[e]]=soft[e]*thin[e]; w=cv2.GaussianBlur(val[lab],(0,0),.06*u); f=cv2.GaussianBlur(S["width"]*w*u*.5-q,(0,0),max(.012*u,.8)); W=np.clip(f+.5,0,1)          # one width that changes softly, and no staircase
         # jaw: the border where the skin turns under, with the neck lying behind it. How far behind is measured below the line; no depth, no line
         un=(pid==1)&(zone>.5)&(JAW!="shade"); up=(pid==1)&~un&(zone>-.5); e=un&(sh(up,1,0)|sh(up,-1,0)|sh(up,0,1)|sh(up,0,-1)); step=np.zeros_like(d); Y,X=np.mgrid[:d.shape[0],:d.shape[1]].astype(np.float32); at=lambda f,px,py:cv2.remap(f.astype(np.float32),X+px.astype(np.float32),Y+py.astype(np.float32),cv2.INTER_LINEAR)
         z_=cv2.GaussianBlur(np.where(pid==1,np.clip(zone,0,1),.5).astype(np.float32),(0,0),.05*u); gx=cv2.Sobel(z_,cv2.CV_32F,1,0); gy=cv2.Sobel(z_,cv2.CV_32F,0,1); l_=np.hypot(gx,gy)+1e-9; gx/=l_; gy/=l_; skin=(pid==1).astype(np.float32); d0=(d-100).astype(np.float32)
@@ -116,6 +140,11 @@ if bpy is None:
         k=(k/(1+gx**2+gy**2)**1.5).astype(np.float32); ridge=(k>=at(k,1.2))&(k>at(k,-1.2))&far&solid&~quiet&~calm; hi,lo=ridge&(k>S["hi"]),ridge&(k>S["lo"])
         n,l,st,_=cv2.connectedComponentsWithStats(cv2.dilate(lo.astype(np.uint8),np.ones((2,2),np.uint8)),connectivity=8); keep=np.zeros(n,bool); keep[np.unique(l[hi])]=True; keep[0]=False; keep&=st[:,4]>=.45*u*2; keep&=st[:,2:4].max(1)>=.3*u; hl=np.zeros(n,bool); hl[np.unique(l[lo&(pid>=300)])]=True; keep&=~hl|(st[:,2:4].max(1)>=S.get("hair",.9)*u); e=lo&keep[l]      # in the hair only long strokes: short dashes look scratched
         W=np.maximum(W,strokes(e,k,u,edge,least=S["least"]))
+        if (joint|valley).any() and u>70:                               # a short stroke over every joint, only when the hand is large in the picture
+            e=joint&(cv2.distanceTransform((~edge).astype(np.uint8),cv2.DIST_L2,5)>.02*u); e=middle(e,.55)
+            if e.any(): W=np.maximum(W,strokes(e,np.full(d.shape,1.8),u,np.zeros_like(edge),gap=.03,least=.07))
+            e=valley&(cv2.distanceTransform((~edge).astype(np.uint8),cv2.DIST_L2,5)>.02*u)      # between the knuckles the lines of the fingers run out on the back of the hand
+            if e.any(): W=np.maximum(W,strokes(e,np.full(d.shape,2.1),u,edge,gap=.05,least=.25))
         if tg.any():                                           # the tongue: a line only where its own edge lies in front (room, lip, air). Lips and teeth in front of it bring no line
             e=np.zeros(d.shape,bool)
             for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)): e|=tg&~sh(tg,dx,dy)&(sh(d,dx,dy)-d>.008)
@@ -159,6 +188,12 @@ if bpy is None:
         ear=np.where(x<0,1,305); W=lines(st_(.01),ear,np.where(x<0,-1.,0.),u); V=lines(st_(.01),ear,np.zeros((n,n)),u); ck("the ear keeps its outline where the hair lies close behind it",W[150:450,285:315].max(1).min()>.3,W[150:450,285:315].max(1).min(),V[150:450,285:315].max())
         tg_=np.where(r<1.5,TONGUE,1); lip=(y>.8); W=lines(np.where(lip,99.8,np.where(r<1.5,100.,100.6)),np.where(lip,1,tg_),np.zeros((n,n)),u); rim=(r>1.46)&(r<1.50); ck("the tongue has an outline against the room of the mouth, none of its own where the lip lies before it",W[rim&(y<.6)].mean()>.3 and W[(r<1.3)&(y<.6)].max()<.05 and W[(np.abs(x)<1.)&(y>.9)&(y<1.4)].max()<.05,W[rim&(y<.6)].mean(),W[(r<1.3)&(y<.6)].max(),W[(np.abs(x)<1.)&(y>.9)&(y<1.4)].max())
         q_=np.hypot(x+1.2,y-.4); far=np.where(q_<.9,100-np.sqrt(np.maximum(.81-q_*q_,0)),130.); W=lines(far,np.where(q_<.9,5,0),np.zeros((n,n)),u); V=lines_near(far,np.where(q_<.9,5,0),np.zeros((n,n)),u); ck("a small figure in a large picture gets the same lines from the faster way",W.max()>.4 and np.abs(W-V).max()<.05,W.max(),np.abs(W-V).max())
+        # fingers that press on each other: one flat piece of depth, only the numbers differ. 105 106 107 = parts of finger one, 108 its nail, 110 111 = finger two, 1 = palm, 109 and 114 the back of the hand behind the knuckles
+        b=np.where(y<0,np.where(x<-.6,105,np.where(x<.6,106,107)),np.where(x<-.6,110,111)); b=np.where((np.abs(y+.5)<.3)&(x>1.2),108,b); b=np.where(x<-1.8,1,b); m_=(np.abs(y)<1.2)&(x>-2.9)&(x<2.5); W=run(np.where(m_,100.,130.),np.where(m_,b,0)); V=run(np.where(m_,100.,130.),np.where(m_,5,0)); at=lambda x0,x1,y0,y1,A=None:(W if A is None else A)[(x>x0)&(x<x1)&(y>y0)&(y<y1)]
+        row=lambda x0,x1:W[int(n/2-8):int(n/2+8),int(n/2+x0*u):int(n/2+x1*u)].max(0); ck("two fingers that touch have a line between them, without any step in depth",(row(-1.7,2.3)>.4).mean()>.97 and V[280:320,120:520].max()<.05,(row(-1.7,2.3)>.4).mean(),V[280:320,120:520].max())
+        ck("a nail has an outline, a finger grows out of the palm without a line",at(1.14,1.26,-.7,-.3).max()>.3 and at(-1.9,-1.7,-1.0,-.2).max()<.05,at(1.14,1.26,-.7,-.3).max(),at(-1.9,-1.7,-1.0,-.2).max())
+        ck("a joint is a short stroke in the middle of the finger, not a ring",at(-.66,-.54,-.7,-.5).max()>.3 and at(-.66,-.54,-.22,-.08).max()<.05 and at(-.66,-.54,-1.12,-.98).max()<.05,at(-.66,-.54,-.7,-.5).max(),at(-.66,-.54,-.22,-.08).max())
+        k_=np.where(x>.4,np.where(y<0,105,110),np.where(x>-.6,np.where(y<0,109,114),1)); W=run(np.where(m_,100.,130.),np.where(m_,k_,0)); ck("between two knuckles the line runs out on the back of the hand",(row(-.3,2.3)>.3).mean()>.93 and at(-2.5,-.8,-.9,.9).max()<.05 and at(.3,.5,-.9,-.2).max()<.05,(row(-.3,2.3)>.3).mean(),at(-2.5,-.8,-.9,.9).max())
         print(len(bad),"faults, depth lines"); sys.exit(1 if bad else 0)
     if __name__=="__main__": test() if A[0]=="test" else draw(A[1])
 else:

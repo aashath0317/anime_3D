@@ -20,6 +20,9 @@ A line shows where depth happens. The render knows the depth of every point, so 
 - Raw marks look rough and broken. Trace them, join pieces of the same fold, smooth them, draw a stroke with a thin end.
 - Hair strands that only touch get no line. The crown over the side hair gets no edge. A thin hair gets a thin line, or fine neck hair becomes a dark clump.
 - The line width changes softly along an outline, never in steps.
+- **Two things that press on each other have no step in depth** (fingers in a fist, a tip on the palm). Give them their own part numbers; the border of two numbers is a line, the border inside one finger is not.
+- In small pictures a thin inner line may not get thinner than one pixel, or it breaks into dashes.
+- A band on a band (zip, braid, ribbon with a border) is built on one smooth middle line. Two strips that follow the cloth each for itself drift apart, and the lower one looks out in dark spots.
 - Comparing old and new lines: take **all** hand lines out of the new picture, or the comparison lies.
 - Look at chin, ear and neck hair enlarged. Faults there cannot be seen at the size of the figure.
 - The lines are in the finished picture, not in the 3D window. Style `thin` for a fine face, `normal` for a strong drawing, `few` for calm clothes.
